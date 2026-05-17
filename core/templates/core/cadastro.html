@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Criar Conta - Mindly</title>
+    <!-- Favicon — Ícone da aba do navegador -->
+    <link rel="icon" href="{% static 'core/assets/logo.png' %}" type="image/png">
+
+    <!-- Fonte Inter via Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Bootstrap 5.3 — Framework CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <!-- Estilos globais do Mindly -->
+    <link rel="stylesheet" href="{% static 'core/css/style.css' %}">
+
+    <!-- Script inline: aplica o tema antes da renderização para evitar "flash" de tema errado -->
+    <script>
+        const temaSalvo = localStorage.getItem('theme');
+        const prefereDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const temaInicial = temaSalvo || (prefereDark ? 'dark' : 'light');
+        if (temaInicial === 'dark') {
+            document.documentElement.setAttribute('data-theme', 'dark');
+        }
+    </script>
+</head>
+
+<body>
+    <!-- ============================================================
+         LAYOUT DE AUTENTICAÇÃO — Dividido em sidebar e formulário
+         ============================================================ -->
+    <div class="auth-wrapper">
+
+        <!-- Painel lateral com mensagem motivacional (visível apenas em desktop) -->
+        <div class="auth-sidebar" style="background: linear-gradient(135deg, #2196F3 0%, var(--primary-color) 100%);">
+            <h1 class="display-4 fw-bold mb-3">Liberte seu potencial</h1>
+            <p class="fs-5">
+                Junte-se a milhares de estudantes que já estão revolucionando a forma como aprendem o ENEM.
+            </p>
+        </div>
+
+        <!-- Contêiner do formulário de cadastro -->
+        <div class="auth-form-container">
+            <div class="auth-form">
+
+                <!-- Link para voltar à página inicial -->
+                <a href="{% url 'core:index' %}"
+                   class="d-inline-block mb-4 text-decoration-none"
+                   style="color: var(--text-muted);">
+                    <i class="bi bi-arrow-left"></i> Voltar
+                </a>
+
+                <h2>Criar Conta</h2>
+                <p>Comece sua jornada gratuitamente hoje mesmo.</p>
+
+                <!-- Botão "Cadastrar com Google" — apenas visual; backend real indisponível -->
+                <button type="button"
+                        id="btn-google-cadastro"
+                        class="social-login-btn"
+                        onclick="mostrarAvisoGoogle()">
+                    <i class="bi bi-google text-danger"></i> Cadastrar com Google
+                </button>
+
+                <!-- Toast de aviso sobre Google Auth -->
+                <div id="toast-google"
+                     class="position-fixed bottom-0 end-0 p-3"
+                     style="z-index: 1100; display: none;">
+                    <div class="toast show align-items-center border-0 rounded-3"
+                         style="background: var(--bg-light); color: var(--text-main);">
+                        <div class="d-flex">
+                            <div class="toast-body">
+                                <i class="bi bi-info-circle-fill text-primary me-2"></i>
+                                Autenticação com Google em breve.
+                            </div>
+                            <button type="button"
+                                    class="btn-close me-2 m-auto"
+                                    onclick="ocultarAvisoGoogle()"></button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Separador entre cadastro social e cadastro por e-mail -->
+                <div class="d-flex align-items-center my-4">
+                    <hr class="flex-grow-1" style="border-color: var(--border-color);">
+                    <span class="mx-3" style="color: var(--text-muted); font-size: 0.9rem;">ou use seu e-mail</span>
+                    <hr class="flex-grow-1" style="border-color: var(--border-color);">
+                </div>
+
+                <!-- Erros globais do formulário -->
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger rounded-3 mb-3" role="alert">
+                        {% for erro in form.non_field_errors %}
+                            <div><i class="bi bi-exclamation-circle me-1"></i>{{ erro }}</div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                <!-- Formulário de cadastro conectado ao Django -->
+                <form method="POST" action="{% url 'core:cadastro' %}" novalidate>
+                    {% csrf_token %}
+
+                    <!-- Campo Nome Completo -->
+                    <div class="mb-3">
+                        <label for="id_cadastro_nome"
+                               class="form-label fw-medium"
+                               style="color: var(--text-main);">Nome Completo</label>
+                        {{ form.nome_completo }}
+                        {% if form.nome_completo.errors %}
+                            <div class="text-danger small mt-1">
+                                {% for erro in form.nome_completo.errors %}
+                                    <div><i class="bi bi-exclamation-circle me-1"></i>{{ erro }}</div>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Campo E-mail -->
+                    <div class="mb-3">
+                        <label for="id_cadastro_email"
+                               class="form-label fw-medium"
+                               style="color: var(--text-main);">E-mail</label>
+                        {{ form.email }}
+                        {% if form.email.errors %}
+                            <div class="text-danger small mt-1">
+                                {% for erro in form.email.errors %}
+                                    <div><i class="bi bi-exclamation-circle me-1"></i>{{ erro }}</div>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Campo Senha -->
+                    <div class="mb-4">
+                        <label for="id_cadastro_senha"
+                               class="form-label fw-medium"
+                               style="color: var(--text-main);">Senha</label>
+                        {{ form.senha }}
+                        {% if form.senha.errors %}
+                            <div class="text-danger small mt-1">
+                                {% for erro in form.senha.errors %}
+                                    <div><i class="bi bi-exclamation-circle me-1"></i>{{ erro }}</div>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Aceite dos termos — validado no backend E no frontend -->
+                    <div class="form-check mb-4">
+                        {{ form.aceitar_termos }}
+                        <label class="form-check-label" for="id_aceitar_termos"
+                               style="color: var(--text-muted); font-size: 0.9rem;">
+                            Eu concordo com os
+                            <!-- Links que abrem modais Bootstrap (apenas visual) -->
+                            <a href="#"
+                               data-bs-toggle="modal"
+                               data-bs-target="#modalTermos"
+                               style="color: var(--primary-color);">Termos de Serviço</a>
+                            e
+                            <a href="#"
+                               data-bs-toggle="modal"
+                               data-bs-target="#modalPrivacidade"
+                               style="color: var(--primary-color);">Política de Privacidade</a>
+                        </label>
+                        {% if form.aceitar_termos.errors %}
+                            <div class="text-danger small mt-1">
+                                {% for erro in form.aceitar_termos.errors %}
+                                    <div><i class="bi bi-exclamation-circle me-1"></i>{{ erro }}</div>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <button type="submit" class="btn-solid w-100 hover-pulse mb-3">Criar minha conta grátis</button>
+                </form>
+
+                <!-- Link para fazer login em conta existente -->
+                <p class="text-center mt-4 mb-0">
+                    Já tem uma conta?
+                    <a href="{% url 'core:login' %}" style="color: var(--primary-color); font-weight: 600;">Fazer login</a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================
+         MODAL 2 — Termos de Serviço (apenas visual, sem backend)
+         ============================================================ -->
+    <div class="modal fade" id="modalTermos" tabindex="-1" aria-labelledby="labelModalTermos" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content border-0 shadow-lg"
+                 style="border-radius: 20px; background: var(--bg-light);">
+                <div class="modal-header border-0 px-4 pt-4">
+                    <h5 class="modal-title fw-bold" id="labelModalTermos"
+                        style="color: var(--text-main);">
+                        <i class="bi bi-file-text-fill text-primary me-2"></i>Termos de Serviço
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                </div>
+                <div class="modal-body px-4 py-3" style="max-height: 60vh; overflow-y: auto; color: var(--text-muted); font-size: 0.92rem; line-height: 1.7;">
+                    <p><strong style="color: var(--text-main);">1. Uso da Plataforma</strong><br>
+                    O Mindly é uma plataforma educacional voltada para estudantes do Ensino Médio e vestibulandos. O uso é pessoal e intransferível.</p>
+
+                    <p><strong style="color: var(--text-main);">2. Criação de Conta</strong><br>
+                    Para acessar os recursos, é necessário criar uma conta com informações verdadeiras. Você é responsável por manter a segurança das suas credenciais.</p>
+
+                    <p><strong style="color: var(--text-main);">3. Conteúdo</strong><br>
+                    Todo o conteúdo disponibilizado na plataforma é de propriedade do Mindly ou de seus parceiros educacionais. É proibida a reprodução sem autorização.</p>
+
+                    <p><strong style="color: var(--text-main);">4. Planos e Pagamentos</strong><br>
+                    O Mindly oferece plano gratuito com recursos limitados e plano Pro com acesso completo. Pagamentos são processados por terceiros de forma segura.</p>
+
+                    <p><strong style="color: var(--text-main);">5. Encerramento de Conta</strong><br>
+                    Você pode encerrar sua conta a qualquer momento. O Mindly pode suspender contas que violem os presentes termos.</p>
+
+                    <p><strong style="color: var(--text-main);">6. Alterações nos Termos</strong><br>
+                    Reservamo-nos o direito de atualizar estes termos. Usuários serão notificados sobre mudanças significativas.</p>
+
+                    <p><strong style="color: var(--text-main);">7. Contato</strong><br>
+                    Dúvidas sobre estes termos podem ser enviadas para <strong>suporte@mindly.app</strong>.</p>
+                </div>
+                <div class="modal-footer border-0 px-4 pb-4 pt-0">
+                    <button type="button"
+                            class="btn btn-primary rounded-pill px-4 fw-bold w-100"
+                            data-bs-dismiss="modal">
+                        Fechar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================
+         MODAL 3 — Política de Privacidade (apenas visual, sem backend)
+         ============================================================ -->
+    <div class="modal fade" id="modalPrivacidade" tabindex="-1" aria-labelledby="labelModalPrivacidade" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content border-0 shadow-lg"
+                 style="border-radius: 20px; background: var(--bg-light);">
+                <div class="modal-header border-0 px-4 pt-4">
+                    <h5 class="modal-title fw-bold" id="labelModalPrivacidade"
+                        style="color: var(--text-main);">
+                        <i class="bi bi-shield-lock-fill text-primary me-2"></i>Política de Privacidade
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                </div>
+                <div class="modal-body px-4 py-3" style="max-height: 60vh; overflow-y: auto; color: var(--text-muted); font-size: 0.92rem; line-height: 1.7;">
+                    <p><strong style="color: var(--text-main);">1. Dados Coletados</strong><br>
+                    Coletamos nome completo, e-mail e informações de uso da plataforma (tempo de estudo, desempenho em simulados, flashcards revisados).</p>
+
+                    <p><strong style="color: var(--text-main);">2. Finalidade do Uso</strong><br>
+                    Os dados são usados para personalizar sua experiência educacional, gerar relatórios de desempenho e enviar comunicações relevantes sobre a plataforma.</p>
+
+                    <p><strong style="color: var(--text-main);">3. Compartilhamento</strong><br>
+                    Não vendemos seus dados a terceiros. Podemos compartilhá-los com parceiros técnicos estritamente para operar a plataforma (hospedagem, pagamentos).</p>
+
+                    <p><strong style="color: var(--text-main);">4. Segurança</strong><br>
+                    Senhas são armazenadas com hash criptográfico seguro. Adotamos práticas de segurança reconhecidas pelo mercado para proteger seus dados.</p>
+
+                    <p><strong style="color: var(--text-main);">5. Seus Direitos (LGPD)</strong><br>
+                    Você tem direito a acessar, corrigir ou excluir seus dados a qualquer momento. Para exercer esses direitos, entre em contato com nosso suporte.</p>
+
+                    <p><strong style="color: var(--text-main);">6. Cookies</strong><br>
+                    Utilizamos cookies de sessão para manter você autenticado e cookies de preferência para salvar configurações de tema. Não usamos cookies de rastreamento invasivos.</p>
+
+                    <p><strong style="color: var(--text-main);">7. Contato</strong><br>
+                    Para questões sobre privacidade: <strong>privacidade@mindly.app</strong>.</p>
+                </div>
+                <div class="modal-footer border-0 px-4 pb-4 pt-0">
+                    <button type="button"
+                            class="btn btn-primary rounded-pill px-4 fw-bold w-100"
+                            data-bs-dismiss="modal">
+                        Fechar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts do Bootstrap -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{% static 'core/js/theme.js' %}"></script>
+
+    <script>
+        /** Exibe toast informando que o Google Auth está indisponível. */
+        function mostrarAvisoGoogle() {
+            document.getElementById('toast-google').style.display = 'block';
+            setTimeout(ocultarAvisoGoogle, 4000);
+        }
+
+        function ocultarAvisoGoogle() {
+            document.getElementById('toast-google').style.display = 'none';
+        }
+    </script>
+</body>
+
+</html>

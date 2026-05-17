@@ -1,0 +1,23 @@
+# Ambiente virtual
+venv/
+
+# Banco de dados local
+db.sqlite3
+
+# Arquivos compilados Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Variáveis de ambiente e segredos
+.env
+
+# Arquivos do sistema
+.DS_Store
+Thumbs.db
+
+# Arquivos estáticos coletados
+staticfiles/
+
+# Logs
+*.log
