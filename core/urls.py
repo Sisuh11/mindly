@@ -26,6 +26,7 @@ urlpatterns = [
     # ---- Área logada ----
     path('dashboard/',              views.DashboardView.as_view(),       name='dashboard'),
     path('perfil/',                 views.PerfilView.as_view(),          name='perfil'),
+    path('api/mudar-avatar/',       views.MudarAvatarView,               name='mudar-avatar'),
     path('chat/',                   views.ChatView.as_view(),            name='chat'),
 
     # ---- Matérias ----
@@ -38,8 +39,20 @@ urlpatterns = [
 
     # ---- Ferramentas de estudo ----
     path('simulados/',              views.SimuladosView.as_view(),       name='simulados'),
+    path('simulados/iniciar/<int:definicao_id>/', views.IniciarSimuladoView, name='iniciar-simulado'),
+    path('simulados/prova/<int:tentativa_id>/',   views.ProvaView.as_view(), name='prova'),
+    path('simulados/prova/<int:tentativa_id>/responder/', views.ResponderQuestaoView, name='responder-questao'),
+    path('simulados/prova/<int:tentativa_id>/finalizar/', views.FinalizarSimuladoView, name='finalizar-simulado'),
+    path('api/desempenho/',         views.DesempenhoView,                name='api-desempenho'),
+    
     path('flashcards/',             views.FlashcardsView.as_view(),      name='flashcards'),
+    path('flashcards/avaliar/',      views.AvaliarFlashcardView,          name='avaliar-flashcard'),
+    path('flashcards/resetar/',      views.ResetarFlashcardsView,         name='resetar-flashcards'),
     path('pomodoro/',               views.PomodoroView.as_view(),        name='pomodoro'),
     path('cronograma/',             views.CronogramaView.as_view(),      name='cronograma'),
     path('redacao-ia/',             views.RedacaoIAView.as_view(),       name='redacao-ia'),
+    path('emblemas/',               views.EmblemasView.as_view(),        name='emblemas'),
+    path('ranking/',                views.RankingView.as_view(),         name='ranking'),
+    path('mindly-game/',            views.MindlyGameView.as_view(),      name='mindly-game'),
+    path('api/mindly-game/pontuar/', views.PontuarMindlyGameView,        name='pontuar-mindly-game'),
 ]

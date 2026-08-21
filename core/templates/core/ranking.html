@@ -1,0 +1,295 @@
+{% extends 'core/base_app.html' %}
+{% load static %}
+
+{% block title %}Ranking Geral - Mindly{% endblock %}
+
+{% block extra_head %}
+    <link rel="stylesheet" href="{% static 'core/css/paginas-internas.css' %}">
+    <style>
+        .ranking-header {
+            text-align: center;
+            max-width: 700px;
+            margin: 0 auto 2.5rem;
+        }
+
+        /* --- Podium Top 3 --- */
+        .podium-card {
+            background: var(--bg-card);
+            border-radius: 24px;
+            border: 2px solid var(--border-color);
+            padding: 2rem 1.25rem 1.5rem;
+            text-align: center;
+            position: relative;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.04);
+        }
+        .podium-card:hover {
+            transform: translateY(-5px);
+        }
+        .podium-card.first-place {
+            border-color: #ffd700;
+            background: linear-gradient(180deg, rgba(255, 215, 0, 0.08) 0%, var(--bg-card) 45%);
+            transform: scale(1.05);
+            z-index: 2;
+        }
+        .podium-card.first-place:hover {
+            transform: scale(1.08) translateY(-5px);
+        }
+        .podium-card.second-place {
+            border-color: #c0c0c0;
+            background: linear-gradient(180deg, rgba(192, 192, 192, 0.08) 0%, var(--bg-card) 45%);
+        }
+        .podium-card.third-place {
+            border-color: #cd7f32;
+            background: linear-gradient(180deg, rgba(205, 127, 50, 0.08) 0%, var(--bg-card) 45%);
+        }
+
+        .podium-badge {
+            position: absolute;
+            top: -16px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 1.1rem;
+            color: #fff;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+        }
+        .badge-ouro { background: linear-gradient(135deg, #ffd700, #f59e0b); }
+        .badge-prata { background: linear-gradient(135deg, #cbd5e1, #94a3b8); }
+        .badge-bronze { background: linear-gradient(135deg, #d97706, #92400e); }
+
+        .podium-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            border: 3px solid var(--border-color);
+            margin: 0.5rem auto 1rem;
+            object-fit: cover;
+            background: var(--bg-gray);
+        }
+        .first-place .podium-avatar {
+            width: 96px;
+            height: 96px;
+            border-color: #ffd700;
+        }
+
+        /* --- Tabela de Ranking (4º em diante) --- */
+        .ranking-table-container {
+            background: var(--bg-card);
+            border-radius: 20px;
+            border: 2px solid var(--border-color);
+            overflow: hidden;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.03);
+        }
+        .ranking-row {
+            display: flex;
+            align-items: center;
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            transition: background-color 0.2s ease;
+        }
+        .ranking-row:last-child {
+            border-bottom: none;
+        }
+        .ranking-row:hover {
+            background: rgba(239, 68, 35, 0.03);
+        }
+        .ranking-row.current-user-row, .podium-card.current-user-card {
+            border: 2px solid var(--primary-color) !important;
+            background: rgba(239, 68, 35, 0.06) !important;
+        }
+
+        .rank-pos {
+            font-size: 1.1rem;
+            font-weight: 800;
+            width: 45px;
+            color: var(--text-muted);
+        }
+        .rank-avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: 2px solid var(--border-color);
+            object-fit: cover;
+            margin-right: 1rem;
+            background: var(--bg-gray);
+        }
+        .rank-name {
+            font-weight: 700;
+            color: var(--text-main);
+            flex-grow: 1;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .rank-xp {
+            font-weight: 800;
+            color: var(--primary-color);
+            font-size: 1.05rem;
+            text-align: right;
+            min-width: 100px;
+        }
+
+        @media (max-width: 768px) {
+            .podium-card.first-place {
+                transform: none;
+            }
+            .podium-card.first-place:hover {
+                transform: translateY(-5px);
+            }
+            .ranking-row {
+                padding: 0.85rem 1rem;
+            }
+            .rank-xp {
+                min-width: 75px;
+                font-size: 0.95rem;
+            }
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+<main class="container py-5">
+    
+    <!-- Cabeçalho -->
+    <div class="ranking-header" data-aos="fade-down">
+        <span class="badge bg-warning text-dark px-3 py-2 rounded-pill fw-bold mb-2">
+            <i class="bi bi-trophy-fill me-1"></i> LEADERBOARD OFICIAL
+        </span>
+        <h1 class="fw-800 mb-2">Quadro de Honra</h1>
+        <p class="text-muted fs-5">Veja os vestibulandos mais dedicados e acompanhe sua evolução no ranking geral de XP.</p>
+        
+        {% if user_position %}
+        <div class="d-inline-flex align-items-center gap-2 px-4 py-2 rounded-pill shadow-sm mt-1" style="background: var(--bg-card); border: 2px solid var(--primary-color);">
+            <i class="bi bi-person-fill-check text-primary fs-5"></i>
+            <span class="fw-bold" style="color: var(--text-main);">
+                Sua Posição Atual: <span class="text-primary">#{{ user_position }}</span> de {{ total_participantes }}
+            </span>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- PÓDIO TOP 3 -->
+    {% if top_3 %}
+    <div class="row g-4 justify-content-center align-items-end mb-5" data-aos="zoom-in">
+        
+        <!-- 2º LUGAR (Prata) -->
+        {% if top_3|length >= 2 %}
+        {% with user=top_3.1 %}
+        <div class="col-12 col-md-4 order-2 order-md-1">
+            <div class="podium-card second-place {% if user.is_current_user %}current-user-card{% endif %}">
+                <div class="podium-badge badge-prata">2</div>
+                {% if user.foto %}
+                    <img src="{{ user.foto.url }}" alt="{{ user.nome }}" class="podium-avatar">
+                {% else %}
+                    <img src="https://api.dicebear.com/7.x/avataaars/svg?seed={{ user.avatar_seed }}" alt="{{ user.nome }}" class="podium-avatar">
+                {% endif %}
+                <h5 class="fw-bold mb-1 text-truncate" title="{{ user.nome }}">
+                    {{ user.nome }}
+                    {% if user.is_current_user %}<span class="badge bg-primary rounded-pill small ms-1" style="font-size:0.65rem;">Você</span>{% endif %}
+                </h5>
+                <span class="badge bg-secondary rounded-pill px-3 py-1 mb-2">LVL {{ user.nivel }}</span>
+                <div class="fw-800 fs-5 text-primary">{{ user.xp }} XP</div>
+            </div>
+        </div>
+        {% endwith %}
+        {% endif %}
+
+        <!-- 1º LUGAR (Ouro) -->
+        {% if top_3|length >= 1 %}
+        {% with user=top_3.0 %}
+        <div class="col-12 col-md-4 order-1 order-md-2">
+            <div class="podium-card first-place {% if user.is_current_user %}current-user-card{% endif %}">
+                <div class="podium-badge badge-ouro"><i class="bi bi-trophy-fill" style="font-size: 0.95rem;"></i></div>
+                {% if user.foto %}
+                    <img src="{{ user.foto.url }}" alt="{{ user.nome }}" class="podium-avatar">
+                {% else %}
+                    <img src="https://api.dicebear.com/7.x/avataaars/svg?seed={{ user.avatar_seed }}" alt="{{ user.nome }}" class="podium-avatar">
+                {% endif %}
+                <h4 class="fw-800 mb-1 text-truncate" title="{{ user.nome }}">
+                    {{ user.nome }}
+                    {% if user.is_current_user %}<span class="badge bg-primary rounded-pill small ms-1" style="font-size:0.65rem;">Você</span>{% endif %}
+                </h4>
+                <span class="badge bg-warning text-dark rounded-pill px-3 py-1 mb-2 fw-bold">LVL {{ user.nivel }}</span>
+                <div class="fw-800 fs-4 text-primary">{{ user.xp }} XP</div>
+            </div>
+        </div>
+        {% endwith %}
+        {% endif %}
+
+        <!-- 3º LUGAR (Bronze) -->
+        {% if top_3|length >= 3 %}
+        {% with user=top_3.2 %}
+        <div class="col-12 col-md-4 order-3 order-md-3">
+            <div class="podium-card third-place {% if user.is_current_user %}current-user-card{% endif %}">
+                <div class="podium-badge badge-bronze">3</div>
+                {% if user.foto %}
+                    <img src="{{ user.foto.url }}" alt="{{ user.nome }}" class="podium-avatar">
+                {% else %}
+                    <img src="https://api.dicebear.com/7.x/avataaars/svg?seed={{ user.avatar_seed }}" alt="{{ user.nome }}" class="podium-avatar">
+                {% endif %}
+                <h5 class="fw-bold mb-1 text-truncate" title="{{ user.nome }}">
+                    {{ user.nome }}
+                    {% if user.is_current_user %}<span class="badge bg-primary rounded-pill small ms-1" style="font-size:0.65rem;">Você</span>{% endif %}
+                </h5>
+                <span class="badge bg-secondary rounded-pill px-3 py-1 mb-2">LVL {{ user.nivel }}</span>
+                <div class="fw-800 fs-5 text-primary">{{ user.xp }} XP</div>
+            </div>
+        </div>
+        {% endwith %}
+        {% endif %}
+
+    </div>
+    {% endif %}
+
+    <!-- TABELA A PARTIR DO 4º LUGAR -->
+    {% if ranking_demais %}
+    <div class="row justify-content-center" data-aos="fade-up">
+        <div class="col-lg-10">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h4 class="fw-bold mb-0">Demais Colocados</h4>
+                <span class="text-muted small">Atualizado a cada visita</span>
+            </div>
+
+            <div class="ranking-table-container">
+                {% for item in ranking_demais %}
+                <div class="ranking-row {% if item.is_current_user %}current-user-row{% endif %}">
+                    <div class="rank-pos">#{{ item.posicao }}</div>
+                    
+                    {% if item.foto %}
+                        <img src="{{ item.foto.url }}" alt="{{ item.nome }}" class="rank-avatar">
+                    {% else %}
+                        <img src="https://api.dicebear.com/7.x/avataaars/svg?seed={{ item.avatar_seed }}" alt="{{ item.nome }}" class="rank-avatar">
+                    {% endif %}
+                    
+                    <div class="rank-name">
+                        {{ item.nome }}
+                        {% if item.is_current_user %}
+                            <span class="badge bg-primary rounded-pill ms-2 small">Você</span>
+                        {% endif %}
+                    </div>
+                    
+                    <span class="badge bg-light text-muted border rounded-pill px-3 py-2 me-3 d-none d-sm-inline-block">
+                        LVL {{ item.nivel }}
+                    </span>
+                    
+                    <div class="rank-xp">{{ item.xp }} XP</div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% elif not top_3 %}
+    <div class="text-center py-5">
+        <p class="text-muted fs-5">Nenhum estudante no ranking ainda. Comece a estudar para subir de nível!</p>
+    </div>
+    {% endif %}
+
+</main>
+{% endblock %}

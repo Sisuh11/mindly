@@ -3,9 +3,8 @@ Django settings for the Mindly project.
 """
 
 from pathlib import Path
-import os
 
-from decouple import config
+from decouple import config, Csv
 
 # ---------------------------------------------------------------------------
 # Caminhos base
@@ -16,8 +15,11 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # Segurança
 # ---------------------------------------------------------------------------
 SECRET_KEY = config('SECRET_KEY')
+
+# Padrão seguro: DEBUG=False se a variável não estiver definida no .env
 DEBUG = config('DEBUG', default=False, cast=bool)
-ALLOWED_HOSTS = config('ALLOWED_HOSTS', default='').split(',')
+
+ALLOWED_HOSTS = config('ALLOWED_HOSTS', default='', cast=Csv())
 
 # ---------------------------------------------------------------------------
 # Aplicações instaladas
@@ -62,6 +64,7 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                'core.context_processors.dados_usuario',
             ],
         },
     },
@@ -70,14 +73,36 @@ TEMPLATES = [
 WSGI_APPLICATION = 'config.wsgi.application'
 
 # ---------------------------------------------------------------------------
-# Banco de dados — SQLite por padrão (configure MySQL em produção)
+# Banco de dados
+#
+# Se DB_ENGINE estiver definido no .env, usa o banco configurado (MySQL ou
+# PostgreSQL). Caso contrário, cai automaticamente para SQLite — nenhuma
+# configuração extra é necessária para desenvolvimento local.
+#
+# Para trocar de banco, basta editar as variáveis DB_* no .env e reinstalar
+# o driver correspondente (ver requirements.txt e README.md).
 # ---------------------------------------------------------------------------
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+_motor_banco = config('DB_ENGINE', default='')
+
+if _motor_banco:
+    DATABASES = {
+        'default': {
+            'ENGINE': _motor_banco,
+            'NAME': config('DB_NAME'),
+            'USER': config('DB_USER'),
+            'PASSWORD': config('DB_PASSWORD'),
+            'HOST': config('DB_HOST', default='localhost'),
+            'PORT': config('DB_PORT', default=''),
+        }
     }
-}
+else:
+    # Fallback para SQLite — desenvolvimento local sem configuração adicional
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': BASE_DIR / 'db.sqlite3',
+        }
+    }
 
 # ---------------------------------------------------------------------------
 # Validação de senha
@@ -103,6 +128,13 @@ USE_TZ = True
 STATIC_URL = '/static/'
 # Em produção, rode `python manage.py collectstatic` para coletar tudo aqui:
 STATIC_ROOT = BASE_DIR / 'staticfiles'
+
+# ---------------------------------------------------------------------------
+# Arquivos de mídia — uploads de usuário (avatares, fotos de perfil)
+# Em produção, configure um servidor dedicado (ex: nginx) para servir MEDIA_ROOT
+# ---------------------------------------------------------------------------
+MEDIA_URL = '/media/'
+MEDIA_ROOT = BASE_DIR / 'media'
 
 # ---------------------------------------------------------------------------
 # Campo padrão de chave primária

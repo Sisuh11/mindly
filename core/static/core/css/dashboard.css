@@ -1,0 +1,84 @@
+/* ==========================================================================
+   Dashboard CSS
+   ========================================================================== */
+
+:root {
+    --sidebar-width: 260px;
+}
+body { background-color: var(--bg-body); overflow-x: hidden; }
+
+.dashboard-container { display: flex; min-height: 100vh; }
+
+/* Main Content Unificado */
+.main-content {
+    flex: 1;
+    padding: 2rem 1rem;
+    max-width: 1300px;
+    margin: 0 auto;
+    margin-left: 0;
+}
+
+.nav-link-custom {
+    display: flex;
+    align-items: center;
+    padding: 0.8rem 1rem;
+    color: var(--text-muted);
+    text-decoration: none;
+    border-radius: 12px;
+    margin-bottom: 0.5rem;
+    transition: all 0.3s ease;
+    font-weight: 500;
+}
+
+.nav-link-custom:hover, .nav-link-custom.active {
+    background: rgba(var(--primary-rgb), 0.1);
+    color: var(--primary-color);
+}
+
+.nav-link-custom i { font-size: 1.2rem; margin-right: 1rem; }
+
+.stat-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 20px;
+    padding: 1.5rem;
+    height: 100%;
+    transition: transform 0.3s ease;
+}
+
+.stat-card:hover { transform: translateY(-5px); }
+
+.streak-badge {
+    background: linear-gradient(135deg, #FF9800, #F44336);
+    color: white;
+    padding: 0.5rem 1rem;
+    border-radius: 50px;
+    display: inline-flex;
+    align-items: center;
+    font-weight: 700;
+    box-shadow: 0 4px 15px rgba(244, 67, 54, 0.3);
+}
+
+.badge-item {
+    width: 60px;
+    height: 60px;
+    background: var(--bg-body);
+    border-radius: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    margin-right: 0.8rem;
+    border: 1px solid var(--border-color);
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.badge-item:hover { border-color: var(--primary-color); transform: scale(1.1); }
+.badge-locked { filter: grayscale(1); opacity: 0.5; }
+
+@media (max-width: 991px) {
+    .sidebar { transform: translateX(-100%); transition: transform 0.3s ease; }
+    .sidebar.active { transform: translateX(0); }
+    .main-content { margin-left: 0; padding: 1.5rem; }
+}

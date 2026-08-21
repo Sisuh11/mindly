@@ -3,3 +3,14 @@ Django==6.0.4
 python-decouple==3.8
 sqlparse==0.5.5
 tzdata==2026.1
+reportlab
+
+# Obrigatório: processamento de imagens (ImageField em PerfilUsuario)
+Pillow
+
+# Drivers de banco de dados para produção — descomente conforme o banco escolhido:
+# Para PostgreSQL → descomente a linha abaixo:
+# psycopg2-binary
+
+# Para MySQL → descomente a linha abaixo:
+# mysqlclient

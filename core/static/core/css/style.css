@@ -20,6 +20,7 @@
 :root {
     --primary-color: #EF4423;       /* Laranja principal do protótipo */
     --primary-hover: #D83A1B;       /* Laranja mais escuro para hover */
+    --primary-rgb: 239, 68, 35;     /* RGB da cor primária para transparências */
     --text-main: #1A1A1A;           /* Cor principal do texto */
     --text-muted: #555555;          /* Cor de texto secundário/suave */
     --bg-light: #FFFFFF;            /* Fundo claro principal */
@@ -29,6 +30,7 @@
     --nav-bg: #FFFFFF;              /* Fundo da navbar */
     --border-color: #f0f0f0;        /* Cor padrão de bordas */
     --card-bg: #FFFFFF;             /* Fundo de cards e containers */
+    --bg-card: #FFFFFF;             /* Alias para fundo de cards e modais */
     --bg-body: #FFFFFF;             /* Alias para fundo do corpo */
 }
 
@@ -39,6 +41,7 @@
 [data-theme="dark"] {
     --primary-color: #EF4423;
     --primary-hover: #D83A1B;
+    --primary-rgb: 239, 68, 35;
     --text-main: #FFFFFF;
     --text-muted: #BDBDBD;
     --bg-light: #121212;
@@ -48,6 +51,7 @@
     --nav-bg: #1A1A1A;
     --border-color: #333333;
     --card-bg: #1A1A1A;
+    --bg-card: #1A1A1A;
     --bg-body: #121212;
 }
 
@@ -541,31 +545,7 @@ a {
     background-color: var(--bg-light);
 }
 
-/* Botão de login social (Google, Apple, etc.) */
-.social-login-btn {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.75rem;
-    width: 100%;
-    padding: 0.75rem;
-    border: 1px solid var(--border-color);
-    border-radius: 8px;
-    background-color: var(--bg-light);
-    color: var(--text-main);
-    font-weight: 500;
-    margin-bottom: 1rem;
-    cursor: pointer;
-    transition: background-color 0.2s;
-}
 
-.social-login-btn:hover {
-    background-color: var(--bg-gray);
-}
-
-.social-login-btn i {
-    font-size: 1.2rem;
-}
 
 
 /* ============================================================

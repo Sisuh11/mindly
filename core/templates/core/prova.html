@@ -1,0 +1,301 @@
+{% extends 'core/base_app.html' %}
+{% load static %}
+
+{% block title %}Simulado: {{ simulado.titulo }} - Mindly{% endblock %}
+
+{% block extra_head %}
+    <link rel="stylesheet" href="{% static 'core/css/paginas-internas.css' %}">
+    <style>
+        .questao-container {
+            display: none;
+        }
+        .questao-container.active {
+            display: block;
+        }
+        .alternativa-btn {
+            text-align: left;
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 15px;
+            background: var(--bg-card);
+            color: var(--text-main);
+            transition: all 0.2s;
+            cursor: pointer;
+            width: 100%;
+        }
+        .alternativa-btn:hover {
+            border-color: var(--primary-color);
+            background: rgba(33, 150, 243, 0.05);
+        }
+        .alternativa-btn.selected {
+            border-color: var(--primary-color);
+            background: rgba(33, 150, 243, 0.1);
+            font-weight: bold;
+        }
+        .letras-alt {
+            font-weight: bold;
+            margin-right: 10px;
+            color: var(--primary-color);
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+<main class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="fw-bold m-0">{{ simulado.titulo }}</h2>
+                <div class="badge bg-primary fs-5" id="timerDisplay">00:00:00</div>
+            </div>
+            
+            <div class="card shadow-sm border-0 mb-4" style="border-radius: 15px;">
+                <div class="card-body p-4">
+                    <!-- Progress Bar -->
+                    <div class="progress mb-4" style="height: 10px; border-radius: 5px;">
+                        <div class="progress-bar bg-success" id="progressBar" role="progressbar" style="width: 0%;"></div>
+                    </div>
+                    
+                    <div id="questoesWrapper">
+                        {% for q_render in questoes_render %}
+                        <div class="questao-container {% if forloop.first %}active{% endif %}" data-index="{{ forloop.counter0 }}" data-questao-id="{{ q_render.questao.id }}">
+                            <div class="d-flex justify-content-between mb-3">
+                                <h5>Questão {{ forloop.counter }} de {{ questoes_render|length }}</h5>
+                                <span class="badge {% if q_render.questao.dificuldade == 'facil' %}bg-success{% elif q_render.questao.dificuldade == 'media' %}bg-warning text-dark{% else %}bg-danger{% endif %}">{{ q_render.questao.get_dificuldade_display }}</span>
+                            </div>
+                            
+                            <div class="fs-5 mb-4" style="line-height: 1.6;">
+                                {{ q_render.questao.enunciado|linebreaks }}
+                            </div>
+                            
+                            <div class="alternativas-list">
+                                {% for alt in q_render.alternativas %}
+                                <button type="button" class="alternativa-btn {% if q_render.respondida_com == alt.id %}selected{% endif %}" data-alt-id="{{ alt.id }}" onclick="selecionarAlternativa(this, {{ q_render.questao.id }}, {{ alt.id }})">
+                                    <span class="letras-alt">{{ forloop.counter|stringformat:"c"|upper }})</span>
+                                    {{ alt.texto|slice:"3:" }}
+                                </button>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    
+                </div>
+            </div>
+            
+            <div class="d-flex justify-content-between">
+                <button class="btn btn-outline-secondary px-4 py-2" id="btnAnterior" onclick="mudarQuestao(-1)" disabled>
+                    <i class="bi bi-chevron-left"></i> Anterior
+                </button>
+                
+                <div>
+                    <button class="btn btn-primary px-4 py-2" id="btnProxima" onclick="mudarQuestao(1)">
+                        Próxima <i class="bi bi-chevron-right"></i>
+                    </button>
+                    <button class="btn btn-success px-4 py-2 d-none" id="btnFinalizar" onclick="finalizarSimulado()">
+                        Finalizar Simulado <i class="bi bi-check-circle ms-1"></i>
+                    </button>
+                </div>
+            </div>
+            
+        </div>
+    </div>
+    <!-- Modal de Confirmação antes de Finalizar -->
+    <div id="modalConfirmarBackdrop" class="modal-backdrop fade" style="display:none;"></div>
+    <div id="modalConfirmar" class="modal fade" tabindex="-1" style="display:none;">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 rounded-4 shadow-lg text-center p-4" style="background: var(--bg-card); color: var(--text-main);">
+                <div style="font-size: 3rem;">⚠️</div>
+                <h4 class="fw-bold mt-2">Finalizar Simulado?</h4>
+                <p class="text-muted mb-4">Tem certeza que deseja entregar a prova agora? Suas respostas serão avaliadas e o cálculo de XP será concluído.</p>
+                <div class="d-flex justify-content-center gap-3">
+                    <button type="button" class="btn btn-light rounded-pill px-4" onclick="fecharModalConfirmar()">
+                        Continuar Prova
+                    </button>
+                    <button type="button" class="btn btn-danger rounded-pill px-4 fw-bold" id="btnConfirmarFinalizar" onclick="executarFinalizacao()">
+                        Sim, Entregar Simulado
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Resultado do Simulado -->
+    <div id="modalResultadoBackdrop" class="modal-backdrop fade" style="display:none;"></div>
+    <div id="modalResultado" class="modal fade" tabindex="-1" style="display:none;">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 rounded-4 shadow-lg text-center p-4" style="background: var(--bg-card); color: var(--text-main);">
+                <div style="font-size: 3.5rem;" id="modalResultadoIcon">🎯</div>
+                <h3 class="fw-bold mt-2" id="modalResultadoTitulo">Simulado Finalizado!</h3>
+                <div class="row my-4 g-3">
+                    <div class="col-4">
+                        <div class="p-3 rounded-4" style="background: rgba(34, 197, 94, 0.1);">
+                            <div class="fs-4 fw-bold text-success" id="resAcertos">0</div>
+                            <div class="small text-muted">Acertos</div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="p-3 rounded-4" style="background: rgba(239, 68, 68, 0.1);">
+                            <div class="fs-4 fw-bold text-danger" id="resErros">0</div>
+                            <div class="small text-muted">Erros</div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="p-3 rounded-4" style="background: rgba(234, 179, 8, 0.1);">
+                            <div class="fs-4 fw-bold text-warning" id="resXP">+0</div>
+                            <div class="small text-muted">XP Ganho</div>
+                        </div>
+                    </div>
+                </div>
+                <div id="modalLevelUp" class="alert alert-success border-0 rounded-pill py-2 px-3 mb-3 d-none">
+                    🎉 Parabéns! Você subiu para o <strong>Nível <span id="resNivel"></span></strong>!
+                </div>
+                <button type="button" class="btn btn-primary rounded-pill px-5 py-2 fw-bold w-100" onclick="window.location.href='{% url 'core:dashboard' %}';">
+                    Voltar ao Dashboard
+                </button>
+            </div>
+        </div>
+    </div>
+</main>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    const totalQuestoes = {{ questoes_render|length }};
+    let currentIndex = 0;
+    const CSRF_TOKEN = '{{ csrf_token }}';
+    const TENTATIVA_ID = {{ tentativa.id }};
+    
+    function atualizarUI() {
+        document.querySelectorAll('.questao-container').forEach((el, index) => {
+            el.classList.toggle('active', index === currentIndex);
+        });
+        
+        document.getElementById('btnAnterior').disabled = (currentIndex === 0);
+        
+        if (currentIndex === totalQuestoes - 1) {
+            document.getElementById('btnProxima').classList.add('d-none');
+            document.getElementById('btnFinalizar').classList.remove('d-none');
+        } else {
+            document.getElementById('btnProxima').classList.remove('d-none');
+            document.getElementById('btnFinalizar').classList.add('d-none');
+        }
+        
+        // Progress bar
+        const progress = totalQuestoes > 0 ? ((currentIndex) / totalQuestoes) * 100 : 0;
+        document.getElementById('progressBar').style.width = `${progress}%`;
+    }
+    
+    function mudarQuestao(dir) {
+        currentIndex += dir;
+        if (currentIndex < 0) currentIndex = 0;
+        if (currentIndex >= totalQuestoes) currentIndex = totalQuestoes - 1;
+        atualizarUI();
+    }
+    
+    function selecionarAlternativa(btn, questaoId, alternativaId) {
+        const container = btn.closest('.alternativas-list');
+        container.querySelectorAll('.alternativa-btn').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        
+        fetch(`/simulados/prova/${TENTATIVA_ID}/responder/`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': CSRF_TOKEN
+            },
+            body: JSON.stringify({
+                'questao_id': questaoId,
+                'alternativa_id': alternativaId
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (!data.ok) {
+                console.error("Erro ao salvar resposta:", data.erro);
+            }
+        })
+        .catch(error => {
+            console.error("Erro de rede:", error);
+        });
+    }
+
+    function abrirModalConfirmar() {
+        const backdrop = document.getElementById('modalConfirmarBackdrop');
+        const modal = document.getElementById('modalConfirmar');
+        backdrop.style.display = 'block';
+        backdrop.classList.add('show');
+        modal.style.display = 'block';
+        modal.classList.add('show');
+        document.body.classList.add('modal-open');
+    }
+
+    function fecharModalConfirmar() {
+        const backdrop = document.getElementById('modalConfirmarBackdrop');
+        const modal = document.getElementById('modalConfirmar');
+        backdrop.style.display = 'none';
+        backdrop.classList.remove('show');
+        modal.style.display = 'none';
+        modal.classList.remove('show');
+        document.body.classList.remove('modal-open');
+    }
+    
+    function finalizarSimulado() {
+        abrirModalConfirmar();
+    }
+
+    function executarFinalizacao() {
+        fecharModalConfirmar();
+        const btn = document.getElementById('btnFinalizar');
+        if (btn) btn.disabled = true;
+
+        fetch(`/simulados/prova/${TENTATIVA_ID}/finalizar/`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': CSRF_TOKEN
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.ok) {
+                document.getElementById('resAcertos').innerText = data.acertos;
+                document.getElementById('resErros').innerText = data.erros;
+                document.getElementById('resXP').innerText = `+${data.xp_concedido}`;
+                
+                if (data.subiu_de_nivel) {
+                    document.getElementById('resNivel').innerText = data.nivel_depois;
+                    document.getElementById('modalLevelUp').classList.remove('d-none');
+                }
+
+                // Exibe modal Bootstrap de resultado
+                const backdrop = document.getElementById('modalResultadoBackdrop');
+                const modal = document.getElementById('modalResultado');
+                backdrop.style.display = 'block';
+                backdrop.classList.add('show');
+                modal.style.display = 'block';
+                modal.classList.add('show');
+                document.body.classList.add('modal-open');
+            } else {
+                alert("Erro ao finalizar simulado: " + (data.erro || "Tente novamente"));
+                if (btn) btn.disabled = false;
+            }
+        })
+        .catch(err => {
+            console.error(err);
+            alert("Erro na requisição.");
+            if (btn) btn.disabled = false;
+        });
+    }
+    
+    // Timer
+    let timeElapsed = 0;
+    setInterval(() => {
+        timeElapsed++;
+        const h = Math.floor(timeElapsed / 3600).toString().padStart(2, '0');
+        const m = Math.floor((timeElapsed % 3600) / 60).toString().padStart(2, '0');
+        const s = (timeElapsed % 60).toString().padStart(2, '0');
+        document.getElementById('timerDisplay').innerText = `${h}:${m}:${s}`;
+    }, 1000);
+</script>
+{% endblock %}
