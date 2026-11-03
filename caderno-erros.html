@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Caderno de Erros Inteligente — Mindly</title>
+    <meta name="description" content="Revisão inteligente com repetição espaçada SM-2. Analise seus erros e reforce as lacunas de conteúdo para o ENEM.">
+
+    <link rel="icon" href="assets/logo.png" type="image/png">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+
+    <script>
+        const temaSalvo = localStorage.getItem('theme');
+        const prefereDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const temaInicial = temaSalvo || (prefereDark ? 'dark' : 'light');
+        if (temaInicial === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+    </script>
+    <script src="security.js"></script>
+
+    <style>
+        .erro-card { background: var(--bg-card); border-radius: var(--radius-md); border: 1px solid var(--border-color); padding: 1.2rem; transition: all .2s; }
+        .erro-card:hover { border-color: var(--primary-color); box-shadow: 0 4px 20px rgba(99,102,241,0.1); }
+        .revisao-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 1080; align-items: center; justify-content: center; }
+        .revisao-card { max-width: 600px; width: 95%; background: var(--bg-card); border-radius: var(--radius-lg); padding: 2rem; }
+        .opcao-revisao { background: var(--bg-gray); border: 2px solid var(--border-color); border-radius: var(--radius-sm); padding: 0.9rem 1.2rem; cursor: pointer; transition: all .18s; font-size: 0.9rem; }
+        .opcao-revisao:hover { border-color: var(--primary-color); background: var(--primary-light); }
+        .opcao-revisao.correta { border-color: #10b981; background: rgba(16, 185, 129, 0.08); }
+        .opcao-revisao.errada { border-color: #ef4444; background: rgba(239, 68, 68, 0.08); }
+        .stat-pill { background: var(--bg-gray); border-radius: 12px; padding: 0.9rem 1.2rem; text-align: center; border: 1px solid var(--border-color); }
+        .materia-chip { font-size: 0.72rem; border-radius: 999px; padding: 3px 10px; font-weight: 600; }
+        .chip-mat { background: rgba(255,90,54,0.1); color: #FF5A36; }
+        .chip-nat { background: rgba(16,185,129,0.1); color: #10b981; }
+        .chip-hum { background: rgba(245,158,11,0.1); color: #f59e0b; }
+        .chip-ling { background: rgba(99,102,241,0.1); color: #6366f1; }
+        .chip-red { background: rgba(59,130,246,0.1); color: #3b82f6; }
+        .progress-sm { height: 5px; border-radius: 4px; overflow: hidden; background: var(--border-color); }
+        .progress-sm .fill { height: 100%; border-radius: 4px; background: var(--primary-color); transition: width 0.5s; }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-custom">
+        <div class="container-fluid" style="max-width: 1240px;">
+            <a class="navbar-brand logo-container" href="dashboard.html">
+                <img src="assets/logo.png" alt="Mindly Logo">
+            </a>
+            <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Abrir navegação">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto ms-lg-4 mt-3 mt-lg-0">
+                    <li class="nav-item"><a class="nav-link" href="dashboard.html">Visão Geral</a></li>
+                    <li class="nav-item"><a class="nav-link" href="simulados.html">Simulados TRI</a></li>
+                    <li class="nav-item"><a class="nav-link active" href="caderno-erros.html">Caderno de Erros</a></li>
+                    <li class="nav-item"><a class="nav-link" href="flashcards.html">Flashcards</a></li>
+                    <li class="nav-item"><a class="nav-link" href="redacao-ia.html">Redação IA</a></li>
+                    <li class="nav-item"><a class="nav-link" href="chat.html">Tutor Digital</a></li>
+                </ul>
+                <div class="d-flex align-items-center gap-3 mt-3 mt-lg-0">
+                    <button id="theme-toggle" title="Alternar tema" aria-label="Alternar tema"><i class="bi bi-moon-stars"></i></button>
+                    <a href="perfil.html" class="d-flex align-items-center gap-2 text-decoration-none" style="color:inherit;">
+                        <img id="navAvatar" src="https://api.dicebear.com/7.x/avataaars/svg?seed=Alex" class="rounded-circle border" width="34" height="34" alt="Avatar">
+                        <span class="fw-semibold small d-none d-lg-inline" id="navUserName">Estudante</span>
+                    </a>
+                    <button id="btnNavLogout" class="btn btn-link text-muted p-0" title="Sair"><i class="bi bi-box-arrow-right fs-5"></i></button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Conteúdo Principal -->
+    <main id="app-content" class="container py-4 animate-in" style="max-width: 1100px;">
+        <!-- Header -->
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+            <div>
+                <h1 class="h3 fw-bold mb-1"><i class="bi bi-journal-x me-2 text-danger"></i>Caderno de Erros Inteligente</h1>
+                <p class="text-muted small mb-0">Revisão com repetição espaçada SM-2. Cada erro agendado na curva do esquecimento.</p>
+            </div>
+            <div class="d-flex gap-2 flex-wrap">
+                <button class="btn btn-outline-custom btn-sm" id="btnRevisarTodos">
+                    <i class="bi bi-arrow-repeat me-1"></i>Revisar Pendentes
+                </button>
+                <a href="simulados.html" class="btn btn-solid btn-sm">
+                    <i class="bi bi-journal-text me-1"></i>Novo Simulado
+                </a>
+            </div>
+        </div>
+
+        <!-- Estatísticas Rápidas -->
+        <div class="row g-3 mb-4" id="statCards">
+            <div class="col-6 col-md-3">
+                <div class="stat-pill">
+                    <div class="small text-muted fw-semibold">Total no Caderno</div>
+                    <div class="h3 fw-bold text-dark-emphasis mb-0" id="statTotal">0</div>
+                    <div class="small text-muted">questões</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="stat-pill">
+                    <div class="small text-muted fw-semibold">Revisar Hoje</div>
+                    <div class="h3 fw-bold text-danger mb-0" id="statPendentes">0</div>
+                    <div class="small text-muted">pendentes</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="stat-pill">
+                    <div class="small text-muted fw-semibold">Maior Lacuna</div>
+                    <div class="h6 fw-bold text-warning mb-0 mt-1" id="statMaiorLacuna">—</div>
+                    <div class="small text-muted">matéria</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="stat-pill">
+                    <div class="small text-muted fw-semibold">Tipo Freq.</div>
+                    <div class="h6 fw-bold text-primary mb-0 mt-1" id="statTipoFreq">—</div>
+                    <div class="small text-muted">de erro</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filtros por matéria -->
+        <div class="d-flex gap-2 flex-wrap mb-4" id="filtrosMateria">
+            <button class="btn btn-sm btn-solid" data-filtro="todos" id="filtroTodos">Todos</button>
+            <button class="btn btn-sm btn-outline-custom" data-filtro="Matemática">Matemática</button>
+            <button class="btn btn-sm btn-outline-custom" data-filtro="Ciências da Natureza">Natureza</button>
+            <button class="btn btn-sm btn-outline-custom" data-filtro="Ciências Humanas">Humanas</button>
+            <button class="btn btn-sm btn-outline-custom" data-filtro="Linguagens">Linguagens</button>
+            <button class="btn btn-sm btn-outline-custom" data-filtro="pendentes">⏰ Atrasadas</button>
+        </div>
+
+        <!-- Lista de Erros -->
+        <div id="listaErros">
+            <!-- Estado vazio -->
+            <div class="text-center py-5" id="estadoVazio">
+                <div class="rounded-circle bg-light d-inline-flex align-items-center justify-content-center mb-3" style="width:70px;height:70px;font-size:2rem;">
+                    <i class="bi bi-journal-check text-muted"></i>
+                </div>
+                <h3 class="h5 fw-bold mb-2">Caderno vazio! 🎉</h3>
+                <p class="text-muted small mb-3">Seus erros dos simulados TRI aparecerão aqui automaticamente.<br>Complete um simulado para começar o ciclo de revisão.</p>
+                <a href="simulados.html" class="btn btn-solid px-4">Fazer Simulado Agora</a>
+            </div>
+            <div class="row g-3" id="containerErros"></div>
+        </div>
+    </main>
+
+    <!-- Overlay de Revisão Interativa -->
+    <div class="revisao-overlay" id="revisaoOverlay">
+        <div class="revisao-card shadow-lg">
+            <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="badge bg-danger bg-opacity-10 text-danger fw-semibold" id="revisaoProgresso">1 / 1</span>
+                    <span class="small text-muted" id="revisaoMateria">Matemática</span>
+                </div>
+                <button class="btn btn-link text-muted p-0" id="btnFecharRevisao" title="Fechar revisão">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+
+            <div class="fw-semibold mb-3 text-dark-emphasis" style="font-size:0.95rem;line-height:1.6;" id="revisaoEnunciado">Enunciado da questão...</div>
+
+            <div class="d-flex flex-column gap-2 mb-4" id="revisaoOpcoes"></div>
+
+            <div class="p-3 rounded-3 d-none mb-3" id="revisaoResolucao" style="background: rgba(16,185,129,0.07); border: 1px solid rgba(16,185,129,0.25);">
+                <div class="fw-semibold small text-success mb-1"><i class="bi bi-check-circle me-1"></i>Resolução Oficial</div>
+                <div class="small text-dark-emphasis" id="revisaoResolucaoTexto"></div>
+            </div>
+
+            <div class="d-flex gap-2 d-none" id="revisaoBotoesPosResposta">
+                <button class="btn btn-outline-custom flex-grow-1" id="btnProximaRevisao">
+                    <i class="bi bi-arrow-right me-1"></i>Próxima
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/storage-adapter.js"></script>
+    <script src="theme.js"></script>
+
+    <script type="module">
+        import { protegerRota, obterPerfilLocal, fazerLogout } from './auth.js';
+        import {
+            obterEstatisticasCaderno,
+            obterQuestoesPendentes,
+            marcarRevisado,
+            badgeUrgencia
+        } from './js/modules/caderno-erros.js';
+        import { MindlyDialog } from './js/components/modal-overlay.js';
+        window.MindlyDialog = MindlyDialog;
+
+        await protegerRota();
+        const perfil = obterPerfilLocal();
+        document.getElementById('navUserName').innerText = perfil.nome || 'Estudante';
+        document.getElementById('navAvatar').src = perfil.fotoPerfil || perfil.photoURL || `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(perfil.nome || 'Alex')}`;
+        document.getElementById('btnNavLogout')?.addEventListener('click', () => fazerLogout());
+
+        const CHAVE_ERROS = 'mindly_caderno_erros_v2';
+        let caderno = [];
+        let filtroAtivo = 'todos';
+        let revisaoFila = [];
+        let revisaoIdx = 0;
+        let respostaConfirmada = false;
+
+        function chipMateria(mat) {
+            const map = {
+                'Matemática': 'chip-mat',
+                'Ciências da Natureza': 'chip-nat',
+                'Ciências Humanas': 'chip-hum',
+                'Linguagens': 'chip-ling',
+            };
+            return `<span class="materia-chip ${map[mat] || 'chip-ling'}">${mat}</span>`;
+        }
+
+        function chipTipoErro(tipo) {
+            const map = {
+                'Conteúdo': { cor: 'danger', icon: 'book' },
+                'Atenção': { cor: 'warning', icon: 'exclamation-triangle' },
+                'Interpretação': { cor: 'info', icon: 'chat-left-text' },
+                'Tempo': { cor: 'secondary', icon: 'stopwatch' },
+            };
+            const t = map[tipo] || { cor: 'secondary', icon: 'question' };
+            return `<span class="badge bg-${t.cor} bg-opacity-10 text-${t.cor}"><i class="bi bi-${t.icon} me-1"></i>${tipo}</span>`;
+        }
+
+        async function carregarCaderno() {
+            if (!window.StorageAdapter) return;
+            caderno = (await window.StorageAdapter.getItem(CHAVE_ERROS, [])) || [];
+            const stats = await obterEstatisticasCaderno(window.StorageAdapter);
+
+            document.getElementById('statTotal').innerText = stats.total;
+            document.getElementById('statPendentes').innerText = stats.pendentes;
+
+            // Maior lacuna
+            let maiorMat = '—';
+            let maiorCount = 0;
+            Object.entries(stats.porMateria || {}).forEach(([m, c]) => { if (c > maiorCount) { maiorCount = c; maiorMat = m; } });
+            document.getElementById('statMaiorLacuna').innerText = maiorMat.split(' ')[0];
+
+            // Tipo mais frequente
+            let maiorTipo = '—';
+            let maiorTipoCount = 0;
+            Object.entries(stats.porTipo || {}).forEach(([t, c]) => { if (c > maiorTipoCount) { maiorTipoCount = c; maiorTipo = t; } });
+            document.getElementById('statTipoFreq').innerText = maiorTipo;
+
+            renderizarLista();
+        }
+
+        function renderizarLista() {
+            const container = document.getElementById('containerErros');
+            const estadoVazio = document.getElementById('estadoVazio');
+
+            let lista = [...caderno];
+            const agora = Date.now();
+
+            if (filtroAtivo === 'pendentes') {
+                lista = lista.filter(e => e.proximaRevisaoEm <= agora + 24 * 3600 * 1000);
+            } else if (filtroAtivo !== 'todos') {
+                lista = lista.filter(e => e.materia === filtroAtivo);
+            }
+
+            // Ordena: pendentes primeiro, depois por data
+            lista.sort((a, b) => a.proximaRevisaoEm - b.proximaRevisaoEm);
+
+            if (lista.length === 0) {
+                container.innerHTML = '';
+                estadoVazio.style.display = filtroAtivo !== 'todos' ? 'none' : 'block';
+                if (filtroAtivo !== 'todos') {
+                    container.innerHTML = `<div class="col-12 text-center py-5 text-muted small"><i class="bi bi-check2-circle fs-2 d-block mb-2"></i>Nenhum erro nessa categoria ainda.</div>`;
+                }
+                return;
+            }
+
+            estadoVazio.style.display = 'none';
+            const urgencia = (e) => badgeUrgencia(e);
+
+            container.innerHTML = lista.map(e => {
+                const u = urgencia(e);
+                const progresso = Math.min(100, Math.round((e.revisoes / Math.max(e.erros, 1)) * 100));
+                return `
+                <div class="col-md-6 col-lg-4">
+                    <div class="erro-card h-100">
+                        <div class="d-flex justify-content-between align-items-start mb-2 flex-wrap gap-1">
+                            ${chipMateria(e.materia)}
+                            <span class="badge bg-${u.cor} bg-opacity-15 text-${u.cor} small">${u.texto}</span>
+                        </div>
+                        <div class="fw-semibold small text-dark-emphasis mb-2" style="line-height:1.5;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;">
+                            ${e.enunciado}
+                        </div>
+                        <div class="d-flex gap-2 mb-3 flex-wrap">
+                            <span class="text-muted" style="font-size:0.72rem;"><i class="bi bi-bookmarks me-1"></i>${e.assunto || e.habilidade || ''}</span>
+                            ${chipTipoErro(e.tipoErro || 'Conteúdo')}
+                        </div>
+                        <div class="mb-2">
+                            <div class="d-flex justify-content-between small text-muted mb-1">
+                                <span>Progresso de revisão</span>
+                                <span>${e.revisoes}/${e.erros}</span>
+                            </div>
+                            <div class="progress-sm">
+                                <div class="fill" style="width: ${progresso}%"></div>
+                            </div>
+                        </div>
+                        <button class="btn btn-sm btn-outline-custom w-100 mt-2 btn-revisar-questao" data-id="${e.id}">
+                            <i class="bi bi-arrow-repeat me-1"></i>Revisar Esta Questão
+                        </button>
+                    </div>
+                </div>
+                `;
+            }).join('');
+
+            // Bind botões individuais
+            document.querySelectorAll('.btn-revisar-questao').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const id = btn.getAttribute('data-id');
+                    const questao = caderno.find(e => e.id === id);
+                    if (questao) iniciarRevisao([questao]);
+                });
+            });
+        }
+
+        // Revisão interativa
+        function iniciarRevisao(fila) {
+            revisaoFila = fila;
+            revisaoIdx = 0;
+            document.getElementById('revisaoOverlay').style.display = 'flex';
+            mostrarQuestaoRevisao();
+        }
+
+        function mostrarQuestaoRevisao() {
+            if (revisaoIdx >= revisaoFila.length) {
+                document.getElementById('revisaoOverlay').style.display = 'none';
+                carregarCaderno(); // Recarrega após revisão
+                return;
+            }
+            const q = revisaoFila[revisaoIdx];
+            respostaConfirmada = false;
+
+            document.getElementById('revisaoProgresso').innerText = `${revisaoIdx + 1} / ${revisaoFila.length}`;
+            document.getElementById('revisaoMateria').innerText = q.materia;
+            document.getElementById('revisaoEnunciado').innerText = q.enunciado;
+            document.getElementById('revisaoResolucao').classList.add('d-none');
+            document.getElementById('revisaoBotoesPosResposta').classList.add('d-none');
+
+            const opcoes = document.getElementById('revisaoOpcoes');
+            opcoes.innerHTML = (q.opcoes || []).map((op, idx) =>
+                `<div class="opcao-revisao" data-idx="${idx}" role="button" tabindex="0">${String.fromCharCode(65+idx)}) ${op}</div>`
+            ).join('');
+
+            opcoes.querySelectorAll('.opcao-revisao').forEach(op => {
+                op.addEventListener('click', () => {
+                    if (respostaConfirmada) return;
+                    respostaConfirmada = true;
+                    const escolhida = parseInt(op.getAttribute('data-idx'));
+                    const acertou = escolhida === q.correta;
+
+                    opcoes.querySelectorAll('.opcao-revisao').forEach((o, i) => {
+                        if (i === q.correta) o.classList.add('correta');
+                        else if (i === escolhida && !acertou) o.classList.add('errada');
+                    });
+
+                    document.getElementById('revisaoResolucaoTexto').innerText = q.resolucao || 'Consulte seu material de apoio.';
+                    document.getElementById('revisaoResolucao').classList.remove('d-none');
+                    document.getElementById('revisaoBotoesPosResposta').classList.remove('d-none');
+
+                    if (acertou && window.StorageAdapter) {
+                        marcarRevisado(q.id, window.StorageAdapter);
+                    }
+                });
+            });
+        }
+
+        document.getElementById('btnProximaRevisao').addEventListener('click', () => {
+            revisaoIdx++;
+            mostrarQuestaoRevisao();
+        });
+
+        document.getElementById('btnFecharRevisao').addEventListener('click', () => {
+            document.getElementById('revisaoOverlay').style.display = 'none';
+            carregarCaderno();
+        });
+
+        document.getElementById('btnRevisarTodos').addEventListener('click', async () => {
+            const pendentes = await obterQuestoesPendentes(window.StorageAdapter);
+            if (pendentes.length === 0) {
+                if (window.MindlyDialog) {
+                    await window.MindlyDialog.alert('Nenhuma questão pendente hoje. Continue praticando!', 'Caderno de Erros');
+                } else {
+                    console.log('Nenhuma questão pendente hoje.');
+                }
+                return;
+            }
+            iniciarRevisao(pendentes);
+        });
+
+        // Filtros
+        document.querySelectorAll('[data-filtro]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                filtroAtivo = btn.getAttribute('data-filtro');
+                document.querySelectorAll('[data-filtro]').forEach(b => {
+                    b.classList.remove('btn-solid');
+                    b.classList.add('btn-outline-custom');
+                });
+                btn.classList.add('btn-solid');
+                btn.classList.remove('btn-outline-custom');
+                renderizarLista();
+            });
+        });
+
+        await carregarCaderno();
+    </script>
+</body>
+</html>

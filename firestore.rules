@@ -1,0 +1,180 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ─── Helpers ──────────────────────────────────────────────────────────────
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    // Caminho do documento de membro de um workspace
+    function memberDocPath(wid) {
+      return /databases/$(database)/documents/workspaces/$(wid)/membros/$(request.auth.uid);
+    }
+
+    // Verifica se o usuário autenticado é membro do workspace
+    function isMember(wid) {
+      return isSignedIn() && exists(memberDocPath(wid));
+    }
+
+    // Lê o papel do membro
+    function memberRole(wid) {
+      return get(memberDocPath(wid)).data.role;
+    }
+
+    function isWorkspaceOwner(wid) {
+      return isSignedIn() && get(/databases/$(database)/documents/workspaces/$(wid)).data.ownerUid == request.auth.uid;
+    }
+
+    function isWorkspaceAdmin(wid) {
+      return isWorkspaceOwner(wid) || (isMember(wid) && memberRole(wid) == 'admin');
+    }
+
+    // ─── /usuarios/{userId} ───────────────────────────────────────────────────
+    // Cada usuário acessa apenas seu próprio documento de perfil.
+
+    match /usuarios/{userId} {
+      allow read:   if isOwner(userId);
+      allow create: if isOwner(userId);
+      allow update: if isOwner(userId);
+      allow delete: if isOwner(userId);
+
+      // Subcoleção de workspaces dos quais o usuário participa
+      match /workspaces/{workspaceId} {
+        allow read: if isOwner(userId);
+        // Pode ser escrito pelo próprio usuário (ao entrar/sair) OU pelo admin do workspace
+        allow write: if isOwner(userId) || isWorkspaceAdmin(workspaceId);
+      }
+    }
+
+    // ─── /mapas/{mapaId} ─────────────────────────────────────────────────────
+    // Regras para mapas mentais pessoais e de workspace.
+
+    match /mapas/{mapaId} {
+      // LEITURA: próprio mapa, mapa público, ou membro do workspace associado
+      allow read: if resource.data.isPublic == true
+        || (isSignedIn() && resource.data.ownerUid == request.auth.uid)
+        || (isSignedIn()
+            && resource.data.workspaceId is string
+            && resource.data.workspaceId != ''
+            && (isMember(resource.data.workspaceId)
+                || get(/databases/$(database)/documents/workspaces/$(resource.data.workspaceId)).data.isPublic == true));
+
+      // CRIAÇÃO: usuário autenticado, dono declarado = quem está criando
+      allow create: if isSignedIn()
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.keys().hasAll(['ownerUid', 'titulo', 'nodes', 'updatedAt'])
+        // Workspace é opcional; se informado, deve ser membro com papel editor/admin
+        && (
+          !('workspaceId' in request.resource.data)
+          || request.resource.data.workspaceId == null
+          || (request.resource.data.workspaceId is string
+              && request.resource.data.workspaceId != ''
+              && isMember(request.resource.data.workspaceId)
+              && memberRole(request.resource.data.workspaceId) in ['admin', 'editor'])
+        );
+
+      // ATUALIZAÇÃO: dono do mapa OU editor/admin do workspace
+      allow update: if isSignedIn()
+        && (
+          resource.data.ownerUid == request.auth.uid
+          || (resource.data.workspaceId is string
+              && resource.data.workspaceId != ''
+              && isMember(resource.data.workspaceId)
+              && memberRole(resource.data.workspaceId) in ['admin', 'editor'])
+        )
+        // Imutabilidade do dono
+        && request.resource.data.ownerUid == resource.data.ownerUid
+        && (
+          request.resource.data.workspaceId == resource.data.workspaceId
+          || request.resource.data.workspaceId == null
+        );
+
+      // EXCLUSÃO: dono do mapa OU admin do workspace
+      allow delete: if isSignedIn()
+        && (
+          resource.data.ownerUid == request.auth.uid
+          || (resource.data.workspaceId is string
+              && resource.data.workspaceId != ''
+              && isWorkspaceAdmin(resource.data.workspaceId))
+        );
+    }
+
+    // ─── /workspaces/{wid} ───────────────────────────────────────────────────
+    // Workspaces Colaborativos da Comunidade Mindly
+
+    match /workspaces/{wid} {
+      // LEITURA individual: público, dono ou membro
+      allow get: if isSignedIn()
+        && (resource.data.isPublic == true
+            || resource.data.ownerUid == request.auth.uid
+            || isMember(wid));
+
+      // LISTAGEM: qualquer usuário autenticado pode listar workspaces públicos ou seus próprios
+      allow list: if isSignedIn();
+
+      // CRIAÇÃO: usuário autenticado, declara dono correto
+      allow create: if isSignedIn()
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.politicaEntrada in ['aberto', 'moderado', 'restrito'];
+
+      // ATUALIZAÇÃO:
+      // Admins podem atualizar dados completos
+      // Membros podem incrementar contadores (membrosCount, mapasCount)
+      allow update: if isSignedIn()
+        && (isWorkspaceAdmin(wid)
+            || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['membrosCount', 'mapasCount', 'updatedAt'])));
+
+      // EXCLUSÃO: somente o dono do workspace
+      allow delete: if isSignedIn() && resource.data.ownerUid == request.auth.uid;
+
+      // Subcoleção de membros
+      match /membros/{uid} {
+        // Leitura permitida para membros ou dono
+        allow read: if isSignedIn() && (isMember(wid) || isWorkspaceAdmin(wid));
+
+        // Entrada direta: se for workspace com política 'aberto', usuário pode se cadastrar como 'leitor'
+        // Ou se for admin convidando/alterando
+        allow create: if isSignedIn()
+          && (
+            (request.auth.uid == uid
+             && get(/databases/$(database)/documents/workspaces/$(wid)).data.politicaEntrada == 'aberto'
+             && request.resource.data.role == 'leitor')
+            || isWorkspaceAdmin(wid)
+          );
+
+        // Atualização de papel: somente admin
+        allow update: if isWorkspaceAdmin(wid);
+
+        // Exclusão (saída ou expulsão): próprio usuário saindo OU admin
+        allow delete: if isSignedIn() && (request.auth.uid == uid || isWorkspaceAdmin(wid));
+      }
+
+      // Subcoleção de solicitações (workspaces moderados)
+      match /solicitacoes/{uid} {
+        // Admin lê todas; usuário lê a sua própria
+        allow read: if isSignedIn() && (request.auth.uid == uid || isWorkspaceAdmin(wid));
+        // Usuário autenticado pode criar sua solicitação de entrada
+        allow create: if isSignedIn()
+          && request.auth.uid == uid
+          && get(/databases/$(database)/documents/workspaces/$(wid)).data.politicaEntrada == 'moderado';
+        // Admin pode aprovar/rejeitar (deletando ou alterando o doc)
+        allow update, delete: if isWorkspaceAdmin(wid) || (isSignedIn() && request.auth.uid == uid);
+      }
+
+      // Subcoleção de auditoria
+      match /auditoria/{logId} {
+        allow read: if isMember(wid) || isWorkspaceAdmin(wid);
+        allow create: if isSignedIn()
+          && (isMember(wid) || isWorkspaceAdmin(wid) || request.resource.data.acao in ['member.join_public', 'member.request_join'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.keys().hasOnly(['acao', 'detalhes', 'uid', 'at']);
+      }
+    }
+  }
+}

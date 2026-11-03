@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Comunidade de Workspaces — Mindly</title>
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" href="assets/logo.png" type="image/png">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .nav-pills-custom .nav-link {
+            color: var(--text-muted);
+            border-radius: var(--radius-md, 10px);
+            font-weight: 600;
+            padding: 0.5rem 1.25rem;
+            transition: all 0.2s ease;
+        }
+        .nav-pills-custom .nav-link.active {
+            background-color: var(--primary-color);
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(108, 92, 231, 0.25);
+        }
+        .ws-badge-aberto {
+            background-color: rgba(46, 204, 113, 0.15);
+            color: #27ae60;
+            border: 1px solid rgba(46, 204, 113, 0.3);
+        }
+        .ws-badge-moderado {
+            background-color: rgba(241, 196, 15, 0.15);
+            color: #d35400;
+            border: 1px solid rgba(241, 196, 15, 0.3);
+        }
+        .ws-badge-restrito {
+            background-color: rgba(231, 76, 60, 0.15);
+            color: #c0392b;
+            border: 1px solid rgba(231, 76, 60, 0.3);
+        }
+        .stat-icon-box {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+        .badge-role {
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 0.25rem 0.6rem;
+            border-radius: 99px;
+            text-transform: capitalize;
+        }
+    </style>
+    <script>
+        const temaSalvo = localStorage.getItem('theme');
+        const prefereDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if ((temaSalvo || (prefereDark ? 'dark' : 'light')) === 'dark' || (temaSalvo === 'oled')) {
+            document.documentElement.setAttribute('data-theme', temaSalvo || 'dark');
+        }
+    </script>
+    <script src="security.js"></script>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-custom">
+        <div class="container-fluid" style="max-width: 1240px;">
+            <a class="navbar-brand logo-container" href="dashboard.html"><img src="assets/logo.png" alt="Mindly"></a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"><span class="navbar-toggler-icon"></span></button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto ms-lg-4" id="mainNavLinks">
+                    <!-- Gerenciado por theme.js -->
+                </ul>
+                <div class="auth-links d-flex gap-2"></div>
+            </div>
+        </div>
+    </nav>
+
+    <main id="app-content" class="container py-4" style="max-width: 1100px;">
+        <!-- Header da Página -->
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-start gap-3 mb-4">
+            <div>
+                <div class="d-flex align-items-center gap-2 mb-1">
+                    <h1 class="h3 fw-bold mb-0">Workspaces Colaborativos</h1>
+                    <span class="badge bg-primary-subtle text-primary rounded-pill">Comunidade</span>
+                </div>
+                <p class="text-muted mb-0">Explore e participe de grupos de estudo públicos ou gerencie seus próprios espaços de mapas mentais.</p>
+            </div>
+            <div>
+                <button class="btn btn-solid" id="btnAbrirModalCriar">
+                    <i class="bi bi-plus-lg me-1"></i> Criar Workspace
+                </button>
+            </div>
+        </div>
+
+        <!-- Abas: Explorar Comunidade vs Meus Workspaces -->
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-3 mb-4 pb-2 border-bottom" style="border-color: var(--border-color) !important;">
+            <ul class="nav nav-pills nav-pills-custom" id="wsTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="tab-explorar" data-bs-toggle="pill" data-bs-target="#panel-explorar" type="button" role="tab">
+                        <i class="bi bi-compass me-1"></i> Explorar Comunidade
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="tab-meus" data-bs-toggle="pill" data-bs-target="#panel-meus" type="button" role="tab">
+                        <i class="bi bi-collection me-1"></i> Meus Workspaces <span class="badge bg-secondary rounded-pill ms-1" id="countMeusWs">0</span>
+                    </button>
+                </li>
+            </ul>
+
+            <!-- Barra de Busca -->
+            <div class="input-group" style="max-width: 320px;">
+                <span class="input-group-text bg-transparent border-end-0" style="border-color: var(--border-color); color: var(--text-muted);"><i class="bi bi-search"></i></span>
+                <input type="text" class="form-control border-start-0" id="buscaWs" placeholder="Buscar workspace..." style="border-color: var(--border-color);">
+            </div>
+        </div>
+
+        <!-- Conteúdo das Abas -->
+        <div class="tab-content" id="wsTabsContent">
+            <!-- Painel 1: Explorar Comunidade -->
+            <div class="tab-pane fade show active" id="panel-explorar" role="tabpanel">
+                <div id="listaExplorar" class="row g-3">
+                    <div class="col-12 text-center py-5">
+                        <div class="spinner-border text-primary" role="status"></div>
+                        <p class="text-muted small mt-2">Carregando workspaces da comunidade...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Painel 2: Meus Workspaces -->
+            <div class="tab-pane fade" id="panel-meus" role="tabpanel">
+                <div id="listaMeusWs" class="row g-3">
+                    <div class="col-12 text-center py-5">
+                        <div class="spinner-border text-primary" role="status"></div>
+                        <p class="text-muted small mt-2">Carregando seus workspaces...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Seção de Auditoria e Logs (Painel Colapsável) -->
+        <div class="mt-5 pt-3 border-top" style="border-color: var(--border-color) !important;">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <h2 class="h6 fw-bold mb-0 text-muted text-uppercase" style="letter-spacing: 0.5px;">
+                    <i class="bi bi-shield-check me-1"></i> Auditoria de Workspace
+                </h2>
+                <button class="btn btn-sm btn-outline-custom" id="btnToggleAudit" type="button" data-bs-toggle="collapse" data-bs-target="#auditCollapse">
+                    Ver logs
+                </button>
+            </div>
+            <div class="collapse mt-2" id="auditCollapse">
+                <div class="card-premium p-3">
+                    <div class="d-flex gap-2 mb-3">
+                        <input class="form-control form-control-sm" id="wsAuditId" placeholder="Cole o ID do workspace ou use 'Ver log' em um card">
+                        <button class="btn btn-outline-custom btn-sm text-nowrap" id="btnCarregarLogs">Carregar logs</button>
+                    </div>
+                    <pre class="p-3 rounded-3 small mb-0" id="logs" style="background: var(--bg-gray); min-height: 100px; max-height: 250px; overflow-y: auto; color: var(--text-main);">Selecione um workspace para carregar seu histórico de auditoria.</pre>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal: Criar Workspace -->
+    <div class="modal fade" id="modalCriarWs" tabindex="-1" aria-labelledby="modalCriarWsTitulo">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content" style="background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border-color);">
+                <div class="modal-header border-secondary-subtle">
+                    <h2 class="h5 modal-title" id="modalCriarWsTitulo"><i class="bi bi-folder-plus text-primary me-2"></i>Novo Workspace</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                </div>
+                <form id="formCriarWs">
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold" for="inputNomeWs">Nome do Workspace *</label>
+                            <input class="form-control" id="inputNomeWs" placeholder="Ex: Grupo de Biologia Celular" required maxlength="80">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold" for="inputDescWs">Descrição</label>
+                            <textarea class="form-control" id="inputDescWs" rows="2" placeholder="Qual o foco e matérias deste grupo de estudos?" maxlength="250"></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Política de Entrada *</label>
+                            <div class="form-check p-2 border rounded mb-2" style="border-color: var(--border-color) !important;">
+                                <input class="form-check-input ms-1" type="radio" name="politicaEntrada" id="polAberto" value="aberto" checked>
+                                <label class="form-check-label ms-2 d-block" for="polAberto">
+                                    <strong class="d-block text-success"><i class="bi bi-globe me-1"></i>Aberto</strong>
+                                    <span class="small text-muted">Qualquer estudante pode entrar como leitor imediatamente.</span>
+                                </label>
+                            </div>
+                            <div class="form-check p-2 border rounded mb-2" style="border-color: var(--border-color) !important;">
+                                <input class="form-check-input ms-1" type="radio" name="politicaEntrada" id="polModerado" value="moderado">
+                                <label class="form-check-label ms-2 d-block" for="polModerado">
+                                    <strong class="d-block text-warning"><i class="bi bi-clock-history me-1"></i>Com aprovação</strong>
+                                    <span class="small text-muted">Usuários solicitam entrada e você aprova no painel de membros.</span>
+                                </label>
+                            </div>
+                            <div class="form-check p-2 border rounded" style="border-color: var(--border-color) !important;">
+                                <input class="form-check-input ms-1" type="radio" name="politicaEntrada" id="polRestrito" value="restrito">
+                                <label class="form-check-label ms-2 d-block" for="polRestrito">
+                                    <strong class="d-block text-danger"><i class="bi bi-lock me-1"></i>Restrito</strong>
+                                    <span class="small text-muted">Apenas administradores adicionam membros específicos. Não visível na busca pública.</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer border-secondary-subtle">
+                        <button type="button" class="btn btn-outline-custom btn-sm" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-solid btn-sm" id="btnSalvarWs">Criar Workspace</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Gerenciar Membros & Solicitações (Admin) -->
+    <div class="modal fade" id="modalMembros" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content" style="background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border-color);">
+                <div class="modal-header border-secondary-subtle">
+                    <div>
+                        <h2 class="h5 modal-title mb-0" id="tituloModalMembros"><i class="bi bi-people me-2 text-primary"></i>Participantes do Workspace</h2>
+                        <span class="small text-muted" id="subtituloModalMembros"></span>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <!-- Solicitações pendentes (se houver) -->
+                    <div id="secaoSolicitacoes" class="d-none mb-4 p-3 rounded-3" style="background: var(--bg-gray); border: 1px solid var(--border-color);">
+                        <h3 class="h6 fw-bold mb-2 text-warning"><i class="bi bi-person-exclamation me-1"></i> Solicitações de Entrada</h3>
+                        <div id="listaSolicitacoes"></div>
+                    </div>
+
+                    <!-- Lista de Membros Atuais -->
+                    <h3 class="h6 fw-bold mb-2">Membros atuais</h3>
+                    <div id="listaMembrosCorpo" style="max-height: 280px; overflow-y: auto;"></div>
+
+                    <!-- Adicionar por UID direto -->
+                    <div id="secaoConvidarUid" class="mt-4 pt-3 border-top" style="border-color: var(--border-color) !important;">
+                        <h4 class="h6 fw-bold mb-2">Convidar por UID Firebase</h4>
+                        <div class="d-flex gap-2">
+                            <input class="form-control form-control-sm" id="inputConviteUid" placeholder="UID do usuário">
+                            <select class="form-select form-select-sm" id="selectConviteRole" style="max-width: 130px;">
+                                <option value="editor">Editor</option>
+                                <option value="leitor" selected>Leitor</option>
+                                <option value="admin">Admin</option>
+                            </select>
+                            <button class="btn btn-outline-custom btn-sm text-nowrap" id="btnEnviarConviteUid">Adicionar</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="theme.js"></script>
+    <script type="module">
+        import { auth, db } from './firebase-config.js';
+        import { protegerRota } from './auth.js';
+        import { MindlyDialog } from './js/components/modal-overlay.js';
+        import { criarMapa } from './mapas-store.js';
+        import {
+            criarWorkspace,
+            explorarWorkspaces,
+            listarMeusWorkspaces,
+            entrarWorkspaceAberto,
+            solicitarEntradaWorkspace,
+            listarSolicitacoesPendentes,
+            responderSolicitacao,
+            convidarMembro,
+            alterarPapelMembro,
+            removerMembro,
+            listarAuditoria,
+            listarMapasDoWorkspace,
+            listarMembros,
+            papelNoWorkspace
+        } from './mapas-workspaces.js';
+
+        await protegerRota();
+
+        const listaExplorar = document.getElementById('listaExplorar');
+        const listaMeusWs   = document.getElementById('listaMeusWs');
+        const countMeusWs   = document.getElementById('countMeusWs');
+        const buscaWs       = document.getElementById('buscaWs');
+        const logsEl        = document.getElementById('logs');
+        const modalCriarWs  = new bootstrap.Modal(document.getElementById('modalCriarWs'));
+        const modalMembros  = new bootstrap.Modal(document.getElementById('modalMembros'));
+
+        let meusWorkspacesCache = [];
+        let meusWorkspacesIds = new Set();
+        let workspaceAtualAdminId = null;
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#x27;');
+        }
+
+        function formatTs(ts) {
+            if (!ts) return '';
+            if (ts.toDate) return ts.toDate().toLocaleDateString('pt-BR');
+            if (ts.seconds) return new Date(ts.seconds * 1000).toLocaleDateString('pt-BR');
+            return '';
+        }
+
+        function badgePolitica(pol) {
+            if (pol === 'aberto')   return `<span class="badge ws-badge-aberto"><i class="bi bi-globe me-1"></i>Aberto</span>`;
+            if (pol === 'moderado') return `<span class="badge ws-badge-moderado"><i class="bi bi-shield-lock me-1"></i>Moderação</span>`;
+            return `<span class="badge ws-badge-restrito"><i class="bi bi-lock me-1"></i>Restrito</span>`;
+        }
+
+        function badgeRole(role) {
+            const cores = {
+                admin:  'bg-danger-subtle text-danger border border-danger-subtle',
+                editor: 'bg-primary-subtle text-primary border border-primary-subtle',
+                leitor: 'bg-secondary-subtle text-secondary border border-secondary-subtle'
+            };
+            return `<span class="badge badge-role ${cores[role] || cores.leitor}">${role || 'leitor'}</span>`;
+        }
+
+        async function carregarTudo() {
+            try {
+                // 1. Carrega Meus Workspaces
+                meusWorkspacesCache = await listarMeusWorkspaces();
+                meusWorkspacesIds = new Set(meusWorkspacesCache.map(w => w.id));
+                countMeusWs.textContent = meusWorkspacesCache.length;
+
+                renderMeusWorkspaces();
+                await carregarExplorar();
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        async function carregarExplorar(termo = '') {
+            listaExplorar.innerHTML = '<div class="col-12 text-center py-5"><div class="spinner-border text-primary" role="status"></div></div>';
+            try {
+                const publicos = await explorarWorkspaces(termo);
+                if (!publicos.length) {
+                    listaExplorar.innerHTML = `
+                        <div class="col-12 text-center py-5 card-premium">
+                            <i class="bi bi-compass fs-1 text-muted"></i>
+                            <p class="text-muted mt-2 mb-0">Nenhum workspace público encontrado no momento.</p>
+                            <button class="btn btn-outline-custom btn-sm mt-3" onclick="document.getElementById('btnAbrirModalCriar').click()">Seja o primeiro a criar!</button>
+                        </div>`;
+                    return;
+                }
+
+                const cards = publicos.map(w => {
+                    const souParticipante = meusWorkspacesIds.has(w.id);
+                    const isOwner = w.ownerUid === auth.currentUser?.uid;
+                    const pol = w.politicaEntrada || 'aberto';
+                    const membros = w.membrosCount || 1;
+                    const mapas = w.mapasCount || 0;
+
+                    let btnAcao = '';
+                    if (souParticipante) {
+                        btnAcao = `<span class="badge bg-success-subtle text-success py-2 px-3"><i class="bi bi-check2 me-1"></i>Você participa</span>`;
+                    } else if (pol === 'aberto') {
+                        btnAcao = `<button class="btn btn-sm btn-solid" data-entrar="${w.id}"><i class="bi bi-box-arrow-in-right me-1"></i>Entrar</button>`;
+                    } else if (pol === 'moderado') {
+                        btnAcao = `<button class="btn btn-sm btn-outline-custom" data-solicitar="${w.id}"><i class="bi bi-send me-1"></i>Solicitar Entrada</button>`;
+                    } else {
+                        btnAcao = `<span class="badge bg-secondary-subtle text-secondary py-2 px-3"><i class="bi bi-lock me-1"></i>Somente Convidados</span>`;
+                    }
+
+                    return `
+                        <div class="col-md-6 col-lg-4">
+                            <div class="card-premium p-3 h-100 d-flex flex-column">
+                                <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                                    <h3 class="h6 fw-bold mb-0 text-truncate" title="${escapeHtml(w.nome)}">${escapeHtml(w.nome)}</h3>
+                                    ${badgePolitica(pol)}
+                                </div>
+                                <p class="small text-muted mb-3 flex-grow-1" style="min-height: 38px;">
+                                    ${escapeHtml(w.descricao || 'Espaço de estudos colaborativo da comunidade Mindly.')}
+                                </p>
+                                <div class="d-flex justify-content-between align-items-center mb-3 pt-2 border-top" style="border-color: var(--border-color) !important;">
+                                    <div class="stat-icon-box"><i class="bi bi-people"></i> ${membros} membro(s)</div>
+                                    <div class="stat-icon-box"><i class="bi bi-diagram-3"></i> ${mapas} mapa(s)</div>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center mt-auto">
+                                    <span class="small text-muted">${formatTs(w.createdAt)}</span>
+                                    ${btnAcao}
+                                </div>
+                            </div>
+                        </div>`;
+                });
+
+                listaExplorar.innerHTML = cards.join('');
+                bindExplorarActions();
+            } catch (err) {
+                listaExplorar.innerHTML = `<div class="col-12"><p class="text-danger small">Erro ao carregar workspaces: ${escapeHtml(err.message)}</p></div>`;
+            }
+        }
+
+        async function renderMeusWorkspaces() {
+            if (!meusWorkspacesCache.length) {
+                listaMeusWs.innerHTML = `
+                    <div class="col-12 text-center py-5 card-premium">
+                        <i class="bi bi-collection fs-1 text-muted"></i>
+                        <p class="text-muted mt-2 mb-0">Você ainda não participa de nenhum workspace.</p>
+                        <p class="small text-muted">Explore a comunidade na aba ao lado ou crie seu próprio grupo de estudos.</p>
+                        <button class="btn btn-solid btn-sm mt-2" onclick="document.getElementById('btnAbrirModalCriar').click()">Criar Workspace</button>
+                    </div>`;
+                return;
+            }
+
+            listaMeusWs.innerHTML = '<div class="col-12 text-center py-4"><div class="spinner-border text-primary" role="status"></div></div>';
+
+            const cards = await Promise.all(meusWorkspacesCache.map(async (w) => {
+                const [membros, mapas, papel] = await Promise.all([
+                    listarMembros(w.id).catch(() => []),
+                    listarMapasDoWorkspace(w.id).catch(() => []),
+                    papelNoWorkspace(w.id).catch(() => 'leitor')
+                ]);
+
+                const mapasHtml = mapas.length
+                    ? `<div class="small mb-3">
+                        ${mapas.slice(0, 3).map(m => `
+                            <div class="d-flex justify-content-between align-items-center gap-2 mb-1 p-1 rounded" style="background: var(--bg-gray);">
+                                <span class="text-truncate ps-1"><i class="bi bi-diagram-3 me-1 text-primary"></i>${escapeHtml(m.titulo || 'Sem título')}</span>
+                                <a class="btn btn-sm btn-link text-decoration-none py-0 px-2" href="mapa.html?id=${encodeURIComponent(m.id)}">Abrir</a>
+                            </div>
+                        `).join('')}
+                        ${mapas.length > 3 ? `<p class="text-muted small mb-0 text-center">+${mapas.length - 3} outros mapas</p>` : ''}
+                       </div>`
+                    : '<p class="small text-muted mb-3 fst-italic">Nenhum mapa criado ainda.</p>';
+
+                return `
+                    <div class="col-md-6">
+                        <div class="card-premium p-3 h-100 d-flex flex-column">
+                            <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+                                <div>
+                                    <div class="d-flex align-items-center gap-2 mb-1">
+                                        <h3 class="h6 fw-bold mb-0">${escapeHtml(w.nome || 'Workspace')}</h3>
+                                        ${badgePolitica(w.politicaEntrada || 'aberto')}
+                                    </div>
+                                    <p class="small text-muted mb-0" style="word-break: break-all; font-size: 0.72rem;">ID: ${w.id}</p>
+                                </div>
+                                ${badgeRole(papel)}
+                            </div>
+
+                            <p class="small text-muted mb-2 mt-1">${escapeHtml(w.descricao || 'Sem descrição informada.')}</p>
+
+                            <div class="d-flex align-items-center gap-3 small text-muted mb-3">
+                                <span><i class="bi bi-people me-1"></i>${membros.length} membros</span>
+                                <span><i class="bi bi-diagram-3 me-1"></i>${mapas.length} mapas</span>
+                            </div>
+
+                            <div class="border-top pt-2" style="border-color: var(--border-color) !important;">
+                                <h4 class="h6 small text-uppercase text-muted fw-semibold mb-2">Mapas do Workspace</h4>
+                                ${mapasHtml}
+                            </div>
+
+                            <div class="mt-auto d-flex flex-wrap gap-2 pt-2 border-top" style="border-color: var(--border-color) !important;">
+                                ${papel !== 'leitor' ? `<button class="btn btn-sm btn-solid" data-novo-mapa="${w.id}"><i class="bi bi-plus-lg me-1"></i>Novo Mapa</button>` : ''}
+                                ${papel === 'admin' ? `<button class="btn btn-sm btn-outline-custom" data-gerenciar-membros="${w.id}" data-nome="${escapeHtml(w.nome)}"><i class="bi bi-people-fill me-1"></i>Participantes</button>` : ''}
+                                <button class="btn btn-sm btn-outline-custom" data-logs="${w.id}"><i class="bi bi-journal-text me-1"></i>Logs</button>
+                            </div>
+                        </div>
+                    </div>`;
+            }));
+
+            listaMeusWs.innerHTML = cards.join('');
+            bindMeusActions();
+        }
+
+        function bindExplorarActions() {
+            // Entrar direto em workspace aberto
+            listaExplorar.querySelectorAll('[data-entrar]').forEach(b => {
+                b.onclick = async () => {
+                    const id = b.dataset.entrar;
+                    b.disabled = true;
+                    b.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Entrando...';
+                    try {
+                        await entrarWorkspaceAberto(id);
+                        MindlyDialog.toast('Você entrou no workspace com sucesso! Papel concedido: Leitor.');
+                        await carregarTudo();
+                    } catch (err) {
+                        MindlyDialog.alert(err.message || 'Falha ao entrar.', 'Aviso');
+                        b.disabled = false;
+                        b.innerHTML = '<i class="bi bi-box-arrow-in-right me-1"></i>Entrar';
+                    }
+                };
+            });
+
+            // Solicitar entrada em workspace moderado
+            listaExplorar.querySelectorAll('[data-solicitar]').forEach(b => {
+                b.onclick = async () => {
+                    const id = b.dataset.solicitar;
+                    const msg = await MindlyDialog.prompt('Escreva uma breve mensagem aos administradores:', 'Olá, gostaria de participar do grupo de estudos.', 'Solicitar Entrada');
+                    if (msg === null) return;
+                    try {
+                        await solicitarEntradaWorkspace(id, msg);
+                        MindlyDialog.toast('Solicitação enviada! Os administradores analisarão sua entrada.');
+                        b.disabled = true;
+                        b.textContent = 'Solicitado';
+                    } catch (err) {
+                        MindlyDialog.alert(err.message || 'Falha ao enviar solicitação.', 'Erro');
+                    }
+                };
+            });
+        }
+
+        function bindMeusActions() {
+            // Criar novo mapa mental vinculado ao workspace
+            listaMeusWs.querySelectorAll('[data-novo-mapa]').forEach(b => {
+                b.onclick = async () => {
+                    const titulo = await MindlyDialog.prompt('Título do novo mapa mental:', 'Mapa Colaborativo', 'Novo Mapa no Workspace');
+                    if (!titulo) return;
+                    try {
+                        const id = await criarMapa({ titulo, workspaceId: b.dataset.novoMapa });
+                        window.location.href = `mapa.html?id=${encodeURIComponent(id)}`;
+                    } catch (e) {
+                        MindlyDialog.alert(e.message || 'Falha ao criar mapa.', 'Erro');
+                    }
+                };
+            });
+
+            // Abrir modal de gerenciar participantes (admin)
+            listaMeusWs.querySelectorAll('[data-gerenciar-membros]').forEach(b => {
+                b.onclick = () => abrirGerenciarMembros(b.dataset.gerenciarMembros, b.dataset.nome);
+            });
+
+            // Ver logs
+            listaMeusWs.querySelectorAll('[data-logs]').forEach(b => {
+                b.onclick = () => {
+                    document.getElementById('wsAuditId').value = b.dataset.logs;
+                    carregarLogs(b.dataset.logs);
+                    const collapse = new bootstrap.Collapse(document.getElementById('auditCollapse'), { toggle: false });
+                    collapse.show();
+                    document.getElementById('auditCollapse').scrollIntoView({ behavior: 'smooth' });
+                };
+            });
+        }
+
+        async function abrirGerenciarMembros(workspaceId, nome) {
+            workspaceAtualAdminId = workspaceId;
+            document.getElementById('tituloModalMembros').innerHTML = `<i class="bi bi-people me-2 text-primary"></i>${escapeHtml(nome)}`;
+            document.getElementById('subtituloModalMembros').textContent = `ID: ${workspaceId}`;
+
+            const corpo = document.getElementById('listaMembrosCorpo');
+            const secSolicitacoes = document.getElementById('secaoSolicitacoes');
+            const listaSolicitacoes = document.getElementById('listaSolicitacoes');
+
+            corpo.innerHTML = '<div class="text-center py-3"><div class="spinner-border spinner-border-sm text-primary"></div></div>';
+            modalMembros.show();
+
+            try {
+                // 1. Carrega solicitações pendentes
+                const solicitacoes = await listarSolicitacoesPendentes(workspaceId);
+                if (solicitacoes.length) {
+                    secSolicitacoes.classList.remove('d-none');
+                    listaSolicitacoes.innerHTML = solicitacoes.map(s => `
+                        <div class="d-flex justify-content-between align-items-center gap-2 py-2 border-bottom" style="border-color: var(--border-color) !important;">
+                            <div>
+                                <span class="fw-semibold small">${escapeHtml(s.displayName || s.email || s.uid)}</span>
+                                <p class="small text-muted mb-0 fst-italic">"${escapeHtml(s.mensagem || 'Sem mensagem')}"</p>
+                            </div>
+                            <div class="d-flex gap-1">
+                                <button class="btn btn-sm btn-success py-0 px-2" data-aprovar="${s.uid}"><i class="bi bi-check"></i> Aprovar</button>
+                                <button class="btn btn-sm btn-outline-danger py-0 px-2" data-rejeitar="${s.uid}"><i class="bi bi-x"></i></button>
+                            </div>
+                        </div>
+                    `).join('');
+
+                    listaSolicitacoes.querySelectorAll('[data-aprovar]').forEach(btn => {
+                        btn.onclick = async () => {
+                            await responderSolicitacao(workspaceId, btn.dataset.aprovar, true, 'leitor');
+                            MindlyDialog.toast('Membro aprovado como Leitor.');
+                            abrirGerenciarMembros(workspaceId, nome);
+                        };
+                    });
+                    listaSolicitacoes.querySelectorAll('[data-rejeitar]').forEach(btn => {
+                        btn.onclick = async () => {
+                            await responderSolicitacao(workspaceId, btn.dataset.rejeitar, false);
+                            MindlyDialog.toast('Solicitação recusada.');
+                            abrirGerenciarMembros(workspaceId, nome);
+                        };
+                    });
+                } else {
+                    secSolicitacoes.classList.add('d-none');
+                }
+
+                // 2. Carrega membros atuais
+                const membros = await listarMembros(workspaceId);
+                corpo.innerHTML = membros.map(m => `
+                    <div class="d-flex justify-content-between align-items-center gap-2 py-2 border-bottom" style="border-color: var(--border-color) !important;">
+                        <div>
+                            <span class="fw-semibold small">${escapeHtml(m.displayName)}</span>
+                            <span class="badge ms-2 ${m.role === 'admin' ? 'bg-danger-subtle text-danger' : m.role === 'editor' ? 'bg-primary-subtle text-primary' : 'bg-secondary-subtle text-secondary'}">${m.role}</span>
+                        </div>
+                        <div class="d-flex gap-1">
+                            ${m.role !== 'admin' ? `
+                                <button class="btn btn-sm btn-outline-custom py-0 px-2 small" data-promover="${m.uid}" data-current="${m.role}">
+                                    ${m.role === 'leitor' ? 'Tornar Editor' : 'Tornar Leitor'}
+                                </button>
+                                <button class="btn btn-sm btn-outline-danger py-0 px-2 small" data-expulsar="${m.uid}" title="Remover participante">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            ` : '<span class="small text-muted fst-italic">Proprietário</span>'}
+                        </div>
+                    </div>
+                `).join('') || '<p class="small text-muted mb-0">Nenhum membro registrado.</p>';
+
+                corpo.querySelectorAll('[data-promover]').forEach(btn => {
+                    btn.onclick = async () => {
+                        const novo = btn.dataset.current === 'leitor' ? 'editor' : 'leitor';
+                        await alterarPapelMembro(workspaceId, btn.dataset.promover, novo);
+                        MindlyDialog.toast(`Papel alterado para ${novo}.`);
+                        abrirGerenciarMembros(workspaceId, nome);
+                    };
+                });
+
+                corpo.querySelectorAll('[data-expulsar]').forEach(btn => {
+                    btn.onclick = async () => {
+                        const conf = await MindlyDialog.confirm('Remover este participante do workspace?', 'Confirmar');
+                        if (!conf) return;
+                        await removerMembro(workspaceId, btn.dataset.expulsar);
+                        MindlyDialog.toast('Participante removido.');
+                        abrirGerenciarMembros(workspaceId, nome);
+                    };
+                });
+            } catch (e) {
+                corpo.innerHTML = `<p class="text-danger small">Erro ao carregar participantes: ${escapeHtml(e.message)}</p>`;
+            }
+        }
+
+        // Convite direto por UID no modal
+        document.getElementById('btnEnviarConviteUid').onclick = async () => {
+            const uid = document.getElementById('inputConviteUid').value.trim();
+            const role = document.getElementById('selectConviteRole').value;
+            if (!uid || !workspaceAtualAdminId) return;
+            try {
+                await convidarMembro(workspaceAtualAdminId, uid, role);
+                MindlyDialog.toast('Membro adicionado!');
+                document.getElementById('inputConviteUid').value = '';
+                abrirGerenciarMembros(workspaceAtualAdminId, document.getElementById('tituloModalMembros').textContent);
+            } catch (e) {
+                MindlyDialog.alert(e.message || 'Falha ao convidar.', 'Erro');
+            }
+        };
+
+        // Submissão do formulário de criação de workspace
+        document.getElementById('formCriarWs').onsubmit = async (e) => {
+            e.preventDefault();
+            const nome = document.getElementById('inputNomeWs').value.trim();
+            const desc = document.getElementById('inputDescWs').value.trim();
+            const pol = document.querySelector('input[name="politicaEntrada"]:checked')?.value || 'aberto';
+            if (!nome) return;
+
+            const btn = document.getElementById('btnSalvarWs');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Criando...';
+
+            try {
+                await criarWorkspace(nome, desc, pol);
+                modalCriarWs.hide();
+                document.getElementById('formCriarWs').reset();
+                MindlyDialog.toast('Workspace criado com sucesso!');
+                await carregarTudo();
+            } catch (err) {
+                MindlyDialog.alert(err.message || 'Falha ao criar workspace.', 'Erro');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Criar Workspace';
+            }
+        };
+
+        document.getElementById('btnAbrirModalCriar').onclick = () => {
+            modalCriarWs.show();
+        };
+
+        // Auditoria
+        async function carregarLogs(id) {
+            logsEl.textContent = 'Carregando logs...';
+            try {
+                const logs = await listarAuditoria(id);
+                logsEl.textContent = logs.map(l => `${l.acao} · ${l.uid || 'anônimo'} · ${formatTs(l.at)}`).join('\n') || 'Sem logs registrados.';
+            } catch (e) {
+                logsEl.textContent = e.message || 'Erro ao carregar logs de auditoria.';
+            }
+        }
+
+        document.getElementById('btnCarregarLogs').onclick = () => {
+            const id = document.getElementById('wsAuditId').value.trim();
+            if (id) carregarLogs(id);
+        };
+
+        // Busca em tempo real
+        let debounceBusca = null;
+        buscaWs.addEventListener('input', (e) => {
+            clearTimeout(debounceBusca);
+            debounceBusca = setTimeout(() => {
+                carregarExplorar(e.target.value);
+            }, 300);
+        });
+
+        // Inicialização
+        carregarTudo();
+    </script>
+</body>
+</html>

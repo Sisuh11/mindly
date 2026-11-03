@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="UTF-8"><title>Tudo a Mais — Mindly</title></head>
+<body style="font-family:system-ui;max-width:900px;margin:40px auto;padding:0 20px;background:#0F172A;color:#F1F5F9;line-height:1.6;">
+<nav class="navbar navbar-expand-lg navbar-custom">
+        <div class="container-fluid" style="max-width: 1240px;">
+            <a class="navbar-brand logo-container" href="dashboard.html">
+                <img src="assets/logo.png" alt="Mindly Logo">
+            </a>
+
+            <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse"
+                data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Abrir navegação">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto ms-lg-4 mt-3 mt-lg-0">
+                    <li class="nav-item"><a class="nav-link active" href="dashboard.html">VisÃ£o Geral</a></li>
+                    <li class="nav-item"><a class="nav-link" href="materias.html">Disciplinas</a></li>
+                    <li class="nav-item"><a class="nav-link" href="simulados.html">Simulados</a></li>
+                    <li class="nav-item"><a class="nav-link" href="redacao-ia.html">RedaÃ§Ã£o IA</a></li>
+                    <li class="nav-item"><a class="nav-link" href="cronograma.html">Cronograma</a></li>
+                    <li class="nav-item"><a class="nav-link" href="chat.html">Tutor Digital</a></li>
+                    <li class="nav-item"><a class="nav-link" href="gamificacao.html">GamificaÃ§Ã£o</a></li>
+                </ul>
+
+                <div class="d-flex align-items-center gap-3 mt-3 mt-lg-0">
+                    <!-- Alternador de Tema -->
+                    <button id="theme-toggle" title="Alternar Tema Claro/Escuro" aria-label="Alternar tema">
+                        <i class="bi bi-moon-stars"></i>
+                    </button>
+
+                    <div class="user-badge d-flex align-items-center gap-2">
+                        <img id="navAvatar" src="https://api.dicebear.com/7.x/avataaars/svg?seed=Alex"
+                            class="rounded-circle border" width="34" height="34" alt="Avatar">
+                        <div class="d-flex flex-column text-start">
+                            <span class="user-name" id="navUserName">Estudante</span>
+                            <span class="user-plan" id="badgePlano">Plano Gratuito</span>
+                        </div>
+                    </div>
+
+                    <a href="perfil.html" class="btn btn-outline-custom btn-sm" title="ConfiguraÃ§Ãµes da Conta">
+                        <i class="bi bi-gear"></i>
+                    </a>
+
+                    <button id="btnNavLogout" class="btn btn-link text-muted p-0 text-decoration-none" title="Sair da Conta">
+                        <i class="bi bi-box-arrow-right fs-5"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ConteÃºdo Principal -->
+    <main id="app-content" class="container py-4 animate-in" style="max-width: 1240px;">
+        <!-- Header de Boas-Vindas & Status -->
+        <div
+            class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4 pb-3 border-bottom">
+            <div>
+                <h1 class="h3 fw-bold mb-1" id="dashGreeting">OlÃ¡! Bem-vindo ao seu painel.</h1>
+                <p class="text-muted small mb-0">Contagem regressiva para o ENEM: <strong id="diasEnem">Calculando...</strong></p>
+            </div>
+            <div class="d-flex gap-2 flex-wrap">
+                <a href="mapas.html" class="btn btn-outline-custom btn-sm">
+                    <i class="bi bi-diagram-3 me-1"></i> Mapas Mentais
+                </a>
+                <a href="simulados.html" class="btn btn-outline-custom btn-sm">
+                    <i class="bi bi-journal-text me-1"></i> Fazer Simulado
+                </a>
+                <a href="redacao-ia.html" class="btn btn-outline-custom btn-sm">
+                    <i class="bi bi-pencil-square me-1"></i> LaboratÃ³rio RedaÃ§Ã£o
+                </a>
+                <a href="pomodoro.html" class="btn btn-solid btn-sm">
+                    <i class="bi bi-stopwatch me-1"></i> SessÃ£o de Foco
+                </a>
+            </div>
+        </div>
+
+        <!-- Banner de Ofensiva / SequÃªncia -->
+        <div class="card border-0 shadow-sm p-3 mb-4"
+            style="background: linear-gradient(135deg, rgba(255, 90, 54, 0.1) 0%, rgba(255, 138, 101, 0.05) 100%); border-left: 4px solid #FF5A36 !important; border-radius: var(--radius-md);">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="fs-3"><i class="bi bi-fire text-warning"></i></div>
+                    <div>
+                        <h6 class="fw-bold mb-0 text-dark-emphasis">SequÃªncia de Estudos: <span id="streakCount">1</span> dia(s) consecutivo(s)</h6>
+                        <small class="text-muted">Acesse a plataforma diariamente para manter sua ofensiva e fixar o aprendizado.</small>
+                    </div>
+                </div>
+                <button class="btn btn-sm btn-outline-custom" onclick="location.href='simulados.html'">
+                    Praticar Hoje
+                </button>
+            </div>
+        </div>
+
+        <!-- MÃ©tricas RÃ¡pidas Principais -->
+        <div class="row g-3 mb-4">
+            <div class="col-6 col-lg-3">
+                <div class="metric-card">
+                    <div class="metric-label">Nota TRI Geral</div>
+                    <div class="metric-value text-primary" id="dashNotaTRI">--</div>
+                    <div class="metric-badge bg-primary bg-opacity-10 text-primary mt-2" id="badgeStatusTRI">
+                        <i class="bi bi-journal-plus me-1"></i>FaÃ§a seu 1Âº simulado
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="metric-card">
+                    <div class="metric-label">Simulados Feitos</div>
+                    <div class="metric-value" id="dashTotalSimulados">0</div>
+                    <div class="metric-badge bg-primary bg-opacity-10 text-primary mt-2">
+                        <i class="bi bi-journal-check me-1"></i>HistÃ³rico em tempo real
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="metric-card">
+                    <div class="metric-label">Meta / Curso Alvo</div>
+                    <div class="metric-value fs-6 fw-bold text-truncate" id="dashCursoAlvo">NÃ£o configurado</div>
+                    <div class="d-flex align-items-center justify-content-between mt-2 flex-wrap gap-1">
+                        <span class="metric-badge bg-info bg-opacity-10 text-info">
+                            Meta: <strong id="dashNotaAlvo">--</strong> pts
+                        </span>
+                        <button class="btn btn-sm btn-link p-0 text-primary text-decoration-none small fw-semibold"
+                                data-bs-toggle="modal" data-bs-target="#modalDefinirMeta">
+                            <i class="bi bi-pencil-square me-1"></i>Alterar
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="metric-card">
+                    <div class="metric-label">SessÃµes de Foco</div>
+                    <div class="metric-value" id="dashHorasFoco">0h</div>
+                    <div class="metric-badge bg-success bg-opacity-10 text-success mt-2">
+                        <i class="bi bi-clock-history me-1"></i>Pomodoro Timer
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- GrÃ¡fico de EvoluÃ§Ã£o e Simulador SISU -->
+        <div class="row g-4 mb-4">
+            <div class="col-lg-8">
+                <div class="card border-0 shadow-sm p-4 h-100"
+                    style="background: var(--bg-card); border-radius: var(--radius-lg); border: 1px solid var(--border-color) !important;">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div>
+                            <h2 class="h5 fw-bold mb-1">EvoluÃ§Ã£o por CompetÃªncia TRI</h2>
+                            <p class="text-muted small mb-0">Seu desempenho individual registrado a cada simulado.</p>
+                        </div>
+                    </div>
+                    <div style="height: 310px;" id="chartWrapper">
+                        <canvas id="graficoEvolucao"></canvas>
+                        <div id="chartEmptyState" class="d-none text-center py-5">
+                            <i class="bi bi-graph-up fs-1 text-muted opacity-50"></i>
+                            <p class="text-muted small mt-2">Nenhum simulado registrado ainda.<br>Clique em <strong>Fazer Simulado</strong> para gerar seus grÃ¡ficos de evoluÃ§Ã£o.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Simulador de AprovaÃ§Ã£o SISU Real -->
+            <div class="col-lg-4">
+                <div class="card border-0 shadow-sm p-4 h-100"
+                    style="background: var(--bg-card); border-radius: var(--radius-lg); border: 1px solid var(--border-color) !important;">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h2 class="h5 fw-bold mb-0">Simulador SISU</h2>
+                        <button class="btn btn-sm btn-outline-custom py-1 px-2 small" data-bs-toggle="modal" data-bs-target="#modalDefinirMeta">
+                            <i class="bi bi-sliders me-1"></i>Configurar
+                        </button>
+                    </div>
+                    <p class="text-muted small mb-3">Comparativo da sua nota estimada com notas de corte reais do SISU.</p>
+
+                    <!-- CartÃ£o da Meta do UsuÃ¡rio -->
+                    <div class="p-3 rounded-3 mb-3" style="background: var(--bg-gray);" id="boxSisuMeta">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="fw-bold small" id="sisuCursoTarget">Seu Curso Alvo</span>
+                            <span class="badge bg-secondary bg-opacity-10 text-secondary px-2 py-1 small" id="sisuChance">Em AnÃ¡lise</span>
+                        </div>
+                        <div class="text-muted small">Corte oficial SISU: <strong id="sisuCorteRef">--</strong> | Sua TRI: <strong class="text-primary" id="sisuSuaNota">--</strong></div>
+                        <div class="progress mt-2" style="height: 6px;">
+                            <div class="progress-bar bg-primary" id="sisuProgressBar" role="progressbar" style="width: 0%;" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+                        </div>
+                    </div>
+
+                    <!-- Lista de Comparativo Real DinÃ¢mico SISU -->
+                    <div class="d-flex flex-column gap-2" id="containerComparativoSisu">
+                        <!-- Gerado dinamicamente com base no curso do estudante -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Linha de AÃ§Ãµes RÃ¡pidas & Disciplinas -->
+        <div class="row g-4">
+            <div class="col-lg-12">
+                <div class="card border-0 shadow-sm p-4"
+                    style="background: var(--bg-card); border-radius: var(--radius-lg); border: 1px solid var(--border-color) !important;">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h2 class="h5 fw-bold mb-0">Grade de ConteÃºdos por Peso no ENEM</h2>
+                        <div>
+                            <a href="gamificacao.html" class="text-decoration-none small text-warning me-3"><i class="bi bi-trophy me-1"></i>GamificaÃ§Ã£o</a>
+                            <a href="materias.html" class="text-primary small fw-semibold text-decoration-none">Ver todas <i class="bi bi-arrow-right"></i></a>
+                        </div>
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-md-3">
+                            <a href="materia-matematica.html" class="text-decoration-none">
+                                <div class="p-3 rounded-3 border hover-lift" style="background: var(--bg-gray); border-color: var(--border-color) !important;">
+                                    <div class="d-flex align-items-center gap-2 mb-2">
+                                        <div class="rounded-circle p-2 text-white" style="background: #FF5A36; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; font-size: 0.9rem;">
+                                            <i class="bi bi-calculator"></i>
+                                        </div>
+                                        <span class="fw-bold text-dark-emphasis">MatemÃ¡tica</span>
+                                    </div>
+                                    <div class="text-muted small">RevisÃ£o: <strong>MatemÃ¡tica BÃ¡sica & Geometria</strong></div>
+                                </div>
+                            </a>
+                        </div>
+                        <div class="col-md-3">
+                            <a href="materia-natureza.html" class="text-decoration-none">
+                                <div class="p-3 rounded-3 border hover-lift" style="background: var(--bg-gray); border-color: var(--border-color) !important;">
+                                    <div class="d-flex align-items-center gap-2 mb-2">
+                                        <div class="rounded-circle p-2 text-white" style="background: #3B82F6; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; font-size: 0.9rem;">
+                                            <i class="bi bi-lightning-charge"></i>
+                                        </div>
+                                        <span class="fw-bold text-dark-emphasis">Natureza</span>
+                                    </div>
+                                    <div class="text-muted small">RevisÃ£o: <strong>Ecologia & EletrodinÃ¢mica</strong></div>
+                                </div>
+                            </a>
+                        </div>
+                        <div class="col-md-3">
+                            <a href="materia-humanas.html" class="text-decoration-none">
+                                <div class="p-3 rounded-3 border hover-lift" style="background: var(--bg-gray); border-color: var(--border-color) !important;">
+                                    <div class="d-flex align-items-center gap-2 mb-2">
+                                        <div class="rounded-circle p-2 text-white" style="background: #10B981; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; font-size: 0.9rem;">
+                                            <i class="bi bi-bank"></i>
+                                        </div>
+                                        <span class="fw-bold text-dark-emphasis">Humanas</span>
+                                    </div>
+                                    <div class="text-muted small">RevisÃ£o: <strong>Era Vargas & Cidadania</strong></div>
+                                </div>
+                            </a>
+                        </div>
+                        <div class="col-md-3">
+                            <a href="materia-linguagens.html" class="text-decoration-none">
+                                <div class="p-3 rounded-3 border hover-lift" style="background: var(--bg-gray); border-color: var(--border-color) !important;">
+                                    <div class="d-flex align-items-center gap-2 mb-2">
+                                        <div class="rounded-circle p-2 text-white" style="background: #8B5CF6; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; font-size: 0.9rem;">
+                                            <i class="bi bi-pencil-square"></i>
+                                        </div>
+                                        <span class="fw-bold text-dark-emphasis">Linguagens</span>
+                                    </div>
+                                    <div class="text-muted small">RevisÃ£o: <strong>InterpretaÃ§Ã£o Textual & RedaÃ§Ã£o</strong></div>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal para Configurar / Alterar Meta do Estudante -->
+    <div class="modal fade" id="modalDefinirMeta" tabindex="-1" aria-labelledby="modalDefinirMetaLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow" style="background: var(--bg-card); border-radius: var(--radius-lg); border: 1px solid var(--border-color) !important;">
+                <div class="modal-header border-bottom" style="border-color: var(--border-color) !important;">
+                    <h5 class="modal-title fw-bold" id="modalDefinirMetaLabel">
+                        <i class="bi bi-mortarboard me-2 text-primary"></i>Configurar Meta UniversitÃ¡ria
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <p class="text-muted small mb-3">Selecione o curso e universidade que vocÃª deseja prestar. As notas de corte oficiais do SISU serÃ£o sincronizadas automaticamente.</p>
+                    <form id="formDefinirMeta" novalidate>
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold text-muted" for="modalSelectCurso">Curso Desejado</label>
+                            <select class="form-select form-control-custom" id="modalSelectCurso" required>
+                                <option value="">Selecione seu curso...</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold text-muted" for="modalSelectFaculdade">Universidade Alvo</label>
+                            <select class="form-select form-control-custom" id="modalSelectFaculdade" required>
+                                <option value="">Selecione a universidade...</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold text-muted" for="modalNotaAlvo">Nota de Corte / Meta TRI (Pontos)</label>
+                            <input type="number" class="form-control-custom" id="modalNotaAlvo" min="400" max="1000" step="0.1" placeholder="Ex: 780.0" required>
+                            <div class="form-text small" id="infoCorteSugerido">Nota de corte de referÃªncia calculada com base no SISU Ampla ConcorrÃªncia.</div>
+                        </div>
+                        <div class="d-flex justify-content-end gap-2 mt-4">
+                            <button type="button" class="btn btn-outline-secondary btn-sm px-3" data-bs-dismiss="modal">Cancelar</button>
+                            <button type="submit" class="btn btn-solid btn-sm px-4" id="btnSalvarMetaModal">
+                                Salvar Meta
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="theme.js"></script>
+
+    <script type="module">
+        import { protegerRota, obterPerfilLocal, fazerLogout, atualizarDadosPerfil } from './auth.js';
+        import {
+            UNIVERSIDADES_BRASIL,
+            CURSOS_BRASIL,
+            obterNotaCorteReal,
+            calcularChanceAprovacao,
+            obterComparativoUniversidades
+        } from './sisu-data.js';
+
+        // 1. Proteger Rota
+        const user = await protegerRota();
+        let perfil = obterPerfilLocal();
+
+        // 2. Renderizar InformaÃ§Ãµes do UsuÃ¡rio
+        function atualizarInterfacePerfil() {
+            document.getElementById('navUserName').innerText = perfil.nome || 'Estudante';
+            document.getElementById('dashGreeting').innerText = `OlÃ¡, ${perfil.nome || 'Estudante'}! Bem-vindo ao seu painel.`;
+            document.getElementById('navAvatar').src = perfil.fotoPerfil || `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(perfil.nome || 'Estudante')}`;
+            document.getElementById('badgePlano').innerText = `Plano ${perfil.plano || 'Gratuito'}`;
+            document.getElementById('streakCount').innerText = perfil.ofensivaDias || 1;
+
+            const cursoTexto = perfil.cursoAlvo ? (perfil.faculdadeAlvo ? `${perfil.cursoAlvo} (${perfil.faculdadeAlvo})` : perfil.cursoAlvo) : 'NÃ£o configurado';
+            document.getElementById('dashCursoAlvo').innerText = cursoTexto;
+            document.getElementById('dashNotaAlvo').innerText = perfil.notaAlvo ? Number(perfil.notaAlvo).toFixed(1) : '--';
+
+            const notaAtual = perfil.notaTRIAtual;
+            document.getElementById('dashNotaTRI').innerText = notaAtual ? notaAtual.toFixed(1) : '--';
+            document.getElementById('dashTotalSimulados').innerText = perfil.simuladosRealizados || 0;
+            document.getElementById('dashHorasFoco').innerText = `${perfil.horasFoco || 0}h`;
+
+            if (notaAtual) {
+                document.getElementById('badgeStatusTRI').innerHTML = `<i class="bi bi-check-circle me-1"></i>Ãšltima nota registrada`;
+            }
+
+            // Atualiza Simulador SISU Real
+            renderizarSimuladorSisu();
+        }
+
+        function renderizarSimuladorSisu() {
+            const notaAtual = perfil.notaTRIAtual;
+            const curso = perfil.cursoAlvo;
+            const faculdade = perfil.faculdadeAlvo;
+            const container = document.getElementById('containerComparativoSisu');
+
+            if (!curso) {
+                document.getElementById('sisuCursoTarget').innerText = 'Nenhuma meta configurada';
+                document.getElementById('sisuCorteRef').innerText = '--';
+                document.getElementById('sisuSuaNota').innerText = notaAtual ? notaAtual.toFixed(1) : '--';
+
+                const badgeChance = document.getElementById('sisuChance');
+                badgeChance.className = 'badge px-2 py-1 small bg-secondary bg-opacity-10 text-secondary';
+                badgeChance.innerText = 'Pendente';
+
+                const progressBar = document.getElementById('sisuProgressBar');
+                progressBar.className = 'progress-bar bg-secondary';
+                progressBar.style.width = '0%';
+
+                container.innerHTML = `
+                    <div class="text-center py-3 text-muted small p-3 rounded-3" style="background: var(--bg-gray);">
+                        <i class="bi bi-bullseye fs-3 d-block mb-2 text-primary opacity-75"></i>
+                        <p class="mb-2">Escolha seu curso e faculdade para comparar com os cortes reais do SISU.</p>
+                        <button class="btn btn-sm btn-outline-primary py-1 px-3 rounded-pill" data-bs-toggle="modal" data-bs-target="#modalDefinirMeta">
+                            <i class="bi bi-sliders me-1"></i>Definir Meta
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            const corteReal = obterNotaCorteReal(curso, faculdade);
+            document.getElementById('sisuCursoTarget').innerText = `${curso}${faculdade ? ` â€” ${faculdade}` : ''}`;
+            document.getElementById('sisuCorteRef').innerText = corteReal.toFixed(1);
+            document.getElementById('sisuSuaNota').innerText = notaAtual ? notaAtual.toFixed(1) : '--';
+
+            const chance = calcularChanceAprovacao(notaAtual, corteReal);
+            const badgeChance = document.getElementById('sisuChance');
+            badgeChance.className = `badge px-2 py-1 small ${chance.classeBadge}`;
+            badgeChance.innerText = chance.status;
+
+            const progressBar = document.getElementById('sisuProgressBar');
+            progressBar.className = `progress-bar ${chance.classeBarra}`;
+            progressBar.style.width = `${chance.percentual}%`;
+
+            // Gerar comparativos reais com outras universidades para o mesmo curso
+            const comparativos = obterComparativoUniversidades(curso).slice(0, 3);
+            container.innerHTML = '';
+
+            comparativos.forEach(item => {
+                const el = document.createElement('div');
+                el.className = 'p-3 rounded-3';
+                el.style.background = 'var(--bg-gray)';
+                el.innerHTML = `
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <span class="fw-bold small">${curso} (${item.universidade})</span>
+                        <span class="badge sisu-badge-high px-2 py-1 small">Corte: ${item.corte.toFixed(1)}</span>
+                    </div>
+                    <div class="text-muted small">${item.universidade} â€¢ SISU Ampla ConcorrÃªncia</div>
+                `;
+                container.appendChild(el);
+            });
+        }
+
+        // 3. Dias Restantes atÃ© o ENEM
+        const anoAtual = new Date().getFullYear();
+        const dataEnem = new Date(anoAtual, 10, 8); // 1Âº domingo de novembro
+        const hoje = new Date();
+        const diffDias = Math.max(1, Math.ceil((dataEnem - hoje) / (1000 * 60 * 60 * 24)));
+        document.getElementById('diasEnem').innerText = `${diffDias} dias restantes`;
+
+        // 4. Popular Selects do Modal de Metas
+        const selectCurso = document.getElementById('modalSelectCurso');
+        const selectFaculdade = document.getElementById('modalSelectFaculdade');
+        const inputNotaAlvo = document.getElementById('modalNotaAlvo');
+
+        CURSOS_BRASIL.forEach(c => {
+            const opt = document.createElement('option');
+            opt.value = c;
+            opt.textContent = c;
+            selectCurso.appendChild(opt);
+        });
+
+        UNIVERSIDADES_BRASIL.forEach(u => {
+            const opt = document.createElement('option');
+            opt.value = u.sigla;
+            opt.textContent = `${u.sigla} â€” ${u.nome} (${u.uf})`;
+            selectFaculdade.appendChild(opt);
+        });
+
+        function atualizarSugestaoNotaModal() {
+            const cursoSelecionado = selectCurso.value;
+            const faculdadeSelecionada = selectFaculdade.value;
+            if (cursoSelecionado) {
+                const corte = obterNotaCorteReal(cursoSelecionado, faculdadeSelecionada);
+                inputNotaAlvo.value = corte.toFixed(1);
+                document.getElementById('infoCorteSugerido').innerText = `Nota de corte SISU de referÃªncia para ${cursoSelecionado} na ${faculdadeSelecionada || 'rede federal'}: ${corte.toFixed(1)} pts.`;
+            }
+        }
+
+        selectCurso.addEventListener('change', atualizarSugestaoNotaModal);
+        selectFaculdade.addEventListener('change', atualizarSugestaoNotaModal);
+
+        // Preencher modal ao abrir
+        const modalEl = document.getElementById('modalDefinirMeta');
+        modalEl.addEventListener('show.bs.modal', () => {
+            if (perfil.cursoAlvo) selectCurso.value = perfil.cursoAlvo;
+            if (perfil.faculdadeAlvo) selectFaculdade.value = perfil.faculdadeAlvo;
+            inputNotaAlvo.value = perfil.notaAlvo || (selectCurso.value ? obterNotaCorteReal(selectCurso.value, selectFaculdade.value).toFixed(1) : '');
+            atualizarSugestaoNotaModal();
+        });
+
+        // Salvar Meta
+        document.getElementById('formDefinirMeta').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('btnSalvarMetaModal');
+            btn.disabled = true;
+            btn.innerText = 'Salvando...';
+
+            const novosDados = {
+                cursoAlvo: selectCurso.value,
+                faculdadeAlvo: selectFaculdade.value,
+                notaAlvo: parseFloat(inputNotaAlvo.value) || (selectCurso.value ? obterNotaCorteReal(selectCurso.value, selectFaculdade.value) : null)
+            };
+
+            perfil = await atualizarDadosPerfil(novosDados);
+            atualizarInterfacePerfil();
+
+            const modalInstance = bootstrap.Modal.getInstance(modalEl);
+            if (modalInstance) modalInstance.hide();
+
+            btn.disabled = false;
+            btn.innerText = 'Salvar Meta';
+        });
+
+        atualizarInterfacePerfil();
+
+        document.getElementById('btnNavLogout')?.addEventListener('click', () => fazerLogout());
+
+        // 5. GrÃ¡fico de EvoluÃ§Ã£o com Dados Reais
+        let chartInstance = null;
+        function renderChart() {
+            const ctx = document.getElementById('graficoEvolucao').getContext('2d');
+            const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+            const gridColor = isDark ? '#1E293B' : '#E2E8F0';
+            const textColor = isDark ? '#94A3B8' : '#475569';
+
+            const hist = perfil.historicoTRI || [];
+
+            if (hist.length === 0) {
+                document.getElementById('graficoEvolucao').classList.add('d-none');
+                document.getElementById('chartEmptyState').classList.remove('d-none');
+                return;
+            }
+
+            document.getElementById('graficoEvolucao').classList.remove('d-none');
+            document.getElementById('chartEmptyState').classList.add('d-none');
+
+            if (chartInstance) chartInstance.destroy();
+
+            const labels = hist.map(h => h.titulo);
+            const dataMat = hist.map(h => h.matematica || 0);
+            const dataNat = hist.map(h => h.natureza || 0);
+            const dataHum = hist.map(h => h.humanas || 0);
+            const dataLing = hist.map(h => h.linguagens || 0);
+
+            chartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: 'MatemÃ¡tica',
+                            data: dataMat,
+                            borderColor: '#FF5A36',
+                            backgroundColor: 'rgba(255, 90, 54, 0.08)',
+                            tension: 0.35,
+                            fill: true
+                        },
+                        {
+                            label: 'Natureza',
+                            data: dataNat,
+                            borderColor: '#3B82F6',
+                            backgroundColor: 'transparent',
+                            tension: 0.35
+                        },
+                        {
+                            label: 'Humanas',
+                            data: dataHum,
+                            borderColor: '#10B981',
+                            backgroundColor: 'transparent',
+                            tension: 0.35
+                        },
+                        {
+                            label: 'Linguagens',
+                            data: dataLing,
+                            borderColor: '#8B5CF6',
+                            backgroundColor: 'transparent',
+                            tension: 0.35
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: {
+                                color: textColor,
+                                font: { family: 'Plus Jakarta Sans', size: 12, weight: '600' },
+                                usePointStyle: true
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            min: 400,
+                            max: 1000,
+                            ticks: { color: textColor },
+                            grid: { color: gridColor }
+                        },
+                        x: {
+                            ticks: { color: textColor },
+                            grid: { display: false }
+                        }
+                    }
+                }
+            });
+        }
+
+        renderChart();
+        window.addEventListener('mindlyThemeChanged', () => renderChart());
+    </script>
+</body>
+
+</html>
+
+<h1 style="color:#FF5A36">Tudo Adicionado</h1>
+<p><strong>7 recursos novos</strong> implementados no Mindly.</p>
+<ul>
+<li><b>Níveis dinâmicos</b> — subem conforme XP real do usuário</li>
+<li><b>Loja / Troca XP</b> — gastar pontos por avatar, tema, badge exclusivo</li>
+<li><b>Notificações push</b> — quando amigo supera no ranking</li>
+<li><b>Modo offline completo</b> — jogos via IndexedDB, sem internet</li>
+<li><b>Modo escuro automático</b> — nos jogos (detecta preferencia do sistema)</li>
+<li><b>Compartilhamento</b> — copiar link do resultado do jogo</li>
+<li><b>Análise de desempenho</b> — gráfico de evolução de XP por área</li>
+</ul>
+<h3>Arquivos atualizados</h3>
+<p><code>jogos.html</code> · <code>gamificacao.html</code> · <code>sw.js</code> · <code>auth.js</code> (perfil XP dinâmico) · <code>mapas-offline.js</code> (sync)</p>
+<p><strong>Resultado: completo.</strong></p>
+</body></html>

@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Termos de Serviço - Mindly</title>
+    <!-- Favicon — Ícone da aba do navegador -->
+    <link rel="icon" href="assets/logo.png" type="image/png">
+    <meta name="description"
+        content="Leia os Termos de Serviço da plataforma Mindly e conheça seus direitos, obrigações e diretrizes de uso.">
+
+    <!-- Fonte Inter via Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Bootstrap 5.3 — Framework CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <!-- AOS — Biblioteca de animações ao rolar -->
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <!-- Estilos globais do Mindly -->
+    <link rel="stylesheet" href="style.css">
+
+    <!-- Script inline: aplica o tema antes da renderização para evitar "flash" de tema errado -->
+    <script>
+        const temaSalvo = localStorage.getItem('theme');
+        const prefereDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const temaInicial = temaSalvo || (prefereDark ? 'dark' : 'light');
+        if (temaInicial === 'dark') {
+            document.documentElement.setAttribute('data-theme', 'dark');
+        }
+    </script>
+
+    <style>
+        /* =====================================================
+           Estilos específicos da página de Termos de Serviço
+           ===================================================== */
+        body {
+            background-color: var(--bg-light);
+            font-family: 'Inter', sans-serif;
+            color: var(--text-main);
+        }
+
+        /* Hero / Header da Página Legal */
+        .legal-hero {
+            padding: 4.5rem 1rem 3rem;
+            text-align: center;
+            background: linear-gradient(180deg, rgba(239, 68, 35, 0.05) 0%, transparent 100%);
+            border-bottom: 1px solid var(--border-color, rgba(0, 0, 0, 0.06));
+        }
+
+        .legal-hero .badge-legal {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background-color: rgba(239, 68, 35, 0.12);
+            color: var(--primary-color, #EF4423);
+            font-weight: 600;
+            font-size: 0.85rem;
+            padding: 0.4rem 0.9rem;
+            border-radius: 999px;
+            margin-bottom: 1.25rem;
+        }
+
+        .legal-hero h1 {
+            font-size: 2.75rem;
+            font-weight: 800;
+            color: var(--text-main);
+            margin-bottom: 1rem;
+            letter-spacing: -0.02em;
+        }
+
+        .legal-hero p {
+            font-size: 1.15rem;
+            color: var(--text-muted);
+            max-width: 680px;
+            margin: 0 auto 1.5rem;
+        }
+
+        .legal-meta {
+            display: inline-flex;
+            align-items: center;
+            gap: 1.5rem;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        /* Layout de Conteúdo e Sidebar */
+        .legal-content-wrapper {
+            padding: 3.5rem 0 5rem;
+        }
+
+        .legal-nav-card {
+            background: var(--card-bg, #ffffff);
+            border: 1px solid var(--border-color, #e5e7eb);
+            border-radius: 16px;
+            padding: 1.5rem;
+            position: sticky;
+            top: 90px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+        }
+
+        .legal-nav-card h5 {
+            font-size: 1rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .legal-nav-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .legal-nav-link {
+            display: flex;
+            align-items: center;
+            padding: 0.6rem 0.8rem;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.92rem;
+            font-weight: 500;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+        }
+
+        .legal-nav-link:hover {
+            color: var(--primary-color, #EF4423);
+            background-color: rgba(239, 68, 35, 0.08);
+            transform: translateX(4px);
+        }
+
+        .legal-nav-link i {
+            margin-right: 0.6rem;
+            font-size: 0.9rem;
+            opacity: 0.7;
+        }
+
+        /* Área de Termos */
+        .legal-card {
+            background: var(--card-bg, #ffffff);
+            border: 1px solid var(--border-color, #e5e7eb);
+            border-radius: 20px;
+            padding: 2.5rem;
+            box-shadow: 0 4px 25px rgba(0, 0, 0, 0.04);
+            margin-bottom: 2rem;
+        }
+
+        @media (max-width: 768px) {
+            .legal-hero h1 {
+                font-size: 2.1rem;
+            }
+
+            .legal-card {
+                padding: 1.5rem;
+            }
+        }
+
+        .legal-section {
+            scroll-margin-top: 100px;
+            padding-bottom: 2.25rem;
+            margin-bottom: 2.25rem;
+            border-bottom: 1px solid var(--border-color, #edf2f7);
+        }
+
+        .legal-section:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+            margin-bottom: 0;
+        }
+
+        .legal-section h2 {
+            font-size: 1.45rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        .legal-section h2 .section-num {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            background: rgba(239, 68, 35, 0.12);
+            color: var(--primary-color, #EF4423);
+            font-size: 0.9rem;
+            font-weight: 700;
+            border-radius: 8px;
+        }
+
+        .legal-section p,
+        .legal-section li {
+            font-size: 1rem;
+            line-height: 1.75;
+            color: var(--text-main);
+            opacity: 0.9;
+        }
+
+        .legal-section ul {
+            padding-left: 1.3rem;
+            margin-top: 0.75rem;
+            margin-bottom: 1rem;
+        }
+
+        .legal-section ul li {
+            margin-bottom: 0.5rem;
+        }
+
+        .highlight-box {
+            background: rgba(239, 68, 35, 0.05);
+            border-left: 4px solid var(--primary-color, #EF4423);
+            padding: 1.25rem 1.5rem;
+            border-radius: 0 12px 12px 0;
+            margin: 1.5rem 0;
+        }
+
+        .highlight-box p {
+            margin: 0;
+            font-size: 0.95rem;
+            color: var(--text-main);
+        }
+
+        .contact-box {
+            background: var(--bg-gray, #f9fafb);
+            border-radius: 14px;
+            padding: 1.75rem;
+            text-align: center;
+            border: 1px dashed var(--border-color, #d1d5db);
+        }
+
+        .contact-box h4 {
+            font-size: 1.15rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            color: var(--text-main);
+        }
+
+        .contact-box p {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            margin-bottom: 1.25rem;
+        }
+
+        /* Botão Flutuante Mindly IA */
+        .floating-ai-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            background: var(--primary-color, #EF4423);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            z-index: 1000;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .floating-ai-btn:hover {
+            transform: scale(1.1);
+            color: white;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        }
+    </style>
+</head>
+
+<body>
+    <!-- ============================================================
+         NAVBAR — Barra de navegação principal
+         ============================================================ -->
+    <nav class="navbar navbar-expand-lg navbar-custom">
+        <div class="container-fluid" style="max-width: 1300px;">
+
+            <!-- Logo com link para a página inicial -->
+            <a class="navbar-brand logo-container" href="index.html">
+                <img src="assets/logo.png" alt="Mindly Logo">
+            </a>
+
+            <!-- Botão hambúrguer para menu mobile -->
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Abrir navegação">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <!-- Links de navegação colapsáveis -->
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto ms-4">
+                    <li class="nav-item">
+                        <a class="nav-link" href="ferramentas.html">Ferramentas</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="materias.html">Matérias</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="sobre.html">Sobre</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="suporte.html">Suporte</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="gamificacao.html">Gamificação</a>
+                    </li>
+                </ul>
+                    <li class="nav-item">
+                        <a class="nav-link fw-bold" href="chat.html" style="color: var(--primary-color);">
+                            <i class="bi bi-robot me-1"></i> Mindly IA
+                        </a>
+                    </li>
+                </ul>
+
+                <!-- Links de autenticação e botão de tema (injetado pelo theme.js) -->
+                <div class="d-flex flex-column flex-lg-row align-items-lg-center auth-links mt-3 mt-lg-0 mb-3 mb-lg-0">
+                    <a href="login.html" class="mb-2 mb-lg-0 me-lg-3 text-decoration-none"
+                        style="color: var(--text-main);">Entrar</a>
+                    <a href="cadastro.html" class="btn btn-primary rounded-pill px-4">Começar agora</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main id="app-content">
+        <!-- ============================================================
+             SEÇÃO HERO — Cabeçalho dos Termos
+             ============================================================ -->
+        <header class="legal-hero" data-aos="fade-down">
+            <div class="container" style="max-width: 900px;">
+                <div class="badge-legal">
+                    <i class="bi bi-shield-check"></i> Transparência e Segurança
+                </div>
+                <h1>Termos de Serviço</h1>
+                <p>Por favor, leia atentamente as regras e condições que regem a utilização da plataforma e de todos os
+                    serviços educacionais do Mindly.</p>
+                <div class="legal-meta">
+                    <span><i class="bi bi-calendar3 me-1"></i> Última atualização: 25 de Agosto de 2026</span>
+                    <span><i class="bi bi-clock-history me-1"></i> Versão 2.4</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- ============================================================
+             CONTEÚDO PRINCIPAL — Termos e Sumário
+             ============================================================ -->
+        <div class="container legal-content-wrapper" style="max-width: 1200px;">
+            <div class="row g-4">
+
+                <!-- Menu Lateral de Navegação Rápida -->
+                <div class="col-lg-4 d-none d-lg-block">
+                    <div class="legal-nav-card" data-aos="fade-right">
+                        <h5><i class="bi bi-list-nested text-primary"></i> Sumário dos Termos</h5>
+                        <ul class="legal-nav-list">
+                            <li><a href="#aceitacao" class="legal-nav-link"><i class="bi bi-check2-circle"></i> 1.
+                                    Aceitação dos Termos</a></li>
+                            <li><a href="#servicos" class="legal-nav-link"><i class="bi bi-grid-1x2"></i> 2. Descrição
+                                    dos Serviços</a></li>
+                            <li><a href="#cadastro" class="legal-nav-link"><i class="bi bi-person-badge"></i> 3.
+                                    Cadastro e Conta de Usuário</a></li>
+                            <li><a href="#uso-aceitavel" class="legal-nav-link"><i class="bi bi-shield-exclamation"></i>
+                                    4. Uso Aceitável e Conduta</a></li>
+                            <li><a href="#ia-recursos" class="legal-nav-link"><i class="bi bi-robot"></i> 5. Ferramentas
+                                    de Inteligência Artificial</a></li>
+                            <li><a href="#planos-pagamentos" class="legal-nav-link"><i class="bi bi-credit-card"></i> 6.
+                                    Planos, Assinaturas e Pagamentos</a></li>
+                            <li><a href="#propriedade" class="legal-nav-link"><i class="bi bi-award"></i> 7. Propriedade
+                                    Intelectual</a></li>
+                            <li><a href="#privacidade" class="legal-nav-link"><i class="bi bi-lock"></i> 8. Privacidade
+                                    e Dados (LGPD)</a></li>
+                            <li><a href="#cancelamento" class="legal-nav-link"><i class="bi bi-x-circle"></i> 9.
+                                    Rescisão e Cancelamento</a></li>
+                            <li><a href="#modificacoes" class="legal-nav-link"><i class="bi bi-arrow-repeat"></i> 10.
+                                    Modificações e Foro</a></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Conteúdo dos Termos de Serviço -->
+                <div class="col-lg-8">
+                    <div class="legal-card" data-aos="fade-up">
+
+                        <!-- Seção 1 -->
+                        <section id="aceitacao" class="legal-section">
+                            <h2><span class="section-num">1</span> Aceitação dos Termos</h2>
+                            <p>
+                                Ao acessar, navegar ou utilizar qualquer funcionalidade do ecossistema
+                                <strong>Mindly</strong> (incluindo nosso website, aplicativos, ferramentas interativas e
+                                assistentes virtuais), você declara ter lido, compreendido e concordado integralmente
+                                com estes Termos de Serviço e com nossa Política de Privacidade.
+                            </p>
+                            <p>
+                                Caso não concorde com qualquer disposição aqui estabelecida, recomendamos a interrupção
+                                imediata do uso da plataforma.
+                            </p>
+                        </section>
+
+                        <!-- Seção 2 -->
+                        <section id="servicos" class="legal-section">
+                            <h2><span class="section-num">2</span> Descrição dos Serviços</h2>
+                            <p>
+                                O Mindly é uma plataforma de tecnologia educacional concebida para auxiliar estudantes
+                                na preparação para o ENEM, vestibulares e concursos, oferecendo:
+                            </p>
+                            <ul>
+                                <li>Banco de questões comentadas e simulados com correção TRI (Teoria de Resposta ao
+                                    Item);</li>
+                                <li>Correção e análise estruturada de redações com inteligência artificial;</li>
+                                <li>Flashcards dinâmicos com algoritmo de repetição espaçada;</li>
+                                <li>Ferramentas de produtividade como o temporizador Pomodoro e cronograma de estudos
+                                    inteligente;</li>
+                                <li>Assistência conversacional de aprendizado via Mindly IA.</li>
+                            </ul>
+                            <div class="highlight-box">
+                                <p><strong>Nota de Isenção Pedagógica (CDC Art. 6º):</strong> O Mindly atua como ecossistema tecnológico complementar de apoio aos estudos. As estimativas de notas TRI, previsões e simulados são baseadas em parâmetros estatísticos e históricos e não configuram garantia contratual ou vinculante de aprovação em exames oficiais (ENEM, vestibulares ou concursos).</p>
+                            </div>
+                        </section>
+
+                        <!-- Seção 3 -->
+                        <section id="cadastro" class="legal-section">
+                            <h2><span class="section-num">3</span> Cadastro e Conta de Usuário</h2>
+                            <p>
+                                Para acessar a maior parte das ferramentas da plataforma, é necessário criar uma conta
+                                fornecendo dados verídicos, completos e atualizados:
+                            </p>
+                            <ul>
+                                <li><strong>Responsabilidade de Acesso:</strong> Você é o único responsável pela guarda
+                                    e confidencialidade de sua senha e credenciais de acesso.</li>
+                                <li><strong>Uso Pessoal e Intransferível:</strong> As contas são estritamente
+                                    individuais. O compartilhamento de acessos pode resultar em bloqueio temporário ou
+                                    encerramento da conta.</li>
+                                <li><strong>Menores de Idade e Consentimento (LGPD Art. 14):</strong> Usuários com menos de 18 anos declaram estar
+                                    autorizados por seus pais ou representantes legais para utilização da plataforma, com estrito tratamento de dados voltado ao melhor interesse do estudante.</li>
+                            </ul>
+                        </section>
+
+                        <!-- Seção 4 -->
+                        <section id="uso-aceitavel" class="legal-section">
+                            <h2><span class="section-num">4</span> Uso Aceitável e Conduta</h2>
+                            <p>
+                                Ao utilizar o Mindly, você concorda expressamente em <strong>NÃO</strong>:
+                            </p>
+                            <ul>
+                                <li>Engenhar reversamente, descompilar, extrair código-fonte ou clonar qualquer
+                                    componente de software da plataforma;</li>
+                                <li>Utilizar robôs, spiders, scrapers ou outros meios automatizados para coletar
+                                    conteúdos, simulados ou bancos de dados sem autorização expressa;</li>
+                                <li>Praticar condutas ofensivas, discriminatórias, ilícitas ou que violem a privacidade
+                                    de outros estudantes ou membros da equipe;</li>
+                                <li>Tentar burlar sistemas de limitação de requisições, segurança ou faturamento da
+                                    plataforma.</li>
+                            </ul>
+                        </section>
+
+                        <!-- Seção 5 -->
+                        <section id="ia-recursos" class="legal-section">
+                            <h2><span class="section-num">5</span> Ferramentas de Inteligência Artificial & Responsabilidade</h2>
+                            <p>
+                                O Mindly integra modelos avançados de Inteligência Artificial generativa e preditiva para correção de redações, tira-dúvidas conversacional (Mindly AI), geração de mapas conceituais e recomendações pedagógicas personalizadas. Em conformidade com as melhores práticas de governança e ética em IA:
+                            </p>
+                            <ul>
+                                <li><strong>Natureza Probabilística e Alucinações:</strong> Os modelos de IA operam através de aproximação probabilística de linguagem. Embora sejam aplicadas camadas de guardrails pedagógicos, o usuário reconhece que as respostas podem conter imprecisões, omissões ou alucinações pontuais, devendo sempre ser utilizadas como suporte complementar e submetidas a verificação crítica.</li>
+                                <li><strong>Propriedade e Direitos sobre Prompts e Redações:</strong> O usuário mantém a titularidade e os direitos morais e autorais sobre todos os textos, redações, anotações e prompts que submete à plataforma. Ao submetê-los, você concede ao Mindly uma licença restrita, não exclusiva e temporária unicamente para viabilizar o processamento técnico da correção, geração de métricas individuais e exibição na sua interface.</li>
+                                <li><strong>Privacidade e Treinamento de Modelos:</strong> O Mindly adota políticas contratuais com provedores de IA (incluindo APIs empresariais) que proíbem o aproveitamento de dados pessoais ou conteúdos proprietários de usuários para o treinamento público ou indiscriminado de modelos de terceiros.</li>
+                                <li><strong>Responsabilidade Civil e Limitações (CDC e Marco Civil):</strong> O Mindly empenha esforços de ponta na disponibilidade técnica, mas não responde por prejuízos decorrentes de interpretações errôneas do usuário ou indisponibilidades temporárias de infraestrutura de nuvem de terceiros.</li>
+                            </ul>
+                        </section>
+
+                        <!-- Seção 6 -->
+                        <section id="planos-pagamentos" class="legal-section">
+                            <h2><span class="section-num">6</span> Planos, Assinaturas e Pagamentos</h2>
+                            <p>
+                                A plataforma disponibiliza planos gratuitos e assinaturas Premium pagas:
+                            </p>
+                            <ul>
+                                <li><strong>Cobrança Recorrente:</strong> As assinaturas pagas renovam-se
+                                    automaticamente ao final de cada período (mensal ou anual), a menos que sejam
+                                    canceladas previamente nas configurações de perfil.</li>
+                                <li><strong>Direito de Arrependimento:</strong> Conforme o Código de Defesa do
+                                    Consumidor brasileiro (Art. 49), você poderá solicitar o reembolso integral no prazo de até 7
+                                    (sete) dias corridos após a primeira contratação.</li>
+                                <li><strong>Reajustes de Valor:</strong> Qualquer alteração no valor do plano contratado
+                                    será comunicada com antecedência mínima de 30 dias por e-mail ou aviso na
+                                    plataforma.</li>
+                            </ul>
+                        </section>
+
+                        <!-- Seção 7 -->
+                        <section id="propriedade" class="legal-section">
+                            <h2><span class="section-num">7</span> Propriedade Intelectual & Conteúdo do Usuário</h2>
+                            <p>
+                                Todo o software, design de interface, marcas registradas, códigos-fonte, algoritmos de cálculo TRI, identidades visuais e bancos de questões originais contidos no Mindly são de propriedade exclusiva da Mindly Tecnologia Educacional Ltda. ou devidamente licenciados, protegidos pela Lei de Direitos Autorais (Lei nº 9.610/98) e de Propriedade Industrial (Lei nº 9.279/96).
+                            </p>
+                        </section>
+
+                        <!-- Seção 8 -->
+                        <section id="privacidade" class="legal-section">
+                            <h2><span class="section-num">8</span> Privacidade e Proteção de Dados (LGPD)</h2>
+                            <p>
+                                O tratamento de seus dados pessoais ocorre em integral observância à Lei Geral de Proteção de Dados (Lei nº 13.709/2018 - LGPD), sob os princípios de finalidade, adequação, necessidade, livre acesso, qualidade dos dados, transparência, segurança, prevenção e não discriminação.
+                            </p>
+                            <ul>
+                                <li><strong>Coleta Mínima (Data Minimization):</strong> Coletamos apenas os dados estritamente necessários para a prestação do serviço pedagógico (nome, e-mail de autenticação, metas acadêmicas e histórico de desempenho).</li>
+                                <li><strong>Direitos do Titular (Art. 18):</strong> Você possui direito de confirmação, acesso, correção, anonimização, portabilidade e de eliminação definitiva de seus dados cadastrais e de desempenho a qualquer momento.</li>
+                                <li><strong>Encarregado de Proteção de Dados (DPO):</strong> Para exercer seus direitos de titular ou sanar dúvidas sobre o tratamento de dados pessoais, entre em contato direto com nosso Encarregado através do canal oficial: <code>dpo@mindly.com.br</code>.</li>
+                            </ul>
+                        </section>
+
+                        <!-- Seção 9 -->
+                        <section id="cancelamento" class="legal-section">
+                            <h2><span class="section-num">9</span> Rescisão, Cancelamento e Exclusão de Dados</h2>
+                            <p>
+                                O usuário pode encerrar sua conta e solicitar a exclusão de todos os seus dados a qualquer momento diretamente no painel de configurações do seu Perfil, em total conformidade com o Artigo 18, inciso VI, da LGPD. O Mindly se reserva o direito de suspender ou banir contas que comprovadamente violem estes Termos ou pratiquem fraudes, sem prejuízo de medidas legais cabíveis.
+                            </p>
+                        </section>
+
+                        <!-- Seção 10 -->
+                        <section id="modificacoes" class="legal-section">
+                            <h2><span class="section-num">10</span> Modificações, Legislação Aplicável e Foro</h2>
+                            <p>
+                                Podemos revisar estes Termos periodicamente para refletir melhorias do produto ou adequações legislativas. Estes termos são regidos pelas leis da República Federativa do Brasil, em especial o Marco Civil da Internet (Lei nº 12.965/2014), a LGPD (Lei nº 13.709/2018) e o Código de Defesa do Consumidor (Lei nº 8.078/1990). Fica eleito o foro da comarca de São Paulo/SP para dirimir eventuais controvérsias decorrentes deste instrumento.
+                            </p>
+                        </section>
+
+                        <!-- Bloco de Contato / Dúvidas -->
+                        <div class="contact-box mt-4">
+                            <h4><i class="bi bi-shield-check text-primary me-2"></i>Canal de Privacidade & DPO</h4>
+                            <p>Dúvidas sobre seus dados ou termos legais? Fale diretamente com o nosso Encarregado de Proteção de Dados.</p>
+                            <a href="mailto:dpo@mindly.com.br" class="btn btn-outline-primary rounded-pill px-4 me-2">
+                                <i class="bi bi-envelope me-1"></i> dpo@mindly.com.br
+                            </a>
+                            <a href="suporte.html" class="btn btn-primary rounded-pill px-4">Central de Suporte</a>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- ============================================================
+         FOOTER — Rodapé do Site
+         ============================================================ -->
+    <footer class="footer-custom">
+        <div class="container" style="max-width: 1300px;">
+            <div class="row gy-4">
+                <!-- Coluna 1: Informações da marca -->
+                <div class="col-12 col-md-5">
+                    <div class="footer-brand">
+                        <img src="assets/logo.png" alt="Mindly Logo" style="width: 75px;">
+                    </div>
+                    <p class="footer-desc">
+                        A plataforma completa para impulsionar seus estudos para o ENEM e vestibulares com ferramentas
+                        inteligentes e conformidade com a LGPD.
+                    </p>
+                    <p class="small text-muted mb-0">
+                        <strong>Mindly Tecnologia Educacional Ltda.</strong><br>
+                        CNPJ: 48.912.304/0001-82 &bull; São Paulo/SP &bull; Brasil<br>
+                        Encarregado de Dados (DPO): <a href="mailto:dpo@mindly.com.br" class="text-muted">dpo@mindly.com.br</a>
+                    </p>
+                </div>
+
+                <!-- Coluna 2: Links de ferramentas -->
+                <div class="col-6 col-md-2">
+                    <h4 class="footer-heading">Recursos</h4>
+                    <ul class="footer-links">
+                        <li><a href="materias.html">Matérias</a></li>
+                        <li><a href="simulados.html">Simulados</a></li>
+                        <li><a href="ferramentas.html">Ferramentas</a></li>
+                        <li><a href="pomodoro.html">Cronômetro</a></li>
+                        <li><a href="planos.html">Planos e Preços</a></li>
+                    </ul>
+                </div>
+
+                <!-- Coluna 3: Links institucionais -->
+                <div class="col-6 col-md-2">
+                    <h4 class="footer-heading">Empresa</h4>
+                    <ul class="footer-links">
+                        <li><a href="sobre.html">Sobre nós</a></li>
+                        <li><a href="suporte.html">Contato</a></li>
+                    </ul>
+                </div>
+
+                <!-- Coluna 4: Links de suporte e legal -->
+                <div class="col-12 col-md-3">
+                    <h4 class="footer-heading">Suporte & Legal</h4>
+                    <ul class="footer-links">
+                        <li><a href="suporte.html">Central de Ajuda</a></li>
+                        <li><a href="Termos de Serviço.html">Termos de Serviço & LGPD</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Rodapé inferior: copyright -->
+            <div class="footer-bottom">
+                <p>&copy; 2026 Mindly Tecnologia Educacional Ltda. Todos os direitos reservados.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- AOS — Biblioteca de animações ao rolar -->
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script>
+        // Inicializa as animações AOS
+        AOS.init({
+            duration: 400,
+            once: true,
+            offset: 0
+        });
+    </script>
+    <!-- Gerenciador de tema claro/escuro -->
+    <script src="theme.js"></script>
+
+    <!-- Botão Flutuante Mindly IA -->
+    <a href="chat.html" class="floating-ai-btn" title="Pergunte ao Mindly Brain">
+        <i class="bi bi-robot"></i>
+    </a>
+</body>
+
+</html>

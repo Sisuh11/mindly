@@ -3,207 +3,403 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Minha Conta - Mindly</title>
+    <title>Minha Conta — Mindly</title>
+
     <link rel="icon" href="assets/logo.png" type="image/png">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
-    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
-    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+
     <script>
         const temaSalvo = localStorage.getItem('theme');
         const prefereDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
         const temaInicial = temaSalvo || (prefereDark ? 'dark' : 'light');
         if (temaInicial === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
-
-        // Proteção de Rota
-        const userLogged = localStorage.getItem('mindly_user_logged');
-        if(userLogged !== 'Alex') {
-            window.location.href = 'login.html';
-        }
     </script>
-    <style>
-        .profile-header {
-            background: var(--bg-card);
-            border: 1px solid var(--border-color);
-            border-radius: 25px;
-            padding: 3rem;
-            margin-bottom: 2rem;
-            position: relative;
-            overflow: hidden;
-        }
-        .profile-avatar-large {
-            width: 120px;
-            height: 120px;
-            border: 4px solid var(--primary-color);
-            cursor: pointer;
-            transition: 0.3s;
-        }
-        .profile-avatar-large:hover { transform: scale(1.05); }
-        .info-group {
-            background: var(--bg-body);
-            padding: 1.5rem;
-            border-radius: 15px;
-            margin-bottom: 1rem;
-            border: 1px solid var(--border-color);
-        }
-        .info-label {
-            font-size: 0.75rem;
-            text-transform: uppercase;
-            color: var(--text-muted);
-            font-weight: 700;
-            margin-bottom: 0.5rem;
-            display: block;
-        }
-        .info-value {
-            font-size: 1.1rem;
-            font-weight: 600;
-            color: var(--text-main);
-        }
-    </style>
+    <script src="security.js"></script>
 </head>
-<body style="background: var(--bg-body);">
-
+<body>
+    <!-- Navbar -->
     <nav class="navbar navbar-expand-lg navbar-custom">
-        <div class="container-fluid" style="max-width: 1300px;">
+        <div class="container-fluid" style="max-width: 1240px;">
             <a class="navbar-brand logo-container" href="dashboard.html">
                 <img src="assets/logo.png" alt="Mindly Logo">
             </a>
-            <div class="ms-auto d-flex align-items-center auth-links">
-                <a href="dashboard.html" class="btn btn-outline-secondary btn-sm rounded-pill me-3">
-                    <i class="bi bi-arrow-left"></i> Voltar ao Dashboard
-                </a>
+
+            <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Abrir navegação">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto ms-lg-4 mt-3 mt-lg-0">
+                    <li class="nav-item"><a class="nav-link" href="dashboard.html">Visão Geral</a></li>
+                    <li class="nav-item"><a class="nav-link" href="materias.html">Disciplinas</a></li>
+                    <li class="nav-item"><a class="nav-link" href="simulados.html">Simulados</a></li>
+                    <li class="nav-item"><a class="nav-link" href="redacao-ia.html">Redação IA</a></li>
+                    <li class="nav-item"><a class="nav-link" href="cronograma.html">Cronograma</a></li>
+                    <li class="nav-item"><a class="nav-link" href="chat.html">Tutor Digital</a></li>
+                    <li class="nav-item"><a class="nav-link" href="gamificacao.html">Gamificação</a></li>
+                </ul>
+
+                <div class="d-flex align-items-center auth-links mt-3 mt-lg-0 gap-3">
+                    <a href="perfil.html" class="d-flex align-items-center gap-2 pe-3 border-end text-decoration-none" style="color: inherit;">
+                        <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Estudante" alt="Avatar" class="rounded-circle border" width="36" height="36" id="navAvatar">
+                        <span class="fw-semibold small d-none d-lg-inline" id="navUserName">Carregando...</span>
+                    </a>
+                    <button id="btnNavLogout" class="btn btn-link text-muted p-0 text-decoration-none" title="Sair">
+                        <i class="bi bi-box-arrow-right fs-5"></i>
+                    </button>
+                </div>
             </div>
         </div>
     </nav>
 
-    <main class="container py-5" data-aos="fade-up">
-        <div class="row justify-content-center">
-            <div class="col-lg-8">
-                <div class="profile-header text-center">
-                    <div class="position-relative d-inline-block mb-4">
-                        <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Alex" alt="Avatar" id="userAvatarProfile" class="rounded-circle profile-avatar-large">
-                        <div class="position-absolute bottom-0 end-0 bg-primary rounded-circle d-flex align-items-center justify-content-center" style="width: 35px; height: 35px; border: 3px solid var(--bg-card);">
-                            <i class="bi bi-camera-fill text-white"></i>
-                        </div>
+    <main id="app-content" class="container py-4 animate-in" style="max-width: 800px;">
+        <div class="mb-4 pb-3 border-bottom">
+            <h1 class="h3 fw-bold mb-1">Configurações da Conta</h1>
+            <p class="text-muted small mb-0">Gerencie seus dados reais de estudante, meta no SISU e preferências de estudo.</p>
+        </div>
+
+        <div class="card border-0 shadow-sm p-4 p-md-5 mb-4" style="background: var(--bg-card); border-radius: var(--radius-lg); border: 1px solid var(--border-color) !important;">
+            <div class="d-flex align-items-center gap-3 mb-4 pb-4 border-bottom">
+                <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Estudante" alt="Avatar" class="rounded-circle border" width="72" height="72" id="perfilAvatar">
+                <div>
+                    <h2 class="h5 fw-bold mb-0" id="perfilNome">Carregando...</h2>
+                    <p class="text-muted small mb-1" id="perfilEmail">email@usuario.com</p>
+                    <span class="badge bg-primary bg-opacity-10 text-primary fw-semibold small" id="perfilPlano">Plano Gratuito</span>
+                </div>
+            </div>
+
+            <form id="perfilForm" class="mb-4">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold text-muted" for="inputPerfilNome">Nome de Exibição</label>
+                        <input type="text" class="form-control form-control-custom" id="inputPerfilNome" required maxlength="60">
                     </div>
-                    <h2 class="fw-800 mb-1" id="profileName">Alex Mindly</h2>
-                    <p class="text-muted mb-4">Membro desde Março de 2026</p>
-                    <div class="d-flex justify-content-center gap-3">
-                        <span class="badge bg-primary px-3 py-2 rounded-pill" id="profileLevel">LVL 14</span>
-                        <span class="badge bg-warning text-dark px-3 py-2 rounded-pill d-none" id="proBadge">ASSINANTE PRO</span>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold text-muted" for="selectPerfilCurso">Curso Alvo</label>
+                        <select class="form-select form-control-custom" id="selectPerfilCurso" required>
+                            <option value="">Selecione um curso...</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold text-muted" for="selectPerfilFaculdade">Universidade / Instituição Alvo</label>
+                        <select class="form-select form-control-custom" id="selectPerfilFaculdade" required>
+                            <option value="">Selecione a universidade...</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold text-muted" for="inputPerfilNotaAlvo">Meta de Nota TRI (SISU Ampla Concorrência)</label>
+                        <input type="number" class="form-control form-control-custom" id="inputPerfilNotaAlvo" step="0.1" min="400" max="1000" required>
+                    </div>
+                    <div class="col-md-12">
+                        <label class="form-label small fw-semibold text-muted">Dias de Sequência (Ofensiva de Estudos)</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-fire text-warning"></i></span>
+                            <input type="text" class="form-control form-control-custom" id="inputStreak" disabled readonly>
+                        </div>
                     </div>
                 </div>
 
-                <div class="row">
-                    <div class="col-md-6">
-                        <div class="info-group">
-                            <span class="info-label">Nome Completo</span>
-                            <div class="info-value">Alex Mindly</div>
-                        </div>
-                    </div>
-                    <div class="col-md-6">
-                        <div class="info-group">
-                            <span class="info-label">E-mail</span>
-                            <div class="info-value">alex@estudante.com.br</div>
-                        </div>
-                    </div>
-                    <div class="col-md-6">
-                        <div class="info-group">
-                            <span class="info-label">Plano Atual</span>
-                            <div class="info-value" id="planValue">Gratuito</div>
-                        </div>
-                    </div>
-                    <div class="col-md-6">
-                        <div class="info-group">
-                            <span class="info-label">XP Acumulado</span>
-                            <div class="info-value" id="xpValue">1450 XP</div>
-                        </div>
-                    </div>
+                <div class="d-flex justify-content-end mt-4">
+                    <button type="submit" class="btn btn-solid px-4" id="btnSalvarPerfil">
+                        Salvar Alterações
+                    </button>
                 </div>
+            </form>
 
-                <div class="mt-5 p-4 rounded-4 border-dashed text-center" style="border: 2px dashed var(--border-color);">
-                    <h5 class="fw-bold mb-3">Privacidade e Segurança</h5>
-                    <div class="d-flex justify-content-center gap-3">
-                        <button class="btn btn-light rounded-pill px-4">Alterar Senha</button>
-                        <button class="btn btn-outline-danger rounded-pill px-4" onclick="logout()">Sair da Conta</button>
+            <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                    <div class="p-3 rounded-3" style="background: var(--bg-gray);">
+                        <div class="small text-muted fw-semibold mb-1">Simulados Realizados</div>
+                        <div class="fw-bold" id="perfilTotalSimulados">0 Provas Concluídas</div>
                     </div>
                 </div>
+                <div class="col-md-6">
+                    <div class="p-3 rounded-3" style="background: var(--bg-gray);">
+                        <div class="small text-muted fw-semibold mb-1">Nota TRI Média Atual</div>
+                        <div class="fw-bold text-primary" id="perfilNotaTRI">Nenhum simulado feito</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Status do Plano & Assinatura -->
+            <div class="p-3 rounded-3 mb-4 d-flex justify-content-between align-items-center flex-wrap gap-2" style="background: rgba(255, 90, 54, 0.04); border: 1px solid rgba(255, 90, 54, 0.25);">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="rounded-circle p-2 bg-primary text-white d-flex align-items-center justify-content-center" style="width: 42px; height: 42px;">
+                        <i class="bi bi-gem fs-5"></i>
+                    </div>
+                    <div>
+                        <div class="fw-bold text-dark-emphasis mb-0" id="cardTituloAssinatura">Status da Assinatura: Plano Gratuito</div>
+                        <div class="text-muted small" id="cardSubtituloAssinatura">Desbloqueie simulados TRI ilimitados, correções de redação e tutor dedicado.</div>
+                    </div>
+                </div>
+                <div>
+                    <a href="checkout.html" class="btn btn-sm btn-solid px-3" id="btnAcaoAssinatura">
+                        Fazer Upgrade Pro <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Backup Local de Dados -->
+            <div class="p-3 rounded-3 mb-3" style="background: var(--bg-gray); border: 1px solid var(--border-color);">
+                <h6 class="fw-bold mb-2"><i class="bi bi-database-down me-2 text-primary"></i>Backup & Portabilidade (LGPD Art. 18)</h6>
+                <p class="text-muted small mb-3">Exporte todos os seus dados (flashcards, simulados, heatmap, histórico de IA) como um arquivo <code>.mindly</code> estruturado e restaure quando quiser.</p>
+                <div class="d-flex gap-2 flex-wrap">
+                    <button class="btn btn-outline-custom btn-sm" id="btnExportarBackup" type="button">
+                        <i class="bi bi-cloud-download me-2"></i>Exportar Backup .mindly
+                    </button>
+                    <button class="btn btn-outline-custom btn-sm" id="btnImportarBackup" type="button">
+                        <i class="bi bi-cloud-upload me-2"></i>Importar Backup .mindly
+                    </button>
+                    <input type="file" id="inputImportarBackup" accept=".mindly,.json" style="display:none">
+                </div>
+            </div>
+
+            <!-- Privacidade & Direito de Eliminação (LGPD) -->
+            <div class="p-3 rounded-3 mb-3" style="background: rgba(239, 68, 68, 0.04); border: 1px solid rgba(239, 68, 68, 0.2);">
+                <h6 class="fw-bold mb-1 text-danger"><i class="bi bi-shield-x me-2"></i>Privacidade & Exclusão de Dados (LGPD)</h6>
+                <p class="text-muted small mb-3">Conforme o Art. 18 da Lei Geral de Proteção de Dados, você tem o direito de solicitar a eliminação definitiva de sua conta e de todos os seus dados pessoais e pedagógicos de nossos servidores e dispositivos locais.</p>
+                <button class="btn btn-sm btn-outline-danger" id="btnExcluirContaLGPD" type="button">
+                    <i class="bi bi-trash3 me-1"></i> Excluir Minha Conta e Todos os Dados
+                </button>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center pt-3 border-top">
+                <button class="btn btn-outline-custom" id="btnRedefinirSenha" type="button">
+                    <i class="bi bi-shield-lock me-1"></i> Redefinir Senha
+                </button>
+                <button class="btn btn-outline-danger" id="btnLogoutConta" type="button">
+                    <i class="bi bi-box-arrow-right me-1"></i> Sair da Conta
+                </button>
             </div>
         </div>
     </main>
 
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="theme.js"></script>
-    <script>
-        AOS.init({ duration: 800, once: true });
 
-        document.addEventListener('DOMContentLoaded', () => {
-            const isPro = localStorage.getItem('mindly_pro') === 'true';
-            const xp = localStorage.getItem('mindly_xp') || 1450;
-            const level = localStorage.getItem('mindly_level') || 14;
-            const avatar = localStorage.getItem('mindly_avatar') || 'Alex';
+    <script type="module">
+        import { protegerRota, obterPerfilLocal, atualizarDadosPerfil, fazerLogout, recuperarSenha, excluirContaEDados } from './auth.js';
+        import { UNIVERSIDADES_BRASIL, CURSOS_BRASIL, obterNotaCorteReal } from './sisu-data.js';
+        import { MindlyDialog } from './js/components/modal-overlay.js';
 
-            if(isPro) {
-                document.getElementById('proBadge').classList.remove('d-none');
-                document.getElementById('planValue').innerText = 'Mindly Pro (Ativo)';
-                document.getElementById('planValue').classList.add('text-warning');
-            }
+        const user = await protegerRota();
+        let perfil = obterPerfilLocal();
 
-            document.getElementById('xpValue').innerText = `${xp} XP`;
-            document.getElementById('profileLevel').innerText = `LVL ${level}`;
-            document.getElementById('userAvatarProfile').src = `https://api.dicebear.com/7.x/avataaars/svg?seed=${avatar}`;
+        const selectCurso = document.getElementById('selectPerfilCurso');
+        const selectFaculdade = document.getElementById('selectPerfilFaculdade');
+        const inputNotaAlvo = document.getElementById('inputPerfilNotaAlvo');
 
-            // Habilitar clique para mudar avatar
-            document.getElementById('userAvatarProfile').addEventListener('click', abrirModalAvatar);
+        // Popular Cursos Reais
+        CURSOS_BRASIL.forEach(c => {
+            const opt = document.createElement('option');
+            opt.value = c;
+            opt.textContent = c;
+            selectCurso.appendChild(opt);
         });
 
-        function abrirModalAvatar() {
-            const seeds = ['Alex', 'Charlie', 'Bibi', 'Joy', 'Midnight', 'Spooky'];
-            const currentAvatar = localStorage.getItem('mindly_avatar') || 'Alex';
-            const container = document.createElement('div');
-            container.className = 'modal-backdrop fade show';
-            container.innerHTML = `
-                <div class="modal fade show d-block" tabindex="-1">
-                    <div class="modal-dialog modal-dialog-centered">
-                        <div class="modal-content border-0 rounded-4 shadow-lg" style="background: var(--bg-card); color: var(--text-main);">
-                            <div class="modal-header border-0 pb-0">
-                                <h5 class="modal-title fw-800">Escolha seu Avatar de Elite</h5>
-                                <button type="button" class="btn-close" onclick="this.closest('.modal-backdrop').remove()"></button>
-                            </div>
-                            <div class="modal-body text-center py-4">
-                                <div class="d-flex flex-wrap justify-content-center gap-3">
-                                    ${seeds.map(s => `
-                                        <div class="avatar-option p-2 rounded-4 border-2 border" 
-                                             style="cursor: pointer; transition: 0.3s; ${currentAvatar === s ? 'border-color: var(--primary-color);' : 'border-color: var(--border-color);'}"
-                                             onclick="setAvatar('${s}')">
-                                            <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=${s}" width="60" class="rounded-circle">
-                                        </div>
-                                    `).join('')}
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            `;
-            document.body.appendChild(container);
+        // Popular Universidades Reais
+        UNIVERSIDADES_BRASIL.forEach(u => {
+            const opt = document.createElement('option');
+            opt.value = u.sigla;
+            opt.textContent = `${u.sigla} — ${u.nome} (${u.uf})`;
+            selectFaculdade.appendChild(opt);
+        });
+
+        function atualizarSugestaoNota() {
+            const c = selectCurso.value;
+            const f = selectFaculdade.value;
+            if (c) {
+                const corte = obterNotaCorteReal(c, f);
+                inputNotaAlvo.value = corte.toFixed(1);
+            }
         }
 
-        window.setAvatar = (seed) => {
-            if (window.setMindlyAvatar) {
-                window.setMindlyAvatar(seed);
-            } else {
-                localStorage.setItem('mindly_avatar', seed);
-                document.getElementById('userAvatarProfile').src = `https://api.dicebear.com/7.x/avataaars/svg?seed=${seed}`;
-            }
-            document.querySelector('.modal-backdrop').remove();
-        };
+        selectCurso.addEventListener('change', atualizarSugestaoNota);
+        selectFaculdade.addEventListener('change', atualizarSugestaoNota);
 
-        function logout() {
-            if(confirm('Deseja realmente sair da conta?')) {
-                localStorage.removeItem('mindly_user_logged'); // Limpa sessão
-                window.location.href = 'index.html';
+        function renderizarPerfil() {
+            const nomeExibicao = perfil.nome || user?.displayName || user?.email?.split('@')[0] || 'Estudante';
+            const emailExibicao = user?.email || perfil.email || 'email@usuario.com';
+            const avatarUrl = user?.photoURL || perfil.fotoPerfil || `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(nomeExibicao)}`;
+
+            document.getElementById('navUserName').innerText = nomeExibicao;
+            document.getElementById('navAvatar').src = avatarUrl;
+            document.getElementById('perfilAvatar').src = avatarUrl;
+            document.getElementById('perfilNome').innerText = nomeExibicao;
+            document.getElementById('perfilEmail').innerText = emailExibicao;
+            const isPro = (perfil.plano || '').toLowerCase() === 'pro';
+            document.getElementById('perfilPlano').innerText = isPro ? 'Plano Pro Ativo' : 'Plano Gratuito';
+            document.getElementById('perfilPlano').className = isPro 
+                ? 'badge bg-success bg-opacity-10 text-success fw-semibold small'
+                : 'badge bg-primary bg-opacity-10 text-primary fw-semibold small';
+
+            const cardTitulo = document.getElementById('cardTituloAssinatura');
+            const cardSubtitulo = document.getElementById('cardSubtituloAssinatura');
+            const btnAcao = document.getElementById('btnAcaoAssinatura');
+
+            if (isPro) {
+                if (cardTitulo) cardTitulo.innerText = 'Sua Assinatura: Mindly Pro Ativo';
+                if (cardSubtitulo) cardSubtitulo.innerText = 'Acesso ilimitado ao Tutor IA, simulados TRI oficiais e correção pedagógica de redação.';
+                if (btnAcao) {
+                    btnAcao.outerHTML = `
+                        <div class="d-flex gap-2" id="btnAcaoAssinaturaContainer">
+                            <a href="planos.html" class="btn btn-sm btn-outline-custom px-3">Ver Benefícios</a>
+                            <button type="button" class="btn btn-sm btn-outline-danger px-2" id="btnCancelarAssinatura" title="Cancelar Assinatura">Cancelar Plano</button>
+                        </div>
+                    `;
+                    document.getElementById('btnCancelarAssinatura')?.addEventListener('click', async () => {
+                        const confirmou = await MindlyDialog.confirm(
+                            'Tem certeza que deseja cancelar sua assinatura Pro? Você voltará ao plano Gratuito no final do período.',
+                            'Cancelar Assinatura Pro',
+                            'Sim, cancelar',
+                            'Manter meu plano'
+                        );
+                        if (confirmou) {
+                            perfil = await atualizarDadosPerfil({ plano: 'Gratuito' });
+                            renderizarPerfil();
+                            MindlyDialog.toast('Sua assinatura foi alterada para o Plano Gratuito.', 'info');
+                        }
+                    });
+                }
+            } else {
+                if (cardTitulo) cardTitulo.innerText = 'Status da Assinatura: Plano Gratuito';
+                if (cardSubtitulo) cardSubtitulo.innerText = 'Desbloqueie simulados TRI ilimitados, correções de redação e tutor dedicado.';
+                const container = document.getElementById('btnAcaoAssinaturaContainer');
+                if (container) {
+                    container.outerHTML = `
+                        <a href="checkout.html" class="btn btn-sm btn-solid px-3" id="btnAcaoAssinatura">
+                            Fazer Upgrade Pro <i class="bi bi-arrow-right ms-1"></i>
+                        </a>
+                    `;
+                } else if (btnAcao) {
+                    btnAcao.innerHTML = 'Fazer Upgrade Pro <i class="bi bi-arrow-right ms-1"></i>';
+                    btnAcao.href = 'checkout.html';
+                    btnAcao.className = 'btn btn-sm btn-solid px-3';
+                }
             }
+
+            document.getElementById('inputPerfilNome').value = nomeExibicao;
+
+            if (perfil.cursoAlvo) selectCurso.value = perfil.cursoAlvo;
+            if (perfil.faculdadeAlvo) selectFaculdade.value = perfil.faculdadeAlvo;
+            inputNotaAlvo.value = perfil.notaAlvo || (selectCurso.value ? obterNotaCorteReal(selectCurso.value, selectFaculdade.value).toFixed(1) : '');
+
+            document.getElementById('inputStreak').value = `${perfil.ofensivaDias || 1} dia(s) consecutivo(s)`;
+            document.getElementById('perfilTotalSimulados').innerText = `${perfil.simuladosRealizados || 0} Provas Concluídas`;
+            document.getElementById('perfilNotaTRI').innerText = perfil.notaTRIAtual ? `${perfil.notaTRIAtual.toFixed(1)} pts` : 'Nenhum simulado feito';
+        }
+
+        renderizarPerfil();
+
+        document.getElementById('perfilForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('btnSalvarPerfil');
+            btn.disabled = true;
+            btn.innerText = 'Salvando...';
+
+            const novoNome = document.getElementById('inputPerfilNome').value.trim();
+            const novoCurso = selectCurso.value;
+            const novaFaculdade = selectFaculdade.value;
+            const novaNota = parseFloat(inputNotaAlvo.value) || (novoCurso ? obterNotaCorteReal(novoCurso, novaFaculdade) : null);
+
+            perfil = await atualizarDadosPerfil({
+                nome: novoNome,
+                cursoAlvo: novoCurso,
+                faculdadeAlvo: novaFaculdade,
+                notaAlvo: novaNota
+            });
+
+            renderizarPerfil();
+            btn.disabled = false;
+            btn.innerText = 'Salvar Alterações';
+            await MindlyDialog.alert('Perfil e meta universitária atualizados com sucesso!', 'Sucesso');
+        });
+
+        document.getElementById('btnRedefinirSenha').addEventListener('click', async () => {
+            try {
+                const emailAlvo = user?.email || perfil.email;
+                await recuperarSenha(emailAlvo);
+                await MindlyDialog.alert(`Instruções de redefinição de senha enviadas com sucesso para ${emailAlvo}!`, 'E-mail Enviado');
+            } catch (err) {
+                await MindlyDialog.alert('Erro ao enviar e-mail de redefinição. Verifique seu provedor.', 'Erro');
+            }
+        });
+
+        document.getElementById('btnLogoutConta').addEventListener('click', () => fazerLogout());
+        document.getElementById('btnNavLogout')?.addEventListener('click', () => fazerLogout());
+
+        // ---- Exclusão de Conta e Dados (LGPD Art. 18, VI) ----
+        document.getElementById('btnExcluirContaLGPD')?.addEventListener('click', async () => {
+            const confirmou = await MindlyDialog.confirm(
+                'Atenção: Esta ação é definitiva e irreversível sob a LGPD (Art. 18). Todos os seus simulados, flashcards, anotações, mapas mentais e dados de perfil serão permanentemente destruídos. Deseja prosseguir?',
+                'Excluir Conta e Dados Pessoais'
+            );
+            if (!confirmou) return;
+
+            try {
+                const btn = document.getElementById('btnExcluirContaLGPD');
+                if (btn) {
+                    btn.disabled = true;
+                    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Eliminando dados com segurança...';
+                }
+                await excluirContaEDados();
+            } catch (err) {
+                await MindlyDialog.alert(
+                    'Por motivos de segurança exigidos pelo provedor, faça logout e login novamente antes de confirmar a exclusão da sua conta.',
+                    'Reautenticação Necessária'
+                );
+                const btn = document.getElementById('btnExcluirContaLGPD');
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="bi bi-trash3 me-1"></i> Excluir Minha Conta e Todos os Dados';
+                }
+            }
+        });
+
+        // ---- Backup Export / Import ----
+        const btnExport = document.getElementById('btnExportarBackup');
+        const btnImport = document.getElementById('btnImportarBackup');
+        const inputImport = document.getElementById('inputImportarBackup');
+
+        if (btnExport) {
+            btnExport.addEventListener('click', async () => {
+                try {
+                    btnExport.disabled = true;
+                    btnExport.textContent = 'Exportando...';
+                    if (window.StorageAdapter) await window.StorageAdapter.exportBackup();
+                } catch (err) {
+                    await MindlyDialog.alert('Erro ao exportar: ' + err.message, 'Erro no Backup');
+                } finally {
+                    btnExport.disabled = false;
+                    btnExport.innerHTML = '<i class="bi bi-cloud-download me-2"></i>Exportar Backup .mindly';
+                }
+            });
+        }
+
+        if (btnImport && inputImport) {
+            btnImport.addEventListener('click', () => inputImport.click());
+            inputImport.addEventListener('change', async (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+                try {
+                    btnImport.disabled = true;
+                    btnImport.textContent = 'Importando...';
+                    if (window.StorageAdapter) {
+                        const result = await window.StorageAdapter.importBackup(file);
+                        await MindlyDialog.alert(`Backup importado com sucesso! ${result.chaves} registros restaurados.`, 'Backup Restaurado');
+                        location.reload();
+                    }
+                } catch (err) {
+                    await MindlyDialog.alert('Erro ao importar: ' + err.message, 'Erro na Importação');
+                } finally {
+                    btnImport.disabled = false;
+                    btnImport.innerHTML = '<i class="bi bi-cloud-upload me-2"></i>Importar Backup .mindly';
+                    inputImport.value = '';
+                }
+            });
         }
     </script>
 </body>

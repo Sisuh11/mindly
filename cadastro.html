@@ -4,170 +4,263 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Criar Conta - Mindly</title>
-    <!-- Favicon — Ícone da aba do navegador -->
-    <link rel="icon" href="assets/logo.png" type="image/png">
+    <title>Criar Conta — Mindly</title>
+    <meta name="description" content="Crie sua conta gratuita no Mindly e comece seus estudos para o ENEM hoje.">
+    <meta http-equiv="X-Content-Type-Options" content="nosniff">
 
-    <!-- Fonte Inter via Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <!-- Bootstrap 5.3 — Framework CSS -->
+    <link rel="icon" href="assets/logo.png" type="image/png">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <!-- Bootstrap Icons -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
-    <!-- Estilos globais do Mindly -->
     <link rel="stylesheet" href="style.css">
 
-    <!-- Script inline: aplica o tema antes da renderização para evitar "flash" de tema errado -->
+    <!-- Google reCAPTCHA Enterprise Invisível -->
+    <meta name="recaptcha-enterprise-site-key" content="6Lcz0dstAAAAALVDc2IIRh_yaz0QjOGIxtyEGnXC">
+    <script src="https://www.google.com/recaptcha/enterprise.js?render=6Lcz0dstAAAAALVDc2IIRh_yaz0QjOGIxtyEGnXC"></script>
+
     <script>
         const temaSalvo = localStorage.getItem('theme');
         const prefereDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-        const temaInicial = temaSalvo || (prefereDark ? 'dark' : 'light');
-        if (temaInicial === 'dark') {
+        if ((temaSalvo || (prefereDark ? 'dark' : 'light')) === 'dark')
             document.documentElement.setAttribute('data-theme', 'dark');
-        }
     </script>
+    <script src="security.js"></script>
 </head>
 
 <body>
-    <!-- ============================================================
-         LAYOUT DE AUTENTICAÇÃO — Dividido em sidebar e formulário
-         ============================================================ -->
     <div class="auth-wrapper">
+        <!-- Sidebar Motivacional (Desktop) -->
+        <div class="auth-sidebar">
+            <div>
+                <a href="index.html">
+                    <img src="assets/logo.png" alt="Mindly Logo" style="height: 38px;">
+                </a>
+            </div>
 
-        <!-- Painel lateral com mensagem motivacional (visível apenas em desktop) -->
-        <div class="auth-sidebar" style="background: linear-gradient(135deg, #2196F3 0%, var(--primary-color) 100%);">
-            <h1 class="display-4 fw-bold mb-3">Liberte seu potencial</h1>
-            <p class="fs-5">
-                Junte-se a milhares de estudantes que já estão revolucionando a forma como aprendem o ENEM.
-            </p>
+            <div class="my-auto py-5" style="max-width: 480px;">
+                <div class="badge-pill mb-3" style="background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.2); color: #FFF;">
+                    <i class="bi bi-shield-lock-fill text-success me-1"></i> Plataforma Oficial de Estudos ENEM
+                </div>
+                <h1 class="display-6 fw-bold text-white mb-3">Estude com método, métricas e precisão.</h1>
+                <p class="text-light opacity-75 fs-6 mb-4">
+                    Sua conta sincroniza simulados TRI, análises analíticas de redação e planos de estudo adaptativos na nuvem.
+                </p>
+
+                <div class="p-3 rounded-3" style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);">
+                    <div class="d-flex align-items-center justify-content-between mb-2">
+                        <span class="text-white small fw-semibold">Garantia de Privacidade</span>
+                        <span class="badge" style="background: rgba(16,185,129,0.15); color: #10B981; border: 1px solid rgba(16,185,129,0.3);">
+                            <i class="bi bi-shield-check me-1"></i>LGPD & Criptografia
+                        </span>
+                    </div>
+                    <p class="text-light opacity-60 small mb-0">
+                        Seus dados, notas e redações são estritamente privados e armazenados com segurança.
+                    </p>
+                </div>
+            </div>
+
+            <div class="text-light opacity-50 small">
+                &copy; 2026 Mindly Tecnologia Educacional. Todos os direitos reservados.
+            </div>
         </div>
 
-        <!-- Contêiner do formulário de cadastro -->
+        <!-- Formulário de Cadastro -->
         <div class="auth-form-container">
             <div class="auth-form">
+                <div class="mb-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <a href="index.html" class="text-muted small d-inline-flex align-items-center gap-1 text-decoration-none">
+                            <i class="bi bi-arrow-left"></i> Voltar ao início
+                        </a>
+                        <!-- Logo Mindly visível em telas menores quando a sidebar estiver oculta -->
+                        <a href="index.html" class="d-lg-none d-flex align-items-center gap-2 text-decoration-none">
+                            <img src="assets/logo.png" alt="Mindly Logo" style="height: 28px;">
+                            <span class="fw-bold fs-6 text-dark-emphasis">Mindly</span>
+                        </a>
+                    </div>
+                    <h2 class="h3 fw-bold mb-1">Crie sua conta gratuita</h2>
+                    <p class="text-muted small">Crie seu perfil oficial para iniciar sua preparação.</p>
+                </div>
 
-                <!-- Link para voltar à página inicial -->
-                <a href="index.html"
-                   class="d-inline-block mb-4 text-decoration-none"
-                   style="color: var(--text-muted);">
-                    <i class="bi bi-arrow-left"></i> Voltar
-                </a>
+                <!-- Alertas de Erro -->
+                <div id="alertaErro" class="d-none p-3 mb-3 rounded-3 small" style="background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.3); color: #EF4444;">
+                    <i class="bi bi-exclamation-circle me-1"></i>
+                    <span id="erroMsg">Erro ao criar conta.</span>
+                </div>
 
-                <h2>Criar Conta</h2>
-                <p>Comece sua jornada gratuitamente hoje mesmo.</p>
-
-                <!-- Botão de cadastro via Google -->
-                <button class="social-login-btn">
-                    <i class="bi bi-google text-danger"></i> Cadastrar com Google
+                <!-- Cadastro com Google -->
+                <button class="social-login-btn mb-3" type="button" id="btnGoogleCadastro">
+                    <svg width="18" height="18" viewBox="0 0 24 24">
+                        <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
+                        <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
+                        <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z" />
+                        <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z" />
+                    </svg>
+                    Cadastrar com Google
                 </button>
 
-                <!-- Separador entre cadastro social e cadastro por e-mail -->
-                <div class="d-flex align-items-center my-4">
+                <div class="d-flex align-items-center my-3">
                     <hr class="flex-grow-1" style="border-color: var(--border-color);">
-                    <span class="mx-3" style="color: var(--text-muted); font-size: 0.9rem;">ou use seu e-mail</span>
+                    <span class="mx-3 text-muted small">ou com seu e-mail</span>
                     <hr class="flex-grow-1" style="border-color: var(--border-color);">
                 </div>
 
-                <!-- Formulário de cadastro com nome, e-mail e senha -->
-                <form action="dashboard.html">
+                <form id="cadastroForm" novalidate autocomplete="on">
                     <div class="mb-3">
-                        <label class="form-label fw-medium" style="color: var(--text-main);">Nome Completo</label>
-                        <input type="text" class="form-control-custom" placeholder="Seu nome" required>
+                        <label class="form-label small fw-semibold text-muted" for="inputNome">Seu Nome Completo</label>
+                        <input type="text" class="form-control" id="inputNome" placeholder="Ex: Ana Clara Silveira" required autocomplete="name" maxlength="100">
+                        <div class="text-danger small mt-1 d-none" id="erroNome">Informe seu nome (mínimo 2 caracteres).</div>
                     </div>
 
                     <div class="mb-3">
-                        <label class="form-label fw-medium" style="color: var(--text-main);">E-mail</label>
-                        <input type="email" class="form-control-custom" placeholder="seu@email.com" required>
+                        <label class="form-label small fw-semibold text-muted" for="inputEmailCad">E-mail</label>
+                        <input type="email" class="form-control" id="inputEmailCad" placeholder="seuemail@exemplo.com" required autocomplete="email" maxlength="320">
+                        <div class="text-danger small mt-1 d-none" id="erroEmailCad">E-mail inválido.</div>
                     </div>
 
-                    <div class="mb-4">
-                        <label class="form-label fw-medium" style="color: var(--text-main);">Senha</label>
-                        <input type="password" class="form-control-custom" placeholder="Mínimo de 8 caracteres" required>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold text-muted" for="inputSenhaCad">Senha</label>
+                        <div class="input-group">
+                            <input type="password" class="form-control border-end-0" id="inputSenhaCad" placeholder="Mínimo 6 caracteres" required autocomplete="new-password">
+                            <button class="btn border border-start-0 text-muted" type="button" id="btnToggleSenha" style="background: var(--bg-card); border-color: var(--border-color) !important;">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                        </div>
+                        <div class="text-danger small mt-1 d-none" id="erroSenhaCad">A senha deve ter no mínimo 6 caracteres.</div>
+
+                        <!-- Indicador de Força de Senha -->
+                        <div class="d-flex gap-1 mt-2">
+                            <div class="flex-grow-1" id="forca1" style="height: 4px; border-radius: 2px; background: var(--border-color);"></div>
+                            <div class="flex-grow-1" id="forca2" style="height: 4px; border-radius: 2px; background: var(--border-color);"></div>
+                            <div class="flex-grow-1" id="forca3" style="height: 4px; border-radius: 2px; background: var(--border-color);"></div>
+                            <div class="flex-grow-1" id="forca4" style="height: 4px; border-radius: 2px; background: var(--border-color);"></div>
+                        </div>
+                        <div class="small text-muted mt-1" id="labelForca" style="font-size: 0.75rem;"></div>
                     </div>
 
-                    <!-- Aceite dos termos de uso e política de privacidade -->
                     <div class="form-check mb-4">
                         <input class="form-check-input" type="checkbox" id="termos" required>
-                        <label class="form-check-label" for="termos"
-                               style="color: var(--text-muted); font-size: 0.9rem;">
-                            Eu concordo com os
-                            <a href="#" style="color: var(--primary-color);">Termos de Serviço</a> e
-                            <a href="#" style="color: var(--primary-color);">Política de Privacidade</a>
+                        <label class="form-check-label small text-muted" for="termos">
+                            Li e concordo com os <a href="Termos de Serviço.html" target="_blank" class="text-primary text-decoration-none">Termos de Uso</a> e <a href="Termos de Serviço.html" target="_blank" class="text-primary text-decoration-none">Privacidade</a>.
                         </label>
+                        <div class="text-danger small mt-1 d-none" id="erroTermos">Você precisa concordar com os termos.</div>
                     </div>
 
-                    <button type="submit" class="btn-solid w-100 hover-pulse mb-3">Criar minha conta grátis</button>
+                    <button type="submit" class="btn btn-solid w-100 py-2 fw-semibold" id="btnCadastrar">
+                        <span id="btnCadastrarTexto">Criar Conta Gratuita</span>
+                        <span id="btnCadastrarSpinner" class="spinner-border spinner-border-sm d-none" role="status"></span>
+                    </button>
                 </form>
 
-                <!-- Link para fazer login em conta existente -->
-                <p class="text-center mt-4 mb-0">
-                    Já tem uma conta?
-                    <a href="login.html" style="color: var(--primary-color); font-weight: 600;">Fazer login</a>
+                <p class="text-center text-muted small mt-4 mb-0">
+                    Já tem uma conta? <a href="login.html" class="text-primary fw-semibold text-decoration-none">Entrar</a>
                 </p>
             </div>
         </div>
     </div>
 
-    <!-- ============================================================
-         MODAL DE SIMULAÇÃO GOOGLE CADASTRO
-         ============================================================ -->
-    <div class="modal fade" id="googleModal" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content border-0 shadow-lg" style="border-radius: 20px; background: var(--bg-card);">
-                <div class="modal-body p-4 text-center">
-                    <img src="https://upload.wikimedia.org/wikipedia/commons/c/c1/Google_Logo.svg" alt="Google" width="90" class="mb-4">
-                    <h5 class="fw-bold mb-3" style="color: var(--text-main);">Escolha uma conta</h5>
-                    <p class="text-muted small mb-4">para criar sua conta no <strong>Mindly</strong></p>
-                    
-                    <!-- Lista de Contas Fictícias -->
-                    <div class="d-grid gap-2 mb-4">
-                        <button class="btn btn-outline-light d-flex align-items-center p-3 text-start" 
-                                style="border-radius: 12px; border-color: var(--border-color); color: var(--text-main);"
-                                onclick="simularGoogleCadastro()">
-                            <i class="bi bi-person-circle fs-3 me-3 opacity-75"></i>
-                            <div>
-                                <div class="fw-bold small">Criar com Novo E-mail</div>
-                                <div class="text-muted" style="font-size: 0.75rem;">Sincronizar dados automaticamente</div>
-                            </div>
-                        </button>
-                        
-                        <button class="btn btn-outline-light d-flex align-items-center p-3 text-start"
-                                style="border-radius: 12px; border-color: var(--border-color); color: var(--text-main);"
-                                onclick="simularGoogleCadastro()">
-                            <i class="bi bi-google fs-3 me-3 opacity-75"></i>
-                            <div>
-                                <div class="fw-bold small">Google Fast Sign-up</div>
-                                <div class="text-muted" style="font-size: 0.75rem;">Usar conta padrão do dispositivo</div>
-                            </div>
-                        </button>
-                    </div>
-
-                    <div id="googleStatus" class="d-none">
-                        <div class="spinner-border spinner-border-sm text-primary me-2" role="status"></div>
-                        <span class="small" style="color: var(--text-main);">Sincronizando com Google Cloud...</span>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Scripts do Bootstrap -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="theme.js"></script>
+    <script type="module">
+        import { cadastrarComEmail, loginComGoogle } from './auth.js';
 
-    <script>
-        function simularGoogleCadastro() {
-            const status = document.getElementById('googleStatus');
-            status.classList.remove('d-none');
-            setTimeout(() => {
-                localStorage.setItem('mindly_user_logged', 'Alex'); // Salva o estado de login
-                window.location.href = 'dashboard.html';
-            }, 1800);
-        }
+        // Toggle visibilidade de senha
+        document.getElementById('btnToggleSenha').addEventListener('click', function () {
+            const input = document.getElementById('inputSenhaCad');
+            const icon = this.querySelector('i');
+            const isPassword = input.type === 'password';
+            input.type = isPassword ? 'text' : 'password';
+            icon.className = isPassword ? 'bi bi-eye-slash' : 'bi bi-eye';
+        });
 
-        document.querySelector('.social-login-btn').addEventListener('click', function() {
-            const modal = new bootstrap.Modal(document.getElementById('googleModal'));
-            modal.show();
+        // Avaliação de força de senha
+        document.getElementById('inputSenhaCad').addEventListener('input', function (e) {
+            const senha = e.target.value;
+            const barras = ['forca1', 'forca2', 'forca3', 'forca4'];
+            const label = document.getElementById('labelForca');
+            let score = 0;
+
+            if (senha.length >= 6) score++;
+            if (senha.length >= 8 && /[A-Z]/.test(senha)) score++;
+            if (/[0-9]/.test(senha)) score++;
+            if (/[^a-zA-Z0-9]/.test(senha)) score++;
+
+            const cores = ['#EF4444', '#F59E0B', '#3B82F6', '#10B981'];
+            const labels = ['Fraca', 'Razoável', 'Boa', 'Excelente'];
+
+            barras.forEach((id, idx) => {
+                document.getElementById(id).style.background = idx < score ? cores[score - 1] : 'var(--border-color)';
+            });
+
+            label.textContent = score > 0 ? `Força: ${labels[score - 1]}` : '';
+            label.style.color = score > 0 ? cores[score - 1] : '';
+        });
+
+        // Evento de Cadastro
+        document.getElementById('cadastroForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const nome = document.getElementById('inputNome').value.trim();
+            const email = document.getElementById('inputEmailCad').value.trim();
+            const senha = document.getElementById('inputSenhaCad').value;
+            const termos = document.getElementById('termos').checked;
+            let valido = true;
+
+            if (!nome || nome.length < 2) {
+                document.getElementById('erroNome').classList.remove('d-none');
+                valido = false;
+            } else {
+                document.getElementById('erroNome').classList.add('d-none');
+            }
+
+            if (!email || !email.includes('@')) {
+                document.getElementById('erroEmailCad').classList.remove('d-none');
+                valido = false;
+            } else {
+                document.getElementById('erroEmailCad').classList.add('d-none');
+            }
+
+            if (!senha || senha.length < 6) {
+                document.getElementById('erroSenhaCad').classList.remove('d-none');
+                valido = false;
+            } else {
+                document.getElementById('erroSenhaCad').classList.add('d-none');
+            }
+
+            if (!termos) {
+                document.getElementById('erroTermos').classList.remove('d-none');
+                valido = false;
+            } else {
+                document.getElementById('erroTermos').classList.add('d-none');
+            }
+
+            if (!valido) return;
+
+            document.getElementById('btnCadastrarTexto').classList.add('d-none');
+            document.getElementById('btnCadastrarSpinner').classList.remove('d-none');
+            document.getElementById('alertaErro').classList.add('d-none');
+
+            try {
+                await cadastrarComEmail(nome, email, senha);
+                window.location.replace('dashboard.html');
+            } catch (err) {
+                document.getElementById('alertaErro').classList.remove('d-none');
+                document.getElementById('erroMsg').textContent = err.message || 'Erro ao criar conta. Tente novamente.';
+                document.getElementById('btnCadastrarTexto').classList.remove('d-none');
+                document.getElementById('btnCadastrarSpinner').classList.add('d-none');
+            }
+        });
+
+        // Cadastro com Google
+        document.getElementById('btnGoogleCadastro').addEventListener('click', async () => {
+            try {
+                await loginComGoogle();
+                window.location.replace('dashboard.html');
+            } catch (err) {
+                if (err.code !== 'auth/popup-closed-by-user') {
+                    document.getElementById('alertaErro').classList.remove('d-none');
+                    document.getElementById('erroMsg').textContent = 'Erro ao cadastrar com o Google.';
+                }
+            }
         });
     </script>
 </body>

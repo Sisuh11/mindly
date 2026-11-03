@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gamificação & Desafios — Mindly</title>
+  
+  <link rel="icon" href="assets/logo.png" type="image/png">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+
+  <script>
+    const temaSalvo = localStorage.getItem('theme');
+    const prefereDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const temaInicial = temaSalvo || (prefereDark ? 'dark' : 'light');
+    if (temaInicial === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+  </script>
+  <script src="security.js"></script>
+  <style>
+    .game-card {
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-card);
+      border-radius: var(--radius-md);
+    }
+    .game-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.15);
+      border-color: var(--primary-color);
+    }
+    .streak-badge-card {
+      background: linear-gradient(135deg, rgba(255, 90, 54, 0.15) 0%, rgba(255, 138, 101, 0.08) 100%);
+      border: 1px solid rgba(255, 90, 54, 0.25);
+      border-left: 4px solid var(--primary-color) !important;
+      border-radius: var(--radius-md);
+    }
+    .stat-pill {
+      background-color: var(--bg-hover);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 1rem;
+    }
+    .game-icon-circle {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar Padronizada Mindly -->
+  <nav class="navbar navbar-expand-lg navbar-custom">
+    <div class="container-fluid" style="max-width: 1240px;">
+      <!-- Logotipo seguro direcionando para o Dashboard -->
+      <a class="navbar-brand logo-container" href="dashboard.html" title="Mindly Home">
+        <img src="assets/logo.png" alt="Mindly Logo">
+      </a>
+      
+      <!-- Botão Toggler Mobile -->
+      <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Abrir navegação">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      
+      <!-- Links da Navegação -->
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav me-auto ms-lg-4 mt-3 mt-lg-0">
+          <li class="nav-item"><a class="nav-link" href="dashboard.html">Visão Geral</a></li>
+          <li class="nav-item"><a class="nav-link" href="materias.html">Disciplinas</a></li>
+          <li class="nav-item"><a class="nav-link" href="simulados.html">Simulados</a></li>
+          <li class="nav-item"><a class="nav-link" href="redacao-ia.html">Redação IA</a></li>
+          <li class="nav-item"><a class="nav-link" href="cronograma.html">Cronograma</a></li>
+          <li class="nav-item"><a class="nav-link" href="chat.html">Tutor Digital</a></li>
+          <li class="nav-item"><a class="nav-link active" href="gamificacao.html">Gamificação</a></li>
+          <li class="nav-item"><a class="nav-link" href="jogos.html">Jogos</a></li>
+        </ul>
+        
+        <!-- Controles de Usuário & Tema -->
+        <div class="d-flex align-items-center auth-links gap-3 mt-3 mt-lg-0">
+          <button id="theme-toggle" title="Alternar Tema Claro/Escuro" aria-label="Alternar tema">
+            <i class="bi bi-moon-stars"></i>
+          </button>
+          
+          <a href="perfil.html" class="user-badge d-flex align-items-center gap-2 text-decoration-none" style="color: inherit;">
+            <img id="navAvatar" src="https://api.dicebear.com/7.x/avataaars/svg?seed=Alex" class="rounded-circle border" width="34" height="34" alt="Avatar">
+            <div class="d-flex flex-column text-start">
+              <span class="user-name" id="navUserName">Estudante</span>
+              <span class="user-plan" id="badgePlano">Plano Gratuito</span>
+            </div>
+          </a>
+
+          <a href="perfil.html" class="btn btn-outline-custom btn-sm" title="Configurações da Conta">
+            <i class="bi bi-gear"></i>
+          </a>
+
+          <button id="btnNavLogout" class="btn btn-link text-muted p-0 text-decoration-none" title="Sair da Conta">
+            <i class="bi bi-box-arrow-right fs-5"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Conteúdo Principal -->
+  <main id="app-content" class="container py-4 animate-in" style="max-width: 1240px;">
+    
+    <!-- Hero Header: Card de Status do Aluno Dinâmico -->
+    <section class="card border-0 shadow-sm p-4 mb-4 streak-badge-card">
+      <div class="row align-items-center g-3">
+        <div class="col-md-2 text-center text-md-start">
+          <div class="position-relative d-inline-block">
+            <img id="user-avatar" src="assets/logo.png" class="rounded-circle border border-primary border-3" width="76" height="76" alt="Avatar">
+            <span class="position-absolute bottom-0 end-0 badge rounded-pill bg-primary" id="user-level-badge">Nível 1</span>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <h4 class="mb-1 fw-bold text-dark-emphasis" id="user-name">Estudante Mindly</h4>
+          <p class="text-muted small mb-2"><span id="xp-proximo-nivel">Calculando progresso...</span></p>
+          <div class="progress" style="height: 10px; background-color: var(--bg-hover);">
+            <div class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" style="width: 0%; background-color: var(--primary-color);" id="progress-xp" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+          </div>
+        </div>
+        <div class="col-md-4 d-flex justify-content-md-end gap-2">
+          <div class="stat-pill text-center flex-fill">
+            <i class="bi bi-fire fs-3" style="color: #FF5A36;"></i>
+            <div class="fw-bold fs-5 text-dark-emphasis" id="streak-days">--</div>
+            <div class="small text-muted">Ofensiva</div>
+          </div>
+          <div class="stat-pill text-center flex-fill">
+            <i class="bi bi-trophy text-warning fs-3"></i>
+            <div class="fw-bold fs-5 text-dark-emphasis" id="total-xp-display">--</div>
+            <div class="small text-muted">Total XP</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Seção Principal: Jogos Vinculados + Ranking Semanal -->
+    <div class="row g-4">
+      
+      <!-- Lista de Jogos Vinculados (8 Colunas) -->
+      <section class="col-lg-8">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="fw-bold mb-0 d-flex align-items-center gap-2">
+            <i class="bi bi-controller" style="color: var(--primary-color);"></i> Jogos & Desafios Vinculados
+          </h5>
+          <a href="jogos.html" class="small text-decoration-none fw-semibold" style="color: var(--primary-color);">
+            Ver Todos na Central de Jogos &rarr;
+          </a>
+        </div>
+
+        <!-- Grade de Jogos vinculados injetada dinamicamente via mindly-games-engine.js -->
+        <div class="row g-3" id="listaJogosGamificacao">
+          <!-- Injetado via JS com pontuações reais -->
+        </div>
+      </section>
+
+      <!-- Ranking Lateral (4 Colunas) -->
+      <aside class="col-lg-4">
+        <h5 class="fw-bold mb-3 d-flex align-items-center gap-2">
+          <i class="bi bi-award text-warning"></i> Ranking da Liga
+        </h5>
+        
+        <div class="card border-0 shadow-sm" style="background-color: var(--bg-card); border-radius: var(--radius-md);">
+          <div class="p-3 border-bottom d-flex justify-content-between align-items-center" style="border-color: var(--border-color) !important;">
+            <div>
+              <span class="fw-bold small text-dark-emphasis d-block">Divisão: Liga Federal</span>
+              <span class="text-muted" style="font-size:0.72rem;">Termina em 3 dias · Top 3 sobem para Liga 900+</span>
+            </div>
+            <span class="badge bg-warning bg-opacity-10 text-warning border border-warning-subtle small">Semana 42</span>
+          </div>
+          <ul class="list-group list-group-flush bg-transparent" id="rankingListContainer">
+            <!-- Populado dinamicamente via JS -->
+          </ul>
+        </div>
+
+        <div class="card border-0 shadow-sm p-3 mt-3" style="background-color: var(--bg-card); border-radius: var(--radius-md);">
+          <div class="d-flex align-items-center gap-3">
+            <div class="fs-2 text-warning"><i class="bi bi-trophy-fill"></i></div>
+            <div>
+              <div class="fw-bold small text-dark-emphasis" id="badgeLigaNome">Liga Semanal dos Vestibulandos</div>
+              <div class="text-muted" style="font-size: 0.75rem;">Ganhe XP resolvendo simulados TRI, partidas no Quizz e revisando flashcards diários.</div>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+    </div>
+  </main>
+
+  <!-- Scripts Padronizados Mindly -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="theme.js"></script>
+  <script src="antigravity-engine.js"></script>
+  <script type="module">
+    import { protegerRota, obterPerfilLocal, fazerLogout } from './auth.js';
+    import { CATALOGO_JOGOS, calcularNivelPorXP } from './mindly-games-engine.js';
+
+    function renderizarCardsJogos() {
+      const container = document.getElementById('listaJogosGamificacao');
+      if (!container) return;
+
+      container.innerHTML = CATALOGO_JOGOS.map(jogo => `
+        <div class="col-md-6">
+          <div class="card h-100 game-card shadow-sm">
+            <div class="card-body p-4 d-flex flex-column">
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <span class="badge ${jogo.badgeClass}">${jogo.badge}</span>
+                <span class="text-warning small fw-bold"><i class="bi bi-star-fill me-1"></i>+${jogo.xpPorQuestao} XP</span>
+              </div>
+              <div class="d-flex align-items-center gap-3 mb-2">
+                <div class="game-icon-circle ${jogo.corIcone}">
+                  <i class="bi ${jogo.icone}"></i>
+                </div>
+                <h5 class="fw-bold mb-0 text-dark-emphasis">${jogo.nome}</h5>
+              </div>
+              <p class="text-muted small flex-grow-1 mb-3">${jogo.descricao}</p>
+              <a href="jogos.html" class="btn btn-outline-custom w-100 d-flex align-items-center justify-content-center gap-2">
+                <i class="bi bi-play-fill fs-5"></i> Jogar & Pontuar (+${jogo.xpPorQuestao} XP)
+              </a>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function atualizarDadosGamificacao() {
+      const perfil = obterPerfilLocal();
+      if (!perfil) return;
+
+      const nome = perfil.nome || 'Estudante';
+      const xp = perfil.xpTotal || (perfil.simuladosRealizados || 0) * 150;
+      const statusNivel = calcularNivelPorXP(xp);
+
+      const elNome = document.getElementById('user-name');
+      const elNavNome = document.getElementById('navUserName');
+      const elRankNome = document.getElementById('ranking-current-user');
+      if (elNome) elNome.textContent = nome;
+      if (elNavNome) elNavNome.textContent = nome;
+      if (elRankNome) elRankNome.textContent = `${nome} (Você)`;
+
+      const elBadgeNivel = document.getElementById('user-level-badge');
+      if (elBadgeNivel) elBadgeNivel.textContent = `Nível ${statusNivel.nivel}`;
+
+      const elXpProx = document.getElementById('xp-proximo-nivel');
+      if (elXpProx) {
+        elXpProx.textContent = `Faltam ${statusNivel.xpFaltando.toLocaleString('pt-BR')} XP para o Nível ${statusNivel.nivel + 1}`;
+      }
+
+      const elBarra = document.getElementById('progress-xp');
+      if (elBarra) {
+        elBarra.style.width = `${statusNivel.progresso}%`;
+        elBarra.setAttribute('aria-valuenow', statusNivel.progresso);
+      }
+
+      const streak = perfil.ofensivaDias || 1;
+      const elStreak = document.getElementById('streak-days');
+      if (elStreak) elStreak.textContent = `${streak} Dia${streak > 1 ? 's' : ''}`;
+
+      const elTotalXp = document.getElementById('total-xp-display');
+      if (elTotalXp) elTotalXp.textContent = xp.toLocaleString('pt-BR');
+
+      const elPlano = document.getElementById('badgePlano');
+      if (elPlano && perfil.plano) elPlano.textContent = `Plano ${perfil.plano}`;
+
+      const avatarSeed = encodeURIComponent(nome);
+      const avatarUrl = perfil.fotoPerfil || `https://api.dicebear.com/7.x/avataaars/svg?seed=${avatarSeed}`;
+      const navAv = document.getElementById('navAvatar');
+      const userAv = document.getElementById('user-avatar');
+      if (navAv) navAv.src = avatarUrl;
+      if (userAv) userAv.src = avatarUrl;
+
+      renderizarLigaSemanal(nome, xp, avatarUrl);
+    }
+
+    function renderizarLigaSemanal(nomeUsuario, xpUsuario, avatarUsuario) {
+      const container = document.getElementById('rankingListContainer');
+      if (!container) return;
+
+      const competidores = [
+        { nome: 'Beatriz Vasconcelos', xp: Math.max(xpUsuario + 240, 1850), avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Beatriz', meta: 'Medicina USP' },
+        { nome: 'Lucas Guimarães', xp: Math.max(xpUsuario + 80, 1520), avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Lucas', meta: 'Direito UFRJ' },
+        { nome: `${nomeUsuario} (Você)`, xp: xpUsuario, avatar: avatarUsuario, isUser: true, meta: 'Sua Meta ENEM' },
+        { nome: 'Camila Duarte', xp: Math.max(xpUsuario - 120, 890), avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Camila', meta: 'Engenharia Poli' },
+        { nome: 'Rafael Mendonça', xp: Math.max(xpUsuario - 290, 640), avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Rafael', meta: 'Ciência da Computação UFMG' }
+      ];
+
+      // Ordena por XP
+      competidores.sort((a, b) => b.xp - a.xp);
+
+      container.innerHTML = competidores.map((c, idx) => {
+        const posicao = idx + 1;
+        const medalhaCor = posicao === 1 ? 'text-warning' : posicao === 2 ? 'text-secondary' : posicao === 3 ? 'text-danger' : 'text-muted';
+        const bgUser = c.isUser ? 'background: rgba(99, 102, 241, 0.08); font-weight: 600;' : '';
+
+        return `
+          <li class="list-group-item bg-transparent d-flex align-items-center justify-content-between py-2 px-3" style="border-color: var(--border-color); ${bgUser}">
+            <div class="d-flex align-items-center gap-3">
+              <span class="fw-bold fs-6 ${medalhaCor}" style="width: 22px; text-align: center;">#${posicao}</span>
+              <img src="${c.avatar}" class="rounded-circle border" width="32" height="32" alt="${c.nome}">
+              <div>
+                <div class="small text-dark-emphasis">${c.nome}</div>
+                <div class="text-muted" style="font-size: 0.7rem;">${c.meta}</div>
+              </div>
+            </div>
+            <div class="text-end">
+              <span class="badge ${c.isUser ? 'bg-primary' : 'bg-light text-muted border'} small">${c.xp.toLocaleString('pt-BR')} XP</span>
+            </div>
+          </li>
+        `;
+      }).join('');
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      await protegerRota();
+      renderizarCardsJogos();
+      atualizarDadosGamificacao();
+
+      // Escuta atualizações imediatas se uma pontuação for ganha
+      window.addEventListener('mindlyGamificacaoAtualizada', () => {
+        atualizarDadosGamificacao();
+      });
+
+      const btnLogout = document.getElementById('btnNavLogout');
+      if (btnLogout) {
+        btnLogout.addEventListener('click', async (e) => {
+          e.preventDefault();
+          await fazerLogout();
+        });
+      }
+    });
+  </script>
+</body>
+</html>

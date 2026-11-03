@@ -1,69 +1,223 @@
 /* ============================================================
-   style.css — Estilos globais do Mindly
-   Organização:
-   1. Variáveis de tema (claro e escuro)
-   2. Sobrescritas de tema escuro
-   3. Reset e base global
-   4. Tipografia auxiliar
-   5. Botões
-   6. Navbar
-   7. Seções da página inicial
-   8. Rodapé
-   9. Formulários de autenticação
-  10. Media queries responsivas
+   style.css — Mindly Design System 2.0 (Clean, Modern & Premium)
+   Com Animações Fluídas, Micro-interações & Suporte Total a Temas
    ============================================================ */
+
+/* FONTS: Google Fonts CDN — única fonte de verdade, sem @font-face gstático que gera 404 */
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=Inter:wght@400;500;600;700&display=swap');
+
+/* View Transitions — ultrarrápido (150ms) */
+::view-transition-old(root), ::view-transition-new(root) {
+    animation-duration: 0.1s !important;
+    mix-blend-mode: normal !important;
+}
+
+/* Feedback instantâneo — clique navbar */
+nav a:active, .navbar a:active, header a:active, .btn-solid:active {
+    transform: scale(0.97) !important;
+    transition: transform 0.05s ease !important;
+    will-change: transform !important;
+}
+
 
 
 /* ============================================================
-   1. VARIÁVEIS DE TEMA — Tema Claro (padrão)
+   1. TOKENS & VARIÁVEIS DE TEMA
    ============================================================ */
 :root {
-    --primary-color: #EF4423;       /* Laranja principal do protótipo */
-    --primary-hover: #D83A1B;       /* Laranja mais escuro para hover */
-    --text-main: #1A1A1A;           /* Cor principal do texto */
-    --text-muted: #555555;          /* Cor de texto secundário/suave */
-    --bg-light: #FFFFFF;            /* Fundo claro principal */
-    --bg-gray: #F2F2F2;             /* Fundo cinza suave para seções */
-    --border-blue: #2196F3;         /* Cor de destaque azul (borda/badge) */
-    --check-orange: #E67E22;        /* Laranja para ícones de checagem */
-    --nav-bg: #FFFFFF;              /* Fundo da navbar */
-    --border-color: #f0f0f0;        /* Cor padrão de bordas */
-    --card-bg: #FFFFFF;             /* Fundo de cards e containers */
-    --bg-body: #FFFFFF;             /* Alias para fundo do corpo */
+    /* Identidade Mindly */
+    --primary-color: #FF5A36;
+    --primary-hover: #E54522;
+    --primary-light: rgba(255, 90, 54, 0.08);
+    --primary-border: rgba(255, 90, 54, 0.22);
+    --primary-rgb: 255, 90, 54;
+
+    /* Acentos secundários sóbrios */
+    --accent-blue: #2563EB;
+    --accent-green: #059669;
+    --accent-purple: #7C3AED;
+    --accent-amber: #D97706;
+
+    /* Superfícies e Tipografia - Light Mode (Correção de contraste e nitidez) */
+    --bg-body: #F8FAFC;
+    --bg-light: #F8FAFC;
+    --bg-card: #FFFFFF;
+    --bg-card-hover: #FFFFFF;
+    --bg-gray: #F1F5F9;
+    --bg-subtle: #F8FAFC;
+    --nav-bg: rgba(255, 255, 255, 0.92);
+    --cta-bg: radial-gradient(circle at 50% 50%, #FFFFFF 0%, #FFF1EB 100%);
+    --cta-text: #0F172A;
+    --cta-muted: #475569;
+    --cta-border: rgba(255, 90, 54, 0.18);
+
+    --text-main: #0F172A;
+    --text-heading: #0F172A;
+    --text-muted: #475569;
+    --text-subtle: #64748B;
+
+    --border-color: #E2E8F0;
+    --border-subtle: #F1F5F9;
+    --border-focus: #CBD5E1;
+
+    /* Sombras refinadas em camadas */
+    --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+    --shadow-sm: 0 2px 4px rgba(15, 23, 42, 0.04), 0 1px 2px rgba(15, 23, 42, 0.02);
+    --shadow-md: 0 4px 12px -2px rgba(15, 23, 42, 0.06), 0 2px 4px -1px rgba(15, 23, 42, 0.03);
+    --shadow-lg: 0 12px 24px -4px rgba(15, 23, 42, 0.08), 0 4px 6px -2px rgba(15, 23, 42, 0.03);
+    --shadow-xl: 0 20px 32px -8px rgba(15, 23, 42, 0.1), 0 8px 12px -4px rgba(15, 23, 42, 0.04);
+
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 14px;
+    --radius-xl: 20px;
+    --radius-full: 9999px;
 }
 
-
 /* ============================================================
-   2. VARIÁVEIS DE TEMA — Tema Escuro
+   2. TEMA ESCURO PROFUNDO (Slate / Dark Studio)
    ============================================================ */
 [data-theme="dark"] {
-    --primary-color: #EF4423;
-    --primary-hover: #D83A1B;
-    --text-main: #FFFFFF;
-    --text-muted: #BDBDBD;
-    --bg-light: #121212;
-    --bg-gray: #1E1E1E;
-    --border-blue: #2196F3;
-    --check-orange: #E67E22;
-    --nav-bg: #1A1A1A;
-    --border-color: #333333;
-    --card-bg: #1A1A1A;
-    --bg-body: #121212;
+    --primary-color: #FF6644;
+    --primary-hover: #FF7B5C;
+    --primary-light: rgba(255, 102, 68, 0.12);
+    --primary-border: rgba(255, 102, 68, 0.3);
+    --primary-rgb: 255, 102, 68;
+
+    --bg-body: #090D14;
+    --bg-light: #090D14;
+    --bg-card: #111722;
+    --bg-card-hover: #161F2E;
+    --bg-gray: #151D2A;
+    --bg-subtle: #0D131D;
+    --nav-bg: rgba(9, 13, 20, 0.92);
+    --cta-bg: radial-gradient(circle at 50% 50%, #1E293B 0%, #0F172A 100%);
+    --cta-text: #FFFFFF;
+    --cta-muted: #F1F5F9;
+    --cta-border: #1E293B;
+
+    --text-main: #F1F5F9;
+    --text-heading: #FFFFFF;
+    --text-muted: #94A3B8;
+    --text-subtle: #64748B;
+
+    --border-color: #1E293B;
+    --border-subtle: #162030;
+    --border-focus: #334155;
+
+    --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
+    --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.3);
+    --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.4);
+    --shadow-lg: 0 12px 24px rgba(0, 0, 0, 0.5);
+    --shadow-xl: 0 20px 32px rgba(0, 0, 0, 0.6);
+}
+
+/* ============================================================
+   2.1. TEMA PURE BLACK OLED (#000000)
+   ============================================================ */
+[data-theme="oled"] {
+    --primary-color: #FF5A36;
+    --primary-hover: #FF7B5C;
+    --primary-light: rgba(255, 90, 54, 0.15);
+    --primary-border: rgba(255, 90, 54, 0.35);
+    --primary-rgb: 255, 90, 54;
+
+    --bg-body: #000000;
+    --bg-light: #000000;
+    --bg-card: #000000;
+    --bg-card-hover: #080808;
+    --bg-gray: #050505;
+    --bg-subtle: #000000;
+    --nav-bg: rgba(0, 0, 0, 0.95);
+    --cta-bg: #000000;
+    --cta-text: #FFFFFF;
+    --cta-muted: #E2E8F0;
+    --cta-border: #1F2937;
+
+    --text-main: #F3F4F6;
+    --text-heading: #FFFFFF;
+    --text-muted: #9CA3AF;
+    --text-subtle: #6B7280;
+
+    --border-color: #1F242F;
+    --border-subtle: #14171F;
+    --border-focus: #374151;
+
+    --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.8);
+    --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.9);
+    --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.95);
+    --shadow-lg: 0 12px 24px #000000;
+    --shadow-xl: 0 20px 32px #000000;
+}
+
+/* Modo Economia de Bateria: desativa filtros caros e acelera render */
+body.battery-saver *,
+body.battery-saver *::before,
+body.battery-saver *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
 }
 
 
 /* ============================================================
-   2.1. SOBRESCRITAS DO TEMA ESCURO — Textos e elementos gerais
+   3. RESET & BASE
    ============================================================ */
-
-/* Otimização do tema escuro: removendo seletores genéricos !important para melhor performance */
-[data-theme="dark"] body {
-    background-color: var(--bg-light);
-    color: var(--text-main);
+*, *::before, *::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
 }
 
+body {
+    font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background-color: var(--bg-body);
+    color: var(--text-main);
+    line-height: 1.6;
+    letter-spacing: -0.01em;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    transition: background-color 0.25s ease, color 0.25s ease;
+    overflow-x: hidden;
+}
+
+h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 700;
+    color: var(--text-heading);
+    letter-spacing: -0.025em;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+p {
+    color: var(--text-muted);
+}
+
+.cta-banner {
+    background: var(--cta-bg);
+    border: 1px solid var(--cta-border);
+    color: var(--cta-text);
+    transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+}
+
+.cta-banner p {
+    color: var(--cta-muted);
+}
+
+/* ============================================================
+   4. SOBRESCRITAS DO BOOTSTRAP PARA DARK & LIGHT MODE
+   ============================================================ */
 [data-theme="dark"] body {
-    background-color: var(--bg-light) !important;
+    background-color: var(--bg-body) !important;
     color: var(--text-main) !important;
 }
 
@@ -71,579 +225,1279 @@
     color: var(--text-muted) !important;
 }
 
-[data-theme="dark"] .text-primary {
-    color: var(--border-blue) !important;
+[data-theme="dark"] .bg-white {
+    background-color: var(--bg-card) !important;
 }
 
-[data-theme="dark"] .bg-secondary {
-    background-color: var(--border-color) !important;
+[data-theme="dark"] .bg-light {
+    background-color: var(--bg-gray) !important;
     color: var(--text-main) !important;
 }
 
-/* Fundos de seções com cinza customizado */
-[data-theme="dark"] .bg-gray-custom,
-[data-theme="dark"] .bg-light-custom {
-    background-color: var(--bg-gray) !important;
-}
-
-/* Cards e containers de interface */
-[data-theme="dark"] .feature-card,
-[data-theme="dark"] .pricing-card,
-[data-theme="dark"] .chat-container,
-[data-theme="dark"] .pomodoro-container,
-[data-theme="dark"] .auth-form-container {
-    background-color: var(--card-bg) !important;
+[data-theme="dark"] .border,
+[data-theme="dark"] .border-top,
+[data-theme="dark"] .border-bottom,
+[data-theme="dark"] .border-end,
+[data-theme="dark"] .border-start {
     border-color: var(--border-color) !important;
 }
 
-/* Sidebar de autenticação no tema escuro */
-[data-theme="dark"] .auth-sidebar {
-    background: linear-gradient(135deg, #A12B13 0%, #4A1259 100%) !important;
-}
-
-/* Ajustes Globais para Elementos Bootstrap no Dark Mode */
-[data-theme="dark"] .form-label, 
-[data-theme="dark"] .form-check-label,
-[data-theme="dark"] .form-check {
-    color: var(--text-main) !important;
-}
-
-[data-theme="dark"] .table {
-    color: var(--text-main) !important;
-}
-
-[data-theme="dark"] .table thead th,
-[data-theme="dark"] .table thead td {
-    color: var(--text-muted) !important;
-    border-bottom-color: var(--border-color) !important;
-}
-
-[data-theme="dark"] select.form-select {
-    background-color: var(--bg-gray) !important;
-    color: var(--text-main) !important;
+[data-theme="dark"] .card {
+    background-color: var(--bg-card) !important;
     border-color: var(--border-color) !important;
+    color: var(--text-main) !important;
 }
 
-
-/* ============================================================
-   3. RESET E BASE GLOBAL
-   ============================================================ */
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+[data-theme="dark"] .form-control,
+[data-theme="dark"] .form-select {
+    background-color: var(--bg-gray) !important;
+    border-color: var(--border-color) !important;
+    color: var(--text-main) !important;
 }
 
-body {
-    background-color: var(--bg-light);
-    color: var(--text-main);
-    line-height: 1.6;
-    transition: background-color 0.3s ease-in-out, color 0.3s ease-in-out;
-}
-
-/* Remove decoração de links e aplica transição suave */
-a {
-    text-decoration: none;
-    color: inherit;
-    transition: all 0.2s ease;
-}
-
-
-/* ============================================================
-   4. TIPOGRAFIA AUXILIAR
-   ============================================================ */
-
-/* Classe utilitária para aplicar a cor primária ao texto */
-.primary-color {
-    color: var(--primary-color) !important;
-}
-
-
-/* ============================================================
-   5. BOTÕES
-   ============================================================ */
-
-/* Sobrescrevendo o btn-primary do Bootstrap com a nossa cor */
-.btn-primary {
-    background-color: var(--primary-color) !important;
+[data-theme="dark"] .form-control:focus,
+[data-theme="dark"] .form-select:focus {
+    background-color: var(--bg-card) !important;
     border-color: var(--primary-color) !important;
-    color: white !important;
+    box-shadow: 0 0 0 3px var(--primary-light) !important;
 }
 
-.btn-primary:hover,
-.btn-primary:focus,
-.btn-primary:active {
-    background-color: var(--primary-hover) !important;
-    border-color: var(--primary-hover) !important;
+[data-theme="dark"] #inputBusca {
+    background-color: var(--bg-gray) !important;
+    border-color: var(--border-color) !important;
+    color: var(--text-main) !important;
 }
 
-/* Botão sólido principal — usado em chamadas para ação (CTA) */
-.btn-solid {
-    background-color: var(--primary-color);
-    color: white !important;
-    padding: 0.75rem 1.5rem;
-    border-radius: 6px;
-    font-size: 0.95rem;
-    font-weight: 500;
-    display: inline-block;
-    border: none;
-    cursor: pointer;
+[data-theme="dark"] #inputBusca::placeholder {
+    color: var(--text-muted) !important;
+    opacity: 1;
 }
 
-.btn-solid:hover {
-    background-color: var(--primary-hover);
+[data-theme="dark"] .modal-content {
+    background-color: var(--bg-card) !important;
+    border: 1px solid var(--border-color) !important;
+    color: var(--text-main) !important;
 }
 
-/* Efeito de pulso suave ao passar o mouse */
-.hover-pulse:hover {
-    transform: scale(1.05);
+/* Tabelas com suporte impecável ao Dark Mode */
+[data-theme="dark"] .table {
+    --bs-table-color: var(--text-main) !important;
+    --bs-table-bg: transparent !important;
+    --bs-table-border-color: var(--border-color) !important;
+    color: var(--text-main) !important;
 }
 
-.hover-lift {
-    transition: transform 0.4s cubic-bezier(0.165, 0.84, 0.44, 1), box-shadow 0.4s ease;
-    will-change: transform, box-shadow;
-    backface-visibility: hidden;
+[data-theme="dark"] .table tr,
+[data-theme="dark"] .table td,
+[data-theme="dark"] .table th {
+    background-color: transparent !important;
+    color: var(--text-main) !important;
+    border-color: var(--border-color) !important;
 }
 
-.hover-lift:hover {
-    transform: translate3d(0, -8px, 0) scale(1.02);
-    box-shadow: 0 15px 45px rgba(0,0,0,0.12);
+[data-theme="dark"] .table tbody tr td.text-muted,
+[data-theme="dark"] .table thead tr th.text-muted {
+    color: var(--text-muted) !important;
 }
 
-/* Animação de fade-in para carregamento de página */
-@keyframes fadeInUp {
-    from {
+/* Fixes essenciais do Modo Branco */
+.text-muted {
+    color: var(--text-muted) !important;
+}
+
+.form-control, .form-select {
+    background-color: var(--bg-card);
+    border-color: var(--border-color);
+    color: var(--text-main);
+}
+
+.form-control:focus, .form-select:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px var(--primary-light);
+}
+
+/* ============================================================
+   5. SISTEMA DE ANIMAÇÕES & MICRO-INTERAÇÕES
+   ============================================================ */
+@keyframes fadeInSlideUp {
+    0% {
         opacity: 0;
-        transform: translateY(20px);
+        transform: translateY(18px);
     }
-    to {
+    100% {
         opacity: 1;
         transform: translateY(0);
     }
 }
 
-.animate-fade-in {
-    animation: fadeInUp 0.6s ease-out forwards;
+@keyframes floatSmooth {
+    0%, 100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-6px);
+    }
 }
 
-/* Skeleton Loading (Efeito de carregamento elegante) */
-.skeleton {
-    background: linear-gradient(90deg, var(--bg-gray) 25%, var(--border-color) 50%, var(--bg-gray) 75%);
-    background-size: 200% 100%;
-    animation: skeleton-loading 1.5s infinite;
+@keyframes pulseGlow {
+    0%, 100% {
+        box-shadow: 0 0 0 0 rgba(255, 90, 54, 0.4);
+    }
+    50% {
+        box-shadow: 0 0 0 8px rgba(255, 90, 54, 0);
+    }
 }
 
-@keyframes skeleton-loading {
-    0% { background-position: 200% 0; }
-    100% { background-position: -200% 0; }
+.animate-in {
+    animation: fadeInSlideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
+.animate-float {
+    animation: floatSmooth 4s ease-in-out infinite;
+}
+
+.animate-pulse-glow {
+    animation: pulseGlow 2.5s infinite;
+}
+
+/* Stagger animations helper */
+.animate-delay-1 { animation-delay: 0.1s; }
+.animate-delay-2 { animation-delay: 0.2s; }
+.animate-delay-3 { animation-delay: 0.3s; }
+
+/* Transições suaves globais para hover */
+.hover-lift {
+    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.hover-lift:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-lg);
+}
 
 /* ============================================================
-   6. NAVBAR GLOBAL
+   6. BOTÕES & ELEMENTOS DE AÇÃO
    ============================================================ */
-.navbar-custom {
-    padding: 1rem 2rem;
-    background-color: var(--nav-bg);
-    border-bottom: 1px solid var(--border-color);
+.btn-solid,
+.btn-primary {
+    background-color: var(--primary-color) !important;
+    border: 1px solid var(--primary-color) !important;
+    color: #FFFFFF !important;
+    font-weight: 600;
+    font-size: 0.925rem;
+    padding: 0.65rem 1.35rem;
+    border-radius: var(--radius-md);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    cursor: pointer;
+    box-shadow: 0 1px 2px rgba(255, 90, 54, 0.2), 0 2px 6px rgba(255, 90, 54, 0.15);
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* Contêiner do logo na navbar */
+.btn-solid:hover,
+.btn-primary:hover {
+    background-color: var(--primary-hover) !important;
+    border-color: var(--primary-hover) !important;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(255, 90, 54, 0.3);
+}
+
+.btn-solid:active,
+.btn-primary:active {
+    transform: translateY(0);
+}
+
+.btn-outline-custom {
+    background: transparent;
+    border: 1px solid var(--border-color);
+    color: var(--text-main);
+    font-weight: 600;
+    font-size: 0.925rem;
+    padding: 0.65rem 1.35rem;
+    border-radius: var(--radius-md);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.btn-outline-custom:hover {
+    background: var(--bg-gray);
+    border-color: var(--border-focus);
+    color: var(--text-heading);
+    transform: translateY(-1px);
+}
+
+.btn-subtle {
+    background: var(--bg-gray);
+    border: 1px solid transparent;
+    color: var(--text-main);
+    font-weight: 600;
+    font-size: 0.925rem;
+    padding: 0.65rem 1.35rem;
+    border-radius: var(--radius-md);
+    transition: all 0.2s ease;
+}
+
+.btn-subtle:hover {
+    background: var(--border-color);
+    color: var(--text-heading);
+}
+
+.badge-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.35rem 0.85rem;
+    border-radius: var(--radius-full);
+    font-size: 0.8rem;
+    font-weight: 600;
+    background: var(--primary-light);
+    color: var(--primary-color);
+    border: 1px solid var(--primary-border);
+    transition: all 0.2s ease;
+}
+
+.badge-pill:hover {
+    transform: scale(1.02);
+}
+
+/* ============================================================
+   7. NAVBAR ULTRA-MODERNA COM BLUR
+   ============================================================ */
+.navbar-custom {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    background: var(--nav-bg);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border-color);
+    padding: 0.85rem 1.5rem;
+    transition: all 0.25s ease;
+}
+
 .logo-container {
-    padding: 0.5rem 1rem;
-    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0;
+    transition: transform 0.2s ease;
+}
+
+.logo-container:hover {
+    transform: scale(1.03);
 }
 
 .logo-container img {
-    height: 60px;
+    height: 38px;
+    width: auto;
+    object-fit: contain;
 }
 
-/* Links de navegação padrão */
 .navbar-custom .nav-link {
-    color: var(--primary-color, #EF4423);
+    color: var(--text-muted) !important;
     font-weight: 500;
-    font-size: 0.95rem;
-    margin: 0 1rem;
-    transition: color 0.2s ease;
+    font-size: 0.92rem;
+    padding: 0.5rem 0.9rem !important;
+    border-radius: var(--radius-sm);
+    transition: all 0.15s ease;
 }
 
 .navbar-custom .nav-link:hover {
-    color: var(--primary-hover);
+    color: var(--text-heading) !important;
+    background: var(--bg-gray);
 }
 
-/* Link ativo: sublinhado e peso maior */
 .navbar-custom .nav-link.active {
-    text-decoration: underline;
-    text-decoration-thickness: 2px;
-    text-underline-offset: 4px;
+    color: var(--primary-color) !important;
     font-weight: 600;
-    color: #333 !important;
+    background: var(--primary-light);
 }
 
-/* Links inativos têm a cor primária */
-.navbar-custom .nav-link:not(.active) {
-    color: var(--primary-color, #EF4423);
-}
-
-/* Links de autenticação (Entrar / Criar conta) */
-.auth-links a {
-    color: var(--primary-color, #EF4423);
-    font-weight: 500;
-    text-decoration: none;
-    font-size: 0.95rem;
-    transition: color 0.2s;
-    margin-left: 1rem;
-}
-
-.auth-links a:hover {
-    color: var(--primary-hover);
-}
-
-
-/* ============================================================
-   7. SEÇÕES DA PÁGINA INICIAL
-   ============================================================ */
-
-/* --- Hero --- */
-.hero {
-    text-align: center;
-    padding: 3rem 1rem 4rem;
-    max-width: 800px;
-    margin: 0 auto;
-}
-
-.hero h1 {
-    font-size: 3.5rem;
-    font-weight: 700;
-    margin-bottom: 1rem;
-}
-
-.hero p {
-    font-size: 1.25rem;
-    font-weight: 600;
-    margin-bottom: 2.5rem;
-}
-
-/* Contêiner dos botões de CTA do hero */
-.hero-cta {
-    display: flex;
+#theme-toggle {
+    width: 38px;
+    height: 38px;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 1.5rem;
+    border-radius: var(--radius-md);
+    background: var(--bg-gray);
+    color: var(--text-main);
+    border: 1px solid var(--border-color);
+    cursor: pointer;
+    transition: all 0.2s ease;
 }
 
-
-/* --- Seção de Ferramentas/Recursos --- */
-.features {
-    padding: 2rem 5% 4rem;
-    max-width: 1200px;
-    margin: 0 auto;
-    text-align: center;
+#theme-toggle:hover {
+    background: var(--border-color);
+    color: var(--text-heading);
+    transform: rotate(15deg);
 }
 
-.features h2 {
-    font-size: 1.8rem;
-    font-weight: 600;
-    margin-bottom: 2.5rem;
-}
-
-/* Card de recurso com hover animado */
-.feature-card {
-    background: var(--card-bg);
-    border-radius: 12px;
+/* ============================================================
+   8. CARDS & SUPERFÍCIES REFINADAS
+   ============================================================ */
+.card-premium,
+.feature-card,
+.stat-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease, border-color 0.25s ease;
     overflow: hidden;
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
-    display: flex;
-    flex-direction: column;
 }
 
-.feature-card:hover {
-    transform: translateY(-8px);
+.card-premium:hover,
+.feature-card:hover,
+.stat-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-md);
+    border-color: var(--border-focus);
 }
-
-.feature-card img {
-    width: 100%;
-    height: 380px;
-    object-fit: cover;
-    border-radius: 12px;
-}
-
-/* Conteúdo textual do card de recurso */
-.feature-content {
-    padding: 1.5rem 0.5rem;
-    text-align: left;
-    flex: 1;
-}
-
-.feature-content h3 {
-    font-size: 1.1rem;
-    font-weight: 700;
-    margin-bottom: 0.5rem;
-}
-
-.feature-content p {
-    line-height: 1.4;
-    font-size: 0.9rem;
-    font-weight: 400;
-}
-
-
-/* --- Seção "Como Funciona" --- */
-.how-it-works {
-    padding: 4rem 5% 2rem;
-    max-width: 1200px;
-    margin: 0 auto;
-}
-
-.how-it-works h2 {
-    font-size: 1.8rem;
-    font-weight: 600;
-    margin-bottom: 1.5rem;
-}
-
-
-/* --- Seção de Benefícios --- */
-.benefits {
-    padding: 4rem 5%;
-    max-width: 1200px;
-    margin: 0 auto;
-}
-
-/* Lista de benefícios em coluna */
-.benefits-list {
-    list-style: none;
-    display: flex;
-    flex-direction: column;
-    gap: 1.5rem;
-}
-
-.benefits-list li {
-    font-size: 1.3rem;
-    font-weight: 500;
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-}
-
-/* Ícone de checkmark circular laranja */
-.icon-check {
-    color: white;
-    background-color: #D67A43;
-    border-radius: 50%;
-    width: 24px;
-    height: 24px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 0.7rem;
-    flex-shrink: 0;
-}
-
-
-/* --- Chamada para Ação Final (CTA Final) --- */
-.final-cta {
-    text-align: center;
-    padding: 2rem 5% 6rem;
-    max-width: 800px;
-    margin: 0 auto;
-}
-
-.final-cta h2 {
-    font-size: 1.6rem;
-    font-weight: 500;
-    margin-bottom: 2.5rem;
-}
-
 
 /* ============================================================
-   8. RODAPÉ (FOOTER)
+   9. TELAS DE AUTENTICAÇÃO (Login / Cadastro)
    ============================================================ */
-
-.footer-logo {
-    max-width: 150px;
-    height: auto;
-    margin-bottom: 1rem;
-}
-
-/* Estilo do rodapé e seus ícones de redes sociais são definidos
-   nas páginas individuais via classes do Bootstrap e variáveis CSS */
-
-
-/* ============================================================
-   9. FORMULÁRIOS DE AUTENTICAÇÃO (Login / Cadastro)
-   ============================================================ */
-
-/* Layout principal da tela de autenticação */
 .auth-wrapper {
     min-height: 100vh;
     display: flex;
+    background: var(--bg-body);
 }
 
-/* Painel lateral colorido (visível apenas em desktop) */
 .auth-sidebar {
-    flex: 1;
-    background: linear-gradient(135deg, var(--primary-color) 0%, #8E24AA 100%);
+    flex: 1.1;
+    background: radial-gradient(circle at 10% 20%, #1E293B 0%, #0F172A 90%);
     display: flex;
     flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    padding: 3rem;
-    color: white;
-    text-align: center;
+    justify-content: space-between;
+    padding: 4rem;
+    color: #FFFFFF;
+    position: relative;
+    overflow: hidden;
 }
 
-.auth-sidebar img {
-    max-width: 80%;
-    margin-bottom: 2rem;
+.auth-sidebar::before {
+    content: '';
+    position: absolute;
+    top: -30%;
+    right: -20%;
+    width: 500px;
+    height: 500px;
+    background: radial-gradient(circle, rgba(255, 90, 54, 0.15) 0%, transparent 70%);
+    filter: blur(50px);
+    pointer-events: none;
 }
 
-/* Contêiner do formulário de autenticação */
 .auth-form-container {
     flex: 1;
     display: flex;
     justify-content: center;
     align-items: center;
-    padding: 2rem;
-    background-color: var(--bg-light);
+    padding: 3rem 2rem;
+    background: var(--bg-card);
 }
 
-/* Formulário centralizado com largura máxima */
 .auth-form {
     width: 100%;
-    max-width: 400px;
+    max-width: 420px;
+    animation: fadeInSlideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-.auth-form h2 {
-    font-weight: 700;
-    margin-bottom: 0.5rem;
-}
-
-.auth-form p {
-    margin-bottom: 2rem;
-}
-
-/* Campo de entrada customizado (e-mail, senha, nome) */
 .form-control-custom {
     background-color: var(--bg-gray);
     border: 1px solid var(--border-color);
     color: var(--text-main);
-    padding: 0.8rem 1rem;
-    border-radius: 8px;
+    padding: 0.75rem 1rem;
+    border-radius: var(--radius-md);
     width: 100%;
-    margin-bottom: 1rem;
-    transition: border-color 0.2s;
+    font-size: 0.95rem;
+    transition: all 0.2s ease;
 }
 
 .form-control-custom:focus {
     outline: none;
     border-color: var(--primary-color);
-    background-color: var(--bg-light);
+    background-color: var(--bg-card);
+    box-shadow: 0 0 0 3px var(--primary-light);
 }
 
-/* Botão de login social (Google, Apple, etc.) */
 .social-login-btn {
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 0.75rem;
     width: 100%;
-    padding: 0.75rem;
+    padding: 0.75rem 1rem;
     border: 1px solid var(--border-color);
-    border-radius: 8px;
-    background-color: var(--bg-light);
+    border-radius: var(--radius-md);
+    background-color: var(--bg-card);
     color: var(--text-main);
-    font-weight: 500;
-    margin-bottom: 1rem;
+    font-weight: 600;
+    font-size: 0.92rem;
     cursor: pointer;
-    transition: background-color 0.2s;
+    transition: all 0.2s ease;
 }
 
 .social-login-btn:hover {
     background-color: var(--bg-gray);
+    border-color: var(--border-focus);
+    transform: translateY(-1px);
 }
 
-.social-login-btn i {
-    font-size: 1.2rem;
+/* ============================================================
+   10. INTERFACE DO DASHBOARD & ESTUDOS
+   ============================================================ */
+.metric-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem;
+    box-shadow: var(--shadow-xs);
+    height: 100%;
+    transition: all 0.25s ease;
+}
+
+.metric-card:hover {
+    border-color: var(--border-focus);
+    box-shadow: var(--shadow-sm);
+    transform: translateY(-2px);
+}
+
+.metric-value {
+    font-size: 2rem;
+    font-weight: 800;
+    color: var(--text-heading);
+    letter-spacing: -0.03em;
+    line-height: 1.2;
+}
+
+.metric-label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 0.4rem;
+}
+
+.metric-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.2rem 0.5rem;
+    border-radius: var(--radius-full);
+}
+
+/* ============================================================
+   11. CHAT & ASSISTENTE INTELIGENTE
+   ============================================================ */
+.chat-container {
+    max-width: 900px;
+    margin: 2rem auto;
+    background: var(--bg-card);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-md);
+    display: flex;
+    flex-direction: column;
+    height: 75vh;
+    border: 1px solid var(--border-color);
+    overflow: hidden;
+}
+
+.cabecalho-chat {
+    padding: 1.25rem 1.75rem;
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--bg-subtle);
+}
+
+.mensagens-chat {
+    flex: 1;
+    padding: 2rem;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+.corpo-chat {
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: 2rem;
+    overflow-y: auto;
+    overflow-x: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-color) transparent;
+}
+
+.mensagem {
+    max-width: 80%;
+    display: flex;
+    gap: 0.85rem;
+    animation: fadeInSlideUp 0.3s ease-out forwards;
+}
+
+.mensagem.usuario {
+    align-self: flex-end;
+    flex-direction: row-reverse;
+}
+
+.conteudo-mensagem {
+    padding: 0.9rem 1.25rem;
+    border-radius: var(--radius-lg);
+    font-size: 0.95rem;
+    line-height: 1.6;
+}
+
+.mensagem.ia .conteudo-mensagem {
+    background-color: var(--bg-gray);
+    color: var(--text-main);
+    border: 1px solid var(--border-color);
+    border-top-left-radius: 4px;
+}
+
+.mensagem.usuario .conteudo-mensagem {
+    background-color: var(--primary-color);
+    color: #FFFFFF;
+    border-top-right-radius: 4px;
+    box-shadow: 0 2px 8px rgba(255, 90, 54, 0.2);
+}
+
+.conteudo-mensagem .chat-titulo,
+.conteudo-mensagem .chat-titulo-menor {
+    display: inline-block;
+    margin-top: 0.35rem;
+    margin-bottom: 0.2rem;
+}
+
+.conteudo-mensagem code {
+    padding: 0.1rem 0.35rem;
+    border-radius: 4px;
+    background: rgba(100, 116, 139, 0.16);
+    font-size: 0.9em;
+}
+
+.conteudo-mensagem .chat-lista-item {
+    display: block;
+    padding-left: 0.2rem;
+}
+
+.area-input-chat {
+    padding: 1.25rem 1.75rem;
+    border-top: 1px solid var(--border-color);
+    background: var(--bg-subtle);
+}
+
+.rodape-chat {
+    flex: 0 0 auto;
+    padding: 1.25rem 1.75rem;
+    border-top: 1px solid var(--border-color);
+    background: var(--bg-subtle);
+}
+
+[data-theme="dark"] #userInput {
+    background-color: var(--bg-gray) !important;
+    border-color: var(--border-color) !important;
+    color: var(--text-main) !important;
+}
+
+[data-theme="dark"] #userInput::placeholder {
+    color: var(--text-muted) !important;
+    opacity: 1;
+}
+
+/* ============================================================
+   11.1 INDICADOR DE DIGITAÇÃO MINDLY AI (ANIMADO)
+   ============================================================ */
+.mensagem-digitando {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.85rem 1.25rem !important;
+    background: var(--bg-gray) !important;
+    border: 1px solid var(--border-color) !important;
+    border-radius: var(--radius-lg);
+    border-top-left-radius: 4px !important;
+    box-shadow: var(--shadow-sm);
+}
+
+.digitando-icone-ia {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, var(--primary-color) 0%, #FF8A65 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #FFF;
+    font-size: 0.85rem;
+    box-shadow: 0 2px 8px rgba(255, 90, 54, 0.35);
+    animation: pulseGlowAI 2s infinite ease-in-out;
+}
+
+.digitando-texto {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--text-heading);
+    letter-spacing: -0.01em;
+}
+
+.digitando-pontos {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-left: 2px;
+}
+
+.digitando-pontos span {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: var(--primary-color);
+    display: inline-block;
+    animation: bouncePontos 1.4s infinite ease-in-out both;
+}
+
+.digitando-pontos span:nth-child(1) {
+    animation-delay: -0.32s;
+}
+
+.digitando-pontos span:nth-child(2) {
+    animation-delay: -0.16s;
+}
+
+.digitando-pontos span:nth-child(3) {
+    animation-delay: 0s;
+}
+
+@keyframes bouncePontos {
+    0%, 80%, 100% {
+        transform: scale(0.6);
+        opacity: 0.35;
+    }
+    40% {
+        transform: scale(1.15) translateY(-3px);
+        opacity: 1;
+    }
+}
+
+@keyframes pulseGlowAI {
+    0%, 100% {
+        box-shadow: 0 2px 8px rgba(255, 90, 54, 0.3);
+        transform: scale(1);
+    }
+    50% {
+        box-shadow: 0 4px 16px rgba(255, 90, 54, 0.6);
+        transform: scale(1.06);
+    }
 }
 
 
 /* ============================================================
-  10. MEDIA QUERIES — Responsividade global
+   12. CARDS DE MATÉRIAS & FERRAMENTAS
+   ============================================================ */
+.card-materia {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    padding: 1.75rem;
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.card-materia:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-md);
+    border-color: var(--primary-color);
+}
+
+.icone-materia-box {
+    width: 48px;
+    height: 48px;
+    background: var(--primary-light);
+    border: 1px solid var(--primary-border);
+    color: var(--primary-color);
+    border-radius: var(--radius-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+    margin-bottom: 1.25rem;
+    transition: transform 0.25s ease, background 0.25s ease;
+}
+
+.card-materia:hover .icone-materia-box {
+    transform: scale(1.08);
+}
+
+/* ============================================================
+   13. RESPONSIVIDADE E ADAPTABILIDADE MULTIDISPOSITIVO AVANÇADA
    ============================================================ */
 
-/* Em telas menores que 992px: navbar mobile */
+/* Suporte seguro a entalhes e barras de navegação (iPhone Notch, Dynamic Island, Home Bar) */
+:root {
+    --safe-area-inset-top: env(safe-area-inset-top, 0px);
+    --safe-area-inset-bottom: env(safe-area-inset-bottom, 0px);
+    --safe-area-inset-left: env(safe-area-inset-left, 0px);
+    --safe-area-inset-right: env(safe-area-inset-right, 0px);
+}
+
+/* Telas Grandes (Desktop / Notebooks) */
+@media (min-width: 1200px) {
+    .container, .container-fluid {
+        padding-left: 1.5rem;
+        padding-right: 1.5rem;
+    }
+}
+
+/* Tablets e Telas Médias (<= 991.98px) */
 @media (max-width: 991.98px) {
-    /* Remove margem dos links de auth no menu mobile */
-    .auth-links a {
-        margin-left: 0;
+    .auth-wrapper {
+        flex-direction: column;
     }
 
-    .auth-links {
-        padding-left: 1rem;
-        margin-left: 0;
-    }
-
-    /* Oculta o painel lateral nos formulários de autenticação */
     .auth-sidebar {
         display: none;
     }
+
+    .auth-form-container {
+        padding: 3rem 1.5rem;
+        min-height: 100vh;
+        width: 100%;
+    }
+
+    .navbar-custom {
+        padding: 0.75rem 1rem;
+    }
+
+    .navbar-custom .navbar-collapse {
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-md);
+        padding: 1.25rem;
+        margin-top: 0.75rem;
+        box-shadow: var(--shadow-lg);
+    }
+
+    .navbar-custom .nav-link {
+        padding: 0.65rem 0.9rem !important;
+        border-radius: var(--radius-sm);
+    }
+
+    .chat-container {
+        height: 82vh;
+        margin: 1rem auto;
+        border-radius: var(--radius-md);
+    }
+
+    .cabecalho-chat, .rodape-chat {
+        padding: 1rem;
+    }
+
+    .corpo-chat {
+        padding: 1.25rem 1rem;
+    }
+
+    .mensagem {
+        max-width: 90%;
+    }
 }
 
-/* Em telas menores que 768px: layout mobile completo */
+/* Dispositivos Móveis e Smartphones (<= 767.98px) */
 @media (max-width: 767.98px) {
-    /* Reduz padding e tamanho de fonte do hero */
-    .hero {
-        padding: 2rem 1rem 3rem;
+    body {
+        font-size: 0.935rem;
     }
 
-    .hero h1 {
-        font-size: 2.5rem;
+    .navbar-custom {
+        padding: 0.6rem 0.85rem;
+        padding-top: calc(0.6rem + var(--safe-area-inset-top));
     }
 
-    .hero p {
-        font-size: 1.1rem;
+    .navbar-brand img, .logo-container img {
+        height: 32px;
     }
 
-    /* Reduz padding nas seções principais */
-    .features,
-    .benefits,
-    .how-it-works,
-    .hero-tools,
-    .support-hero,
-    .about-hero {
-        padding-top: 2rem;
-        padding-bottom: 2rem;
+    .auth-form-container {
+        padding: 2rem 1rem;
+        padding-bottom: calc(2rem + var(--safe-area-inset-bottom));
     }
 
-    /* Títulos de páginas internas menores */
-    .about-hero h1,
-    .support-hero h1,
-    .hero-tools h1 {
-        font-size: 2.5rem;
+    .auth-form {
+        max-width: 100%;
     }
 
-    /* Imagem dos cards de recurso menor em mobile */
-    .feature-card img {
-        height: 250px;
+    /* Tipografia responsiva */
+    h1, .h1 {
+        font-size: 1.65rem !important;
+        line-height: 1.25;
     }
 
-    /* CTA final com menos padding */
-    .final-cta {
-        padding: 2rem 1rem 4rem;
+    h2, .h2 {
+        font-size: 1.4rem !important;
+        line-height: 1.3;
     }
 
-    .final-cta h2 {
+    h3, .h3 {
+        font-size: 1.25rem !important;
+    }
+
+    h4, .h4 {
+        font-size: 1.1rem !important;
+    }
+
+    /* Container Principal */
+    main#app-content {
+        padding-left: 0.85rem !important;
+        padding-right: 0.85rem !important;
+        padding-top: 1rem !important;
+        padding-bottom: calc(2rem + var(--safe-area-inset-bottom)) !important;
+    }
+
+    /* Botões mais fáceis de tocar (Touch Targets >= 44px) */
+    .btn, .btn-solid, .btn-primary, .btn-outline-custom, .social-login-btn {
+        min-height: 44px;
+        padding: 0.65rem 1rem;
+        font-size: 0.9rem;
+    }
+
+    /* Cards e Métricas */
+    .metric-card {
+        padding: 1rem;
+    }
+
+    .metric-value {
+        font-size: 1.5rem;
+    }
+
+    .metric-label {
+        font-size: 0.75rem;
+    }
+
+    /* Banner de Mascote e Ofensiva */
+    .mascot-banner, .streak-badge-card {
+        padding: 1.25rem !important;
+    }
+
+    .octo-badge {
+        width: 52px;
+        height: 52px;
         font-size: 1.6rem;
     }
 
-    /* Placeholder de imagem de ferramenta menor */
-    .tool-image-placeholder {
-        height: 200px;
+    /* Chat Mobile Full Height e Ergonomia */
+    .chat-container {
+        height: calc(100vh - 120px);
+        margin: 0.5rem 0;
+        border-radius: var(--radius-md);
     }
 
-    /* Ícone grande menor em telas pequenas */
-    .huge-icon {
-        font-size: 4rem;
+    .corpo-chat {
+        padding: 1rem 0.75rem;
+    }
+
+    .mensagem {
+        max-width: 95%;
+        gap: 0.5rem;
+    }
+
+    .conteudo-mensagem {
+        padding: 0.75rem 1rem;
+        font-size: 0.9rem;
+    }
+
+    .rodape-chat {
+        padding: 0.75rem;
+        padding-bottom: calc(0.75rem + var(--safe-area-inset-bottom));
+    }
+
+    /* Modais Adaptativos */
+    .modal-dialog {
+        margin: 0.75rem;
+    }
+
+    .modal-content {
+        border-radius: var(--radius-md);
+    }
+
+    /* Tabelas com Scroll Horizontal Suave */
+    .table-responsive {
+        -webkit-overflow-scrolling: touch;
+        border-radius: var(--radius-sm);
+        margin-bottom: 1rem;
     }
 }
+
+/* Telas Ultra-pequenas (ex: iPhone SE, Galaxy Fold <= 380px) */
+@media (max-width: 380px) {
+    .btn, .btn-solid, .btn-primary, .btn-outline-custom {
+        font-size: 0.825rem;
+        padding: 0.5rem 0.75rem;
+    }
+
+    .navbar-brand span {
+        font-size: 1rem !important;
+    }
+
+    .metric-value {
+        font-size: 1.25rem;
+    }
+
+    .auth-links {
+        gap: 0.5rem !important;
+    }
+}
+
+.theme-toggle-btn { display:none; }
+
+/* ============================================================
+   14. ANTIGRAVITY ENGINE v2.5 — UI / UX & VIEW TRANSITIONS
+   ============================================================ */
+
+/* View Transitions Globais sem Flicker */
+@view-transition {
+    navigation: auto;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation-duration: 320ms;
+    animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+::view-transition-old(root) {
+    animation-name: antigravityFadeOut;
+}
+
+::view-transition-new(root) {
+    animation-name: antigravityFadeIn;
+}
+
+@keyframes antigravityFadeOut {
+    from { opacity: 1; transform: scale(1); }
+    to { opacity: 0; transform: scale(0.995); }
+}
+
+@keyframes antigravityFadeIn {
+    from { opacity: 0; transform: scale(1.005); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+/* Zero CLS & Imagens Fluidas com Fade-in */
+img.antigravity-img-loading {
+    opacity: 0;
+    filter: blur(8px);
+    transition: opacity 0.4s ease-out, filter 0.4s ease-out;
+}
+
+img.antigravity-img-loaded {
+    opacity: 1;
+    filter: blur(0);
+}
+
+/* Skeleton Loaders Pulsantes de Alto Desempenho */
+.skeleton-pulse {
+    background: linear-gradient(
+        90deg,
+        rgba(226, 232, 240, 0.6) 0%,
+        rgba(241, 245, 249, 0.9) 50%,
+        rgba(226, 232, 240, 0.6) 100%
+    );
+    background-size: 200% 100%;
+    animation: skeletonWave 1.6s ease-in-out infinite;
+    border-radius: var(--radius-sm);
+    display: inline-block;
+}
+
+[data-theme="dark"] .skeleton-pulse {
+    background: linear-gradient(
+        90deg,
+        rgba(30, 41, 59, 0.7) 0%,
+        rgba(51, 65, 85, 0.9) 50%,
+        rgba(30, 41, 59, 0.7) 100%
+    );
+    background-size: 200% 100%;
+}
+
+@keyframes skeletonWave {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+}
+
+/* 3D Tilt Element Smoothness */
+.card, .card-materia, .card-dashboard, .stat-card, [data-tilt] {
+    will-change: transform;
+    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Efeito de elevação leve — substitui Tilt 3D */
+.card:hover, .card-materia:hover, .card-dashboard:hover, .stat-card:hover, .btn-solid:hover, [data-tilt]:hover {
+    transform: translateY(-3px) !important;
+    box-shadow: 0 12px 24px rgba(255,90,54,0.15) !important;
+    transition: transform 0.2s ease, box-shadow 0.2s ease !important;
+    will-change: transform !important;
+}
+
+/* Acessibilidade — Focus Visible Elegante */
+:focus-visible {
+    outline: 2px solid var(--accent-blue, #2563EB) !important;
+    outline-offset: 4px !important;
+    border-radius: 4px !important;
+}
+button:focus-visible, a:focus-visible, [role="button"]:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+    outline: 2px solid var(--accent-blue, #2563EB);
+    outline-offset: 4px;
+    box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.25);
+}
+
+/* Acessibilidade — Prefers Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+    *, ::before, ::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
+        animation: none !important;
+    }
+    /* Desativar Tilt 3D, parallax, animações de skeleton */
+    [data-tilt], .card, .card-materia, .card-dashboard, .stat-card {
+        transform: none !important;
+        transition: none !important;
+        will-change: auto !important;
+    }
+    .pulse-skeleton, .skeleton-loader {
+        animation: none !important;
+        background: #e2e8f0 !important;
+    }
+}
+
+/* ============================================================
+   HEATMAP DE ESTUDOS
+   ============================================================ */
+.mindly-heatmap-grid {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 4px;
+    overflow-x: auto;
+}
+@media (max-width: 768px) {
+    .mindly-heatmap-grid { grid-template-columns: repeat(7, 1fr); gap: 3px; }
+}
+@media (max-width: 576px) {
+    .mindly-heatmap-grid { grid-template-columns: repeat(7, 1fr); gap: 2px; }
+}
+.mindly-heatmap-day {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    border-radius: 3px;
+    background: var(--bg-gray, #151d2a);
+    cursor: default;
+    transition: transform 0.15s ease;
+    position: relative;
+}
+.mindly-heatmap-day:hover {
+    transform: scale(1.25);
+    z-index: 10;
+}
+.mindly-heatmap-day[data-nivel="1"] { background: rgba(255, 90, 54, 0.20); }
+.mindly-heatmap-day[data-nivel="2"] { background: rgba(255, 90, 54, 0.42); }
+.mindly-heatmap-day[data-nivel="3"] { background: rgba(255, 90, 54, 0.70); }
+.mindly-heatmap-day[data-nivel="4"] { background: #FF5A36; }
+.mindly-heatmap-day[data-today="true"] {
+    outline: 2px solid var(--primary-color, #FF5A36);
+    outline-offset: 1px;
+}
+
+/* Legenda heatmap */
+.mindly-heatmap-legend {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.72rem;
+    color: var(--text-muted);
+}
+.mindly-heatmap-legend .lhd {
+    width: 12px; height: 12px; border-radius: 2px;
+    display: inline-block;
+}
+
+/* ============================================================
+   LATEX — Estilos para fórmulas renderizadas pelo Worker
+   ============================================================ */
+.lx-frac {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    vertical-align: middle;
+    font-size: 0.9em;
+    margin: 0 2px;
+}
+.lx-num { border-bottom: 1.5px solid currentColor; padding-bottom: 1px; min-width: 1.2em; text-align: center; }
+.lx-den { padding-top: 1px; min-width: 1.2em; text-align: center; }
+.lx-root { display: inline-flex; align-items: flex-end; margin: 0 2px; }
+.lx-rbody { border-top: 1.5px solid currentColor; padding: 0 2px; }
+.lx-ridx { font-size: 0.65em; margin-right: 1px; vertical-align: super; }
+.lx-op { font-style: normal; font-weight: 600; margin: 0 2px; }
+.lx-text { font-style: normal; }
+.lx-rm { font-style: normal; font-variant: small-caps; }
+.lx-hline { border: 0; border-top: 1px solid var(--border-color); margin: 4px 0; }
+.mindly-latex { font-family: 'Latin Modern Math', 'STIX Two Math', 'Times New Roman', serif; font-size: 1.05em; line-height: 1.8; }
+
+/* ============================================================
+   OLED — Sobrescritas Bootstrap classes para tema OLED
+   ============================================================ */
+[data-theme="oled"] body {
+    background-color: #000000 !important;
+    color: var(--text-main) !important;
+}
+[data-theme="oled"] .card,
+[data-theme="oled"] .modal-content {
+    background-color: #000000 !important;
+    border-color: var(--border-color) !important;
+    color: var(--text-main) !important;
+}
+[data-theme="oled"] .bg-white,
+[data-theme="oled"] .bg-light { background-color: #050505 !important; }
+[data-theme="oled"] .form-control,
+[data-theme="oled"] .form-select {
+    background-color: #080808 !important;
+    border-color: var(--border-color) !important;
+    color: var(--text-main) !important;
+}
+[data-theme="oled"] .navbar { background-color: rgba(0,0,0,0.97) !important; }
+[data-theme="oled"] .text-muted { color: #9CA3AF !important; }
+[data-theme="oled"] .border,
+[data-theme="oled"] .border-top,
+[data-theme="oled"] .border-bottom,
+[data-theme="oled"] .border-end,
+[data-theme="oled"] .border-start { border-color: var(--border-color) !important; }
+
+/* Modal & Toast Animations */
+@keyframes mindlyFadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+@keyframes mindlyPopIn {
+    from { opacity: 0; transform: scale(0.95) translateY(8px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+}
+@keyframes mindlySlideUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* ==========================================================================
+   ESTILOS DE IMPRESSÃO E EXPORTAÇÃO LIMPA (@media print)
+   Garante legibilidade, fundo branco, remoção de navegação e quebra limpa
+   ========================================================================== */
+@media print {
+    *, *::before, *::after {
+        background: transparent !important;
+        color: #000 !important;
+        box-shadow: none !important;
+        text-shadow: none !important;
+    }
+
+    body {
+        background: #fff !important;
+        color: #111827 !important;
+        font-size: 11pt !important;
+        line-height: 1.5 !important;
+        padding: 0 !important;
+        margin: 1.5cm !important;
+    }
+
+    /* Oculta elementos irrelevantes na impressão */
+    .navbar,
+    .navbar-custom,
+    footer,
+    #sidebarChat,
+    .btn,
+    .btn-solid,
+    .btn-outline-custom,
+    .input-group,
+    #chatForm,
+    .sugerir-btn,
+    .theme-toggle-btn,
+    #btnNavLogout,
+    .btn-close,
+    .badge-pill,
+    .mindly-dialog-backdrop,
+    .mindly-dialog-box {
+        display: none !important;
+    }
+
+    /* Expande áreas principais de conteúdo */
+    main,
+    .container,
+    .container-fluid,
+    #chatArea,
+    .card,
+    .card-premium {
+        max-width: 100% !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        border: none !important;
+        box-shadow: none !important;
+    }
+
+    /* Quebras de página suaves e respeitosas */
+    h1, h2, h3, h4, .accordion-item, .card {
+        page-break-after: avoid;
+        break-after: avoid;
+    }
+
+    tr, blockquote, .mensagem {
+        page-break-inside: avoid;
+        break-inside: avoid;
+    }
+
+    /* Formatação dos balões de chat em modo documento impresso */
+    .mensagem {
+        border-bottom: 1px solid #e5e7eb !important;
+        padding: 8pt 0 !important;
+        margin-bottom: 6pt !important;
+    }
+
+    .mensagem.usuario .conteudo-mensagem::before {
+        content: "Estudante: ";
+        font-weight: bold;
+    }
+
+    .mensagem.ia .conteudo-mensagem::before {
+        content: "Tutor Mindly: ";
+        font-weight: bold;
+        color: #2563eb !important;
+    }
+
+    /* Tabela de cronograma nítida para estudo impresso */
+    table, th, td {
+        border: 1px solid #d1d5db !important;
+        border-collapse: collapse !important;
+    }
+
+    th, td {
+        padding: 6pt 10pt !important;
+    }
+}
+
+

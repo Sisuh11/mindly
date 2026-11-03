@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mapas mentais — Mindly</title>
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" href="assets/logo.png" type="image/png">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="mapas.css">
+    <script>
+        const temaSalvo = localStorage.getItem('theme');
+        const prefereDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const temaInicial = temaSalvo || (prefereDark ? 'dark' : 'light');
+        if (temaInicial === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+    </script>
+    <script src="security.js"></script>
+</head>
+
+<body>
+    <nav class="navbar navbar-expand-lg navbar-custom">
+        <div class="container-fluid" style="max-width: 1240px;">
+            <a class="navbar-brand logo-container" href="dashboard.html">
+                <img src="assets/logo.png" alt="Mindly Logo">
+            </a>
+            <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Abrir navegação">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto ms-lg-4 mt-3 mt-lg-0">
+                    <li class="nav-item"><a class="nav-link" href="dashboard.html">Visão Geral</a></li>
+                    <li class="nav-item"><a class="nav-link" href="materias.html">Disciplinas</a></li>
+                    <li class="nav-item"><a class="nav-link" href="simulados.html">Simulados</a></li>
+                    <li class="nav-item"><a class="nav-link active" href="mapas.html">Mapas</a></li>
+                    <li class="nav-item"><a class="nav-link" href="chat.html">Tutor Digital</a></li>
+                    <li class="nav-item"><a class="nav-link" href="gamificacao.html">Gamificação</a></li>
+                </ul>
+                <div class="d-flex align-items-center auth-links mt-3 mt-lg-0 gap-3"></div>
+            </div>
+        </div>
+    </nav>
+
+    <main id="app-content" class="container py-4" style="max-width: 1240px;">
+        <div class="d-flex flex-column flex-md-row justify-content-between gap-3 mb-4">
+            <div>
+                <h1 class="h3 fw-bold mb-1">Mapas mentais</h1>
+                <p class="text-muted mb-0">Brainstorming com Gemini, persistência no Firestore e estudo a partir da árvore.</p>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <button class="btn btn-outline-custom" id="btnBrainstorm"><i class="bi bi-stars me-1"></i> Gerar com IA</button>
+                <button class="btn btn-solid" id="btnNovoMapa"><i class="bi bi-plus-lg me-1"></i> Novo mapa</button>
+            </div>
+        </div>
+        <p class="mapa-status mb-3" id="statusLista"></p>
+
+        <div id="emptyMapas" class="d-none text-center py-5 mb-4 card-premium">
+            <i class="bi bi-diagram-3 fs-1 text-muted"></i>
+            <p class="text-muted mt-2 mb-0">Nenhum mapa ainda. Crie um em branco ou gere a partir de um tema.</p>
+        </div>
+        <div class="row g-3 mb-5" id="listaMapas"></div>
+
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-3">
+            <div>
+                <h2 class="h5 fw-bold mb-1">Templates da comunidade</h2>
+                <p class="text-muted small mb-0">Clone ou publique mapas reais para outros estudantes.</p>
+            </div>
+            <button class="btn btn-outline-custom btn-sm" id="btnAdicionarTemplate" type="button">
+                <i class="bi bi-upload me-1"></i> Adicionar template
+            </button>
+        </div>
+        <div class="row g-3" id="listaTemplates"></div>
+    </main>
+
+    <div class="modal fade" id="modalIa" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content" style="background: var(--bg-card); color: var(--text-main);">
+                <div class="modal-header border-secondary-subtle">
+                    <h2 class="h5 modal-title">Gerar mapa com Gemini</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="d-flex gap-2 mb-3">
+                        <button class="btn btn-sm btn-outline-custom" data-ia-tab="brainstorm">Tema</button>
+                        <button class="btn btn-sm btn-outline-custom" data-ia-tab="texto">Notas</button>
+                        <button class="btn btn-sm btn-outline-custom" data-ia-tab="imagem">Lousa</button>
+                    </div>
+                    <form id="formBrainstorm" data-ia-panel="brainstorm">
+                        <label class="form-label small">Tema para brainstorming</label>
+                        <input class="form-control" id="inputBrainstorm" placeholder="Ex.: Revolução Francesa">
+                        <button class="btn btn-solid mt-3 w-100" type="submit">Gerar nós</button>
+                    </form>
+                    <form id="formTexto" class="d-none" data-ia-panel="texto">
+                        <label class="form-label small">Cole texto ou notas</label>
+                        <textarea class="form-control" id="inputTexto" rows="6"></textarea>
+                        <button class="btn btn-solid mt-3 w-100" type="submit">Converter em mapa</button>
+                    </form>
+                    <form id="formImagem" class="d-none" data-ia-panel="imagem">
+                        <label class="form-label small">Foto da lousa, caderno ou diagrama</label>
+                        <input class="form-control" type="file" id="inputImagem" accept="image/*">
+                        <button class="btn btn-solid mt-3 w-100" type="submit">Analisar imagem</button>
+                    </form>
+                    <p class="small text-muted mt-3 mb-0" id="statusIa">A chave da Gemini fica só no servidor.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="modalTemplate" tabindex="-1" aria-labelledby="tituloModalTemplate">
+        <div class="modal-dialog modal-dialog-centered">
+            <form class="modal-content" id="formTemplate" style="background: var(--bg-card); color: var(--text-main);">
+                <div class="modal-header">
+                    <h2 class="h6 modal-title" id="tituloModalTemplate">Adicionar template</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                </div>
+                <div class="modal-body">
+                    <label class="form-label small" for="selectMapaTemplate">Mapa da sua conta</label>
+                    <select class="form-select mb-3" id="selectMapaTemplate" required></select>
+                    <label class="form-label small" for="inputTituloTemplate">Título público</label>
+                    <input class="form-control mb-3" id="inputTituloTemplate" maxlength="120" required>
+                    <label class="form-label small" for="inputAreaTemplate">Área</label>
+                    <input class="form-control mb-3" id="inputAreaTemplate" maxlength="60" placeholder="Ex.: Matemática">
+                    <label class="form-label small" for="inputDescricaoTemplate">Descrição</label>
+                    <textarea class="form-control" id="inputDescricaoTemplate" maxlength="300" rows="3"></textarea>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-sm btn-outline-custom" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-sm btn-solid">Publicar template</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="theme.js"></script>
+    <script type="module" src="mapas-lista.js"></script>
+</body>
+</html>

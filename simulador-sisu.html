@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <title>Mindly — Simulador SISU com Pesos Reais</title>
+    <meta name="description" content="Simule sua aprovação no SISU com pesos reais por área para universidades públicas do Brasil.">
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="css/shared-theme.css">
+    <link rel="stylesheet" href="css/mobile-fixes.css">
+    
+    <script src="security.js"></script>
+    <script src="theme.js"></script>
+    
+    <style>
+        .sisu-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 1.5rem;
+            transition: all 0.2s ease;
+        }
+        .weight-badge {
+            font-size: 0.75rem;
+            padding: 0.25rem 0.5rem;
+            border-radius: 6px;
+            background: var(--accent-light, rgba(99, 102, 241, 0.1));
+            color: var(--accent-color, #6366f1);
+            font-weight: 600;
+        }
+        .score-pill {
+            font-size: 2.2rem;
+            font-weight: 800;
+            letter-spacing: -1px;
+        }
+        .impact-badge {
+            font-size: 0.85rem;
+            border-radius: 20px;
+            padding: 0.35rem 0.85rem;
+            font-weight: 600;
+        }
+        .uni-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.75rem 1rem;
+            border-radius: 10px;
+            margin-bottom: 0.5rem;
+            background: var(--bg-body);
+            border: 1px solid var(--border-color);
+        }
+    </style>
+</head>
+<body class="bg-body text-body">
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg border-bottom sticky-top bg-body" style="border-color: var(--border-color) !important;">
+        <div class="container-fluid px-3 px-md-4">
+            <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="dashboard.html">
+                <i class="bi bi-mortarboard-fill text-primary"></i>
+                <span>Mindly SISU</span>
+            </a>
+            <div class="d-flex align-items-center gap-2">
+                <a href="dashboard.html" class="btn btn-outline-secondary btn-sm rounded-pill">
+                    <i class="bi bi-arrow-left"></i> Painel
+                </a>
+                <a href="simulados.html" class="btn btn-outline-primary btn-sm rounded-pill">
+                    <i class="bi bi-ui-checks"></i> Simulados
+                </a>
+                <a href="caderno-erros.html" class="btn btn-outline-danger btn-sm rounded-pill">
+                    <i class="bi bi-journal-x"></i> Caderno de Erros
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container py-4" style="max-width: 1080px;">
+        <!-- Header -->
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3 mb-4">
+            <div>
+                <h1 class="h3 fw-bold mb-1">Simulador de Notas SISU</h1>
+                <p class="text-muted small mb-0">Cálculo de média ponderada com pesos reais e notas de corte oficiais.</p>
+            </div>
+            <div class="d-flex gap-2">
+                <button id="btnPuxarUltimoSimulado" class="btn btn-outline-primary btn-sm rounded-pill">
+                    <i class="bi bi-arrow-repeat"></i> Usar Notas do Meu Último Simulado
+                </button>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <!-- Coluna 1: Entrada de Notas e Seleção -->
+            <div class="col-lg-5">
+                <div class="sisu-card mb-4">
+                    <h2 class="h6 fw-bold mb-3 d-flex align-items-center gap-2">
+                        <i class="bi bi-sliders text-primary"></i> 1. Escolha o Curso e Instituição
+                    </h2>
+
+                    <div class="mb-3">
+                        <label for="selectCurso" class="form-label small fw-semibold">Curso dos Sonhos</label>
+                        <select id="selectCurso" class="form-select rounded-3">
+                            <!-- Preenchido via JS -->
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="selectFaculdade" class="form-label small fw-semibold">Universidade Alvo</label>
+                        <select id="selectFaculdade" class="form-select rounded-3">
+                            <!-- Preenchido via JS -->
+                        </select>
+                    </div>
+                </div>
+
+                <div class="sisu-card">
+                    <h2 class="h6 fw-bold mb-3 d-flex align-items-center gap-2">
+                        <i class="bi bi-pencil-square text-primary"></i> 2. Suas Notas por Área
+                    </h2>
+
+                    <!-- Linguagens -->
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <label for="notaLinguagens" class="small fw-semibold mb-0">Linguagens e Códigos</label>
+                            <span id="pesoLinguagens" class="weight-badge">Peso 1.0</span>
+                        </div>
+                        <input type="number" id="notaLinguagens" class="form-control" min="0" max="1000" step="0.1" value="650">
+                    </div>
+
+                    <!-- Humanas -->
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <label for="notaHumanas" class="small fw-semibold mb-0">Ciências Humanas</label>
+                            <span id="pesoHumanas" class="weight-badge">Peso 1.0</span>
+                        </div>
+                        <input type="number" id="notaHumanas" class="form-control" min="0" max="1000" step="0.1" value="680">
+                    </div>
+
+                    <!-- Natureza -->
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <label for="notaNatureza" class="small fw-semibold mb-0">Ciências da Natureza</label>
+                            <span id="pesoNatureza" class="weight-badge">Peso 1.0</span>
+                        </div>
+                        <input type="number" id="notaNatureza" class="form-control" min="0" max="1000" step="0.1" value="620">
+                    </div>
+
+                    <!-- Matemática -->
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <label for="notaMatematica" class="small fw-semibold mb-0">Matemática</label>
+                            <span id="pesoMatematica" class="weight-badge">Peso 1.0</span>
+                        </div>
+                        <input type="number" id="notaMatematica" class="form-control" min="0" max="1000" step="0.1" value="720">
+                    </div>
+
+                    <!-- Redação -->
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <label for="notaRedacao" class="small fw-semibold mb-0">Redação</label>
+                            <span id="pesoRedacao" class="weight-badge">Peso 1.0</span>
+                        </div>
+                        <input type="number" id="notaRedacao" class="form-control" min="0" max="1000" step="10" value="840">
+                    </div>
+
+                    <button id="btnCalcular" class="btn btn-primary w-100 rounded-pill py-2 fw-semibold">
+                        <i class="bi bi-calculator"></i> Calcular Nota Ponderada
+                    </button>
+                </div>
+            </div>
+
+            <!-- Coluna 2: Resultado e Análise -->
+            <div class="col-lg-7">
+                <!-- Card de Destaque -->
+                <div class="sisu-card mb-4" id="cardResultado">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="text-muted small fw-semibold text-uppercase">Resultado Ponderado SISU</span>
+                        <span id="statusChanceBadge" class="impact-badge bg-primary text-white">Calculando...</span>
+                    </div>
+
+                    <div class="row align-items-center mb-3">
+                        <div class="col-sm-6 text-center text-sm-start mb-3 mb-sm-0">
+                            <div class="text-muted small">Sua Nota Ponderada</div>
+                            <div id="resultadoNotaPonderada" class="score-pill text-primary">000.0</div>
+                            <div class="small text-muted">
+                                Média simples: <strong id="resultadoNotaSimples">000.0</strong> 
+                                (<span id="resultadoImpactoPesos">+0.0</span> pelos pesos)
+                            </div>
+                        </div>
+                        <div class="col-sm-6 border-start-sm ps-sm-4">
+                            <div class="text-muted small">Nota de Corte de Referência</div>
+                            <div id="resultadoNotaCorte" class="h3 fw-bold text-dark mb-1">000.0</div>
+                            <div class="small" id="resultadoDiferencaCorte">Faltam 00.0 pontos</div>
+                        </div>
+                    </div>
+
+                    <!-- Barra de Progresso SISU -->
+                    <div class="mb-2">
+                        <div class="d-flex justify-content-between small text-muted mb-1">
+                            <span>Atingimento da Nota de Corte</span>
+                            <span id="resultadoPercentual">0%</span>
+                        </div>
+                        <div class="progress" style="height: 12px; border-radius: 6px; background-color: var(--border-color);">
+                            <div id="resultadoProgressBar" class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" style="width: 0%;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card de Diagnóstico Estratégico -->
+                <div class="sisu-card mb-4">
+                    <h3 class="h6 fw-bold mb-3 d-flex align-items-center gap-2">
+                        <i class="bi bi-lightbulb text-warning"></i> Diagnóstico e Recomendações Estratégicas
+                    </h3>
+                    <div id="diagnosticoTexto" class="small mb-3 text-muted">
+                        Selecione as notas para visualizar onde concentrar seus estudos.
+                    </div>
+                    <div id="listaPesosAreas" class="row g-2">
+                        <!-- Gerado via JS -->
+                    </div>
+                </div>
+
+                <!-- Comparativo em Outras Universidades -->
+                <div class="sisu-card">
+                    <h3 class="h6 fw-bold mb-3 d-flex align-items-center gap-2">
+                        <i class="bi bi-building text-primary"></i> Como sua nota se sairia em outras Universidades
+                    </h3>
+                    <div id="listaComparativoUniversidades">
+                        <!-- Gerado via JS -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="storage-adapter.js"></script>
+    <script src="js/utils/mindly-dialog.js"></script>
+    <script type="module">
+        import { 
+            CURSOS_BRASIL, 
+            UNIVERSIDADES_BRASIL, 
+            PESOS_SISU, 
+            calcularNotaPonderadaSISU, 
+            obterNotaCorteReal,
+            calcularChancesSisu,
+            obterComparativoUniversidades
+        } from './sisu-data.js';
+
+        // Preenchimento de Seletores
+        const selectCurso = document.getElementById('selectCurso');
+        const selectFaculdade = document.getElementById('selectFaculdade');
+
+        CURSOS_BRASIL.forEach(c => {
+            const opt = document.createElement('option');
+            opt.value = c;
+            opt.textContent = c;
+            selectCurso.appendChild(opt);
+        });
+
+        UNIVERSIDADES_BRASIL.forEach(u => {
+            const opt = document.createElement('option');
+            opt.value = u.sigla;
+            opt.textContent = `${u.sigla} — ${u.nome} (${u.uf})`;
+            selectFaculdade.appendChild(opt);
+        });
+
+        // Atualizar pesos exibidos nos campos de entrada
+        function atualizarBadgesPesos() {
+            const curso = selectCurso.value;
+            const chave = Object.keys(PESOS_SISU).find(k => k.toLowerCase() === curso.toLowerCase()) || 'padrao';
+            const pesos = PESOS_SISU[chave] || PESOS_SISU.padrao;
+
+            document.getElementById('pesoLinguagens').textContent = `Peso ${pesos.linguagens}`;
+            document.getElementById('pesoHumanas').textContent = `Peso ${pesos.humanas}`;
+            document.getElementById('pesoNatureza').textContent = `Peso ${pesos.natureza}`;
+            document.getElementById('pesoMatematica').textContent = `Peso ${pesos.matematica}`;
+            document.getElementById('pesoRedacao').textContent = `Peso ${pesos.redacao}`;
+        }
+
+        // Executar simulação
+        function calcularSimulacao() {
+            const curso = selectCurso.value;
+            const faculdade = selectFaculdade.value;
+
+            const notas = {
+                linguagens: parseFloat(document.getElementById('notaLinguagens').value) || 0,
+                humanas: parseFloat(document.getElementById('notaHumanas').value) || 0,
+                natureza: parseFloat(document.getElementById('notaNatureza').value) || 0,
+                matematica: parseFloat(document.getElementById('notaMatematica').value) || 0,
+                redacao: parseFloat(document.getElementById('notaRedacao').value) || 0
+            };
+
+            const calculo = calcularNotaPonderadaSISU(curso, notas);
+            const notaCorte = obterNotaCorteReal(curso, faculdade);
+            const chance = calcularChancesSisu(calculo.notaPonderada, notaCorte);
+
+            // Renderizar Nota Ponderada e Simples
+            document.getElementById('resultadoNotaPonderada').textContent = calculo.notaPonderada.toFixed(1);
+            document.getElementById('resultadoNotaSimples').textContent = calculo.notaSimples.toFixed(1);
+            
+            const sinal = calculo.impacto >= 0 ? `+${calculo.impacto}` : `${calculo.impacto}`;
+            document.getElementById('resultadoImpactoPesos').textContent = `${sinal} pts`;
+            document.getElementById('resultadoImpactoPesos').className = calculo.impacto >= 0 ? 'text-success fw-bold' : 'text-danger fw-bold';
+
+            document.getElementById('resultadoNotaCorte').textContent = notaCorte.toFixed(1);
+
+            const diff = calculo.notaPonderada - notaCorte;
+            const diffEl = document.getElementById('resultadoDiferencaCorte');
+            if (diff >= 0) {
+                diffEl.innerHTML = `<span class="text-success fw-bold">+${diff.toFixed(1)} pontos acima</span> do corte oficial`;
+            } else {
+                diffEl.innerHTML = `<span class="text-danger fw-bold">${Math.abs(diff).toFixed(1)} pontos restantes</span> para a nota de corte`;
+            }
+
+            // Atualizar status e barra
+            const badge = document.getElementById('statusChanceBadge');
+            badge.textContent = chance.status;
+            badge.className = `impact-badge ${chance.classeBadge}`;
+
+            const progressBar = document.getElementById('resultadoProgressBar');
+            progressBar.style.width = `${Math.min(100, chance.percentual)}%`;
+            progressBar.className = `progress-bar ${chance.classeBarra}`;
+            document.getElementById('resultadoPercentual').textContent = `${chance.percentual}%`;
+
+            // Diagnóstico Estratégico
+            const diagEl = document.getElementById('diagnosticoTexto');
+            diagEl.innerHTML = `Para <strong>${curso}</strong>, a área com maior relevância na pontuação é <strong>${calculo.maiorPeso}</strong> (peso ${calculo.pesos[calculo.maiorPeso.toLowerCase().includes('mat') ? 'matematica' : calculo.maiorPeso.toLowerCase().includes('nat') ? 'natureza' : calculo.maiorPeso.toLowerCase().includes('ling') ? 'linguagens' : calculo.maiorPeso.toLowerCase().includes('hum') ? 'humanas' : 'redacao']}).`;
+
+            const pesosContainer = document.getElementById('listaPesosAreas');
+            pesosContainer.innerHTML = '';
+            calculo.areasOrdenadasPorPeso.forEach(area => {
+                const col = document.createElement('div');
+                col.className = 'col-sm-6 col-md-4';
+                col.innerHTML = `
+                    <div class="p-2 border rounded-3 bg-body d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="fw-semibold small">${area.nome}</div>
+                            <div class="text-muted" style="font-size: 0.75rem;">Sua nota: ${area.nota.toFixed(1)}</div>
+                        </div>
+                        <span class="badge bg-secondary">Peso ${area.peso}</span>
+                    </div>
+                `;
+                pesosContainer.appendChild(col);
+            });
+
+            // Comparativo com outras universidades
+            const compList = obterComparativoUniversidades(curso);
+            const containerComp = document.getElementById('listaComparativoUniversidades');
+            containerComp.innerHTML = '';
+
+            compList.slice(0, 5).forEach(item => {
+                const row = document.createElement('div');
+                row.className = 'uni-row';
+                const dist = calculo.notaPonderada - item.corte;
+                const statusBadge = dist >= 0 
+                    ? `<span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25">+${dist.toFixed(1)}</span>`
+                    : `<span class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25">${dist.toFixed(1)}</span>`;
+
+                row.innerHTML = `
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="fw-bold">${item.universidade}</span>
+                        <span class="text-muted small">Corte: ${item.corte.toFixed(1)}</span>
+                    </div>
+                    <div>${statusBadge}</div>
+                `;
+                containerComp.appendChild(row);
+            });
+        }
+
+        // Carregar notas do último simulado se disponível
+        async function carregarNotasUltimoSimulado() {
+            if (!window.StorageAdapter) return;
+            try {
+                const historico = await window.StorageAdapter.getItem('mindly_simulados_historico', []);
+                if (historico && historico.length > 0) {
+                    const ultimo = historico[historico.length - 1];
+                    if (ultimo.tri) {
+                        if (ultimo.tri.linguagens) document.getElementById('notaLinguagens').value = ultimo.tri.linguagens;
+                        if (ultimo.tri.humanas) document.getElementById('notaHumanas').value = ultimo.tri.humanas;
+                        if (ultimo.tri.natureza) document.getElementById('notaNatureza').value = ultimo.tri.natureza;
+                        if (ultimo.tri.matematica) document.getElementById('notaMatematica').value = ultimo.tri.matematica;
+                        if (ultimo.tri.redacao) document.getElementById('notaRedacao').value = ultimo.tri.redacao;
+                        calcularSimulacao();
+                        if (window.MindlyDialog) {
+                            window.MindlyDialog.toast('Notas importadas do seu último simulado!', 'success');
+                        }
+                        return;
+                    }
+                }
+                if (window.MindlyDialog) {
+                    window.MindlyDialog.toast('Nenhum simulado anterior encontrado para importar.', 'info');
+                }
+            } catch (err) {
+                console.warn('Erro ao carregar simulado:', err);
+            }
+        }
+
+        // Inicialização
+        selectCurso.addEventListener('change', () => {
+            atualizarBadgesPesos();
+            calcularSimulacao();
+        });
+        selectFaculdade.addEventListener('change', calcularSimulacao);
+        document.getElementById('btnCalcular').addEventListener('click', calcularSimulacao);
+        document.getElementById('btnPuxarUltimoSimulado').addEventListener('click', carregarNotasUltimoSimulado);
+
+        // Preencher defaults de perfil se existirem
+        (async () => {
+            if (window.StorageAdapter) {
+                const userCurso = await window.StorageAdapter.getItem('mindly_curso_dos_sonhos');
+                if (userCurso && [...selectCurso.options].some(o => o.value === userCurso)) {
+                    selectCurso.value = userCurso;
+                }
+                const userUni = await window.StorageAdapter.getItem('mindly_faculdade_alvo');
+                if (userUni && [...selectFaculdade.options].some(o => o.value === userUni)) {
+                    selectFaculdade.value = userUni;
+                }
+            }
+            atualizarBadgesPesos();
+            calcularSimulacao();
+        })();
+    </script>
+</body>
+</html>

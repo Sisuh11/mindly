@@ -3,274 +3,124 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Linguagens - Mindly</title>
-    <!-- Favicon — Ícone da aba do navegador -->
-    <link rel="icon" href="assets/logo.png" type="image/png">
+    <title>Linguagens, Códigos & Suas Tecnologias — Mindly</title>
     
-    <!-- Fonte Inter via Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <!-- Bootstrap 5.3 — Framework CSS -->
+    <link rel="icon" href="assets/logo.png" type="image/png">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <!-- Bootstrap Icons -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
-    <!-- AOS — Biblioteca de animações ao rolar -->
-    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
-    <!-- Estilos globais do Mindly -->
     <link rel="stylesheet" href="style.css">
 
-    <!-- Script inline: aplica o tema antes da renderização -->
     <script>
         const temaSalvo = localStorage.getItem('theme');
         const prefereDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
         const temaInicial = temaSalvo || (prefereDark ? 'dark' : 'light');
-        if (temaInicial === 'dark') {
-            document.documentElement.setAttribute('data-theme', 'dark');
-        }
-
-        // Proteção de Rota (Simulação de Login)
-        document.addEventListener('DOMContentLoaded', () => {
-            const userLogged = localStorage.getItem('mindly_user_logged');
-            if(userLogged !== 'Alex') {
-                window.location.href = 'login.html';
-            }
-        });
+        if (temaInicial === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
     </script>
-
-    <style>
-        .materia-hero {
-            background: linear-gradient(135deg, rgba(142, 36, 170, 0.08), rgba(33, 150, 243, 0.08));
-            padding: 5rem 0 3rem;
-            border-bottom: 1px solid var(--border-color);
-            margin-bottom: 3rem;
-        }
-
-        .materia-hero h1 {
-            font-size: 3.5rem;
-            font-weight: 800;
-            color: var(--text-main);
-        }
-
-        .topic-card {
-            background: var(--card-bg);
-            border: 1px solid var(--border-color);
-            border-radius: 20px;
-            padding: 2rem;
-            height: 100%;
-            transition: all 0.3s ease;
-        }
-
-        .topic-card:hover {
-            transform: translateY(-8px);
-            border-color: #8E24AA;
-            box-shadow: 0 15px 40px rgba(0,0,0,0.1);
-        }
-
-        .topic-icon {
-            font-size: 2.5rem;
-            color: #8E24AA;
-            margin-bottom: 1.5rem;
-            display: inline-block;
-        }
-
-        .highlight-box {
-            background: rgba(142, 36, 170, 0.05);
-            border-left: 4px solid #8E24AA;
-            border-radius: 4px;
-            padding: 1.5rem;
-            font-style: italic;
-            margin: 1.5rem 0;
-            color: var(--text-main);
-        }
-
-        .ai-assistant-card {
-            background: var(--card-bg);
-            border: 2px solid #8E24AA;
-            border-style: dashed;
-            border-radius: 24px;
-            padding: 3rem;
-            margin-top: 5rem;
-            position: relative;
-        }
-
-        .ai-badge {
-            position: absolute;
-            top: -15px;
-            left: 50%;
-            transform: translateX(-50%);
-            background: #8E24AA;
-            color: white;
-            padding: 0.5rem 1.5rem;
-            border-radius: 50px;
-            font-weight: 700;
-            font-size: 0.9rem;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-        }
-
-        .campo-busca-ia {
-            background: var(--bg-gray);
-            border: 1px solid var(--border-color);
-            border-radius: 12px;
-            padding: 1rem 1.5rem;
-            color: var(--text-main);
-            width: 100%;
-            font-size: 1.1rem;
-            transition: all 0.3s ease;
-        }
-
-        .campo-busca-ia:focus {
-            outline: none;
-            border-color: #8E24AA;
-            background: var(--bg-light);
-            box-shadow: 0 0 0 4px rgba(142, 36, 170, 0.1);
-        }
-
-        .btn-purple {
-            background-color: #8E24AA;
-            color: white;
-            border: none;
-        }
-        .btn-purple:hover {
-            background-color: #711d87;
-            color: white;
-        }
-    </style>
+    <script src="security.js"></script>
 </head>
 <body>
-    <!-- NAVBAR -->
+    <!-- Navbar -->
     <nav class="navbar navbar-expand-lg navbar-custom">
-        <div class="container-fluid" style="max-width: 1300px;">
+        <div class="container-fluid" style="max-width: 1240px;">
             <a class="navbar-brand logo-container" href="dashboard.html">
                 <img src="assets/logo.png" alt="Mindly Logo">
             </a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+
+            <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Abrir navegação">
                 <span class="navbar-toggler-icon"></span>
             </button>
+
             <div class="collapse navbar-collapse" id="navbarNav">
-                <ul class="navbar-nav me-auto ms-4">
-                    <li class="nav-item"><a class="nav-link" href="ferramentas.html">Ferramentas</a></li>
-                    <li class="nav-item"><a class="nav-link active" href="materias.html">Matérias</a></li>
+                <ul class="navbar-nav me-auto ms-lg-4 mt-3 mt-lg-0">
+                    <li class="nav-item"><a class="nav-link" href="dashboard.html">Visão Geral</a></li>
+                    <li class="nav-item"><a class="nav-link active" href="materias.html">Disciplinas</a></li>
                     <li class="nav-item"><a class="nav-link" href="simulados.html">Simulados</a></li>
-                    <li class="nav-item"><a class="nav-link" href="sobre.html">Sobre</a></li>
-                    <li class="nav-item"><a class="nav-link" href="suporte.html">Suporte</a></li>
-                    <li class="nav-item">
-                        <a class="nav-link fw-bold" href="chat.html" style="color: var(--primary-color);">
-                            <i class="bi bi-robot me-1"></i> Mindly IA
-                        </a>
-                    </li>
+                    <li class="nav-item"><a class="nav-link" href="redacao-ia.html">Redação IA</a></li>
+                    <li class="nav-item"><a class="nav-link" href="cronograma.html">Cronograma</a></li>
+                    <li class="nav-item"><a class="nav-link" href="chat.html">Tutor Digital</a></li>
+                    <li class="nav-item"><a class="nav-link" href="gamificacao.html">Gamificação</a></li>
                 </ul>
-                <div class="d-flex flex-column flex-lg-row align-items-lg-center auth-links mt-3 mt-lg-0 mb-3 mb-lg-0">
-                    <a href="login.html" class="mb-2 mb-lg-0">Entrar</a>
-                    <a href="cadastro.html">Criar conta</a>
+
+                <div class="d-flex align-items-center auth-links mt-3 mt-lg-0 gap-3">
+                    <a href="perfil.html" class="d-flex align-items-center gap-2 pe-3 border-end text-decoration-none" style="color: inherit;">
+                        <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Alex" alt="Avatar" class="rounded-circle border" width="36" height="36" id="navAvatar">
+                        <span class="fw-semibold small d-none d-lg-inline" id="navUserName">Estudante</span>
+                    </a>
+                    <button id="btnNavLogout" class="btn btn-link text-muted p-0 text-decoration-none" title="Sair">
+                        <i class="bi bi-box-arrow-right fs-5"></i>
+                    </button>
                 </div>
             </div>
         </div>
     </nav>
 
-    <!-- HERO -->
-    <header class="materia-hero">
-        <div class="container text-center" data-aos="fade-down">
-            <h1>Linguagens</h1>
-            <p class="fs-4 text-muted mx-auto" style="max-width: 700px;">
-                A arte da comunicação e interpretação. Das vanguardas europeias aos gêneros digitais.
-            </p>
-        </div>
-    </header>
-
-    <main class="container mb-5">
-        <div class="row g-4 mb-5">
-            <!-- Card 1 -->
-            <div class="col-12 col-md-6 col-lg-4" data-aos="fade-up" data-aos-delay="100">
-                <div class="topic-card">
-                    <i class="bi bi-vector-pen topic-icon"></i>
-                    <h3>Interpretação Textual</h3>
-                    <p class="text-muted">A base da prova do ENEM. Compreensão de textos e charges.</p>
-                    <div class="highlight-box">Foco em: Intenção comunicativa e contexto.</div>
-                    <button class="btn btn-outline-primary w-100 rounded-pill" onclick="searchSubjectIA('Interpretação')">Ver Resumo IA</button>
-                </div>
-            </div>
-
-            <!-- Card 2 -->
-            <div class="col-12 col-md-6 col-lg-4" data-aos="fade-up" data-aos-delay="200">
-                <div class="topic-card">
-                    <i class="bi bi-book topic-icon"></i>
-                    <h3>Escolas Literárias</h3>
-                    <p class="text-muted">Modernismo, Arcadismo, Barroco e os grandes nomes brasileiros.</p>
-                    <div class="highlight-box">Destaque: Semana de Arte Moderna de 1922.</div>
-                    <button class="btn btn-outline-primary w-100 rounded-pill" onclick="searchSubjectIA('Literatura')">Ver Resumo IA</button>
-                </div>
-            </div>
-
-            <!-- Card 3 -->
-            <div class="col-12 col-md-6 col-lg-4" data-aos="fade-up" data-aos-delay="300">
-                <div class="topic-card">
-                    <i class="bi bi-chat-quote topic-icon"></i>
-                    <h3>Figuras de Linguagem</h3>
-                    <p class="text-muted">Metáforas, ironias e recursos expressivos fundamentais.</p>
-                    <div class="highlight-box">"A linguagem é a alma do pensamento."</div>
-                    <button class="btn btn-outline-primary w-100 rounded-pill" onclick="searchSubjectIA('Figuras de Linguagem')">Ver Resumo IA</button>
-                </div>
-            </div>
+    <main id="app-content" class="container py-4 animate-in" style="max-width: 1240px;">
+        <div class="mb-4 pb-3 border-bottom">
+            <a href="materias.html" class="text-muted small d-inline-flex align-items-center gap-1 mb-2">
+                <i class="bi bi-arrow-left"></i> Todas as disciplinas
+            </a>
+            <h1 class="h3 fw-bold mb-1">Linguagens, Códigos & Suas Tecnologias</h1>
+            <p class="text-muted small mb-0">Interpretação textual, gêneros e tipologias, funções da linguagem, literatura e artes.</p>
         </div>
 
-        <!-- Seção de IA Integrada -->
-        <section class="ai-assistant-card shadow-sm" data-aos="zoom-in">
-            <div class="ai-badge">Assistente de Linguagens</div>
-            <div class="row align-items-center">
-                <div class="col-lg-7">
-                    <h2 class="fw-bold mb-3">Dúvida em Literatura ou Gramática?</h2>
-                    <p class="text-muted fs-5 mb-4">
-                        O Mindly Brain entende nuances culturais e literárias. Peça explicações sobre movimentos ou análises de obras.
-                    </p>
-                    <div class="position-relative">
-                        <input type="text" id="aiInput" class="campo-busca-ia" placeholder="Ex: O que foi o Modernismo?">
-                        <button class="btn btn-purple rounded-pill px-4 position-absolute end-0 top-50 translate-middle-y me-2" onclick="askBrain()">
-                            Analisar <i class="bi bi-search ms-1"></i>
-                        </button>
+        <div class="row g-4">
+            <!-- Interpretação de Texto -->
+            <div class="col-md-6 col-lg-4">
+                <div class="card-premium p-4 h-100">
+                    <div class="icone-materia-box mb-3" style="background: rgba(139, 92, 246, 0.1); border-color: rgba(139, 92, 246, 0.2); color: #8B5CF6;">
+                        <i class="bi bi-card-heading"></i>
                     </div>
-                    <div id="aiOutput" class="mt-4 p-3 rounded-3 bg-light border d-none"></div>
-                </div>
-                <div class="col-lg-5 d-none d-lg-block text-center">
-                    <i class="bi bi-chat-left-dots text-purple" style="font-size: 10rem; opacity: 0.1; color: #8E24AA;"></i>
+                    <h2 class="h5 fw-bold mb-2">Gêneros Textuais & Intencionalidade</h2>
+                    <p class="text-muted small mb-3">Reconhecimento de recursos argumentativos, ironia, humor, charges e textos publicitários.</p>
+                    <div class="p-3 rounded-3 mb-3 small" style="background: var(--bg-gray);">
+                        Identificação da tese e inferência de sentido
+                    </div>
+                    <a href="simulados.html" class="text-primary small fw-semibold text-decoration-none">Resolver 15 questões <i class="bi bi-arrow-right"></i></a>
                 </div>
             </div>
-        </section>
+
+            <!-- Literatura Brasileira -->
+            <div class="col-md-6 col-lg-4">
+                <div class="card-premium p-4 h-100">
+                    <div class="icone-materia-box mb-3" style="background: rgba(139, 92, 246, 0.1); border-color: rgba(139, 92, 246, 0.2); color: #8B5CF6;">
+                        <i class="bi bi-journal-bookmark"></i>
+                    </div>
+                    <h2 class="h5 fw-bold mb-2">Modernismo & Tendências Contemporâneas</h2>
+                    <p class="text-muted small mb-3">Semana de 22, geração de 30 (Drummond, Graciliano, Clarice) e poesia marginal.</p>
+                    <div class="p-3 rounded-3 mb-3 small" style="background: var(--bg-gray);">
+                        Ruptura estética e engajamento social
+                    </div>
+                    <a href="simulados.html" class="text-primary small fw-semibold text-decoration-none">Resolver 14 questões <i class="bi bi-arrow-right"></i></a>
+                </div>
+            </div>
+
+            <!-- Variação Linguística -->
+            <div class="col-md-6 col-lg-4">
+                <div class="card-premium p-4 h-100">
+                    <div class="icone-materia-box mb-3" style="background: rgba(139, 92, 246, 0.1); border-color: rgba(139, 92, 246, 0.2); color: #8B5CF6;">
+                        <i class="bi bi-chat-square-text"></i>
+                    </div>
+                    <h2 class="h5 fw-bold mb-2">Variação Linguística & Norma Padrão</h2>
+                    <p class="text-muted small mb-3">Adequação discursiva, preconceito linguístico e marcas de oralidade no ENEM.</p>
+                    <div class="p-3 rounded-3 mb-3 small" style="background: var(--bg-gray);">
+                        Adequação de registro ao contexto de uso
+                    </div>
+                    <a href="simulados.html" class="text-primary small fw-semibold text-decoration-none">Resolver 12 questões <i class="bi bi-arrow-right"></i></a>
+                </div>
+            </div>
+        </div>
     </main>
 
-    <!-- Botão Flutuante -->
-    <a href="chat.html" class="floating-ai-btn hover-pulse" title="Pergunte ao Mindly Brain">
-        <i class="bi bi-robot"></i>
-    </a>
-
-    <!-- Scripts -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
-    <script src="knowledge_base.js"></script>
     <script src="theme.js"></script>
-    <script>
-        AOS.init({ duration: 800, once: true });
-
-        function askBrain() {
-            const input = document.getElementById('aiInput');
-            const output = document.getElementById('aiOutput');
-            const text = input.value.trim();
-
-            if (!text) return;
-
-            output.classList.remove('d-none');
-            output.innerHTML = '<em>Consultando base literária...</em>';
-
-            setTimeout(() => {
-                const response = buscarNaKnowledgeBase(text);
-                output.innerHTML = `<strong>Mindly Brain:</strong><br>${response || "Ainda estou expandindo meu conhecimento sobre este tópico de Linguagens. Tente perguntar sobre Modernismo ou Interpretação!"}`;
-            }, 600);
-        }
-
-        function searchSubjectIA(subject) {
-            document.getElementById('aiInput').value = `Resumo sobre ${subject}`;
-            askBrain();
-            document.querySelector('.ai-assistant-card').scrollIntoView({ behavior: 'smooth' });
-        }
+    <script type="module">
+        import { protegerRota, obterPerfilLocal, fazerLogout } from './auth.js';
+        await protegerRota();
+        const perfil = obterPerfilLocal();
+        document.getElementById('navUserName').innerText = perfil.nome || 'Estudante';
+        document.getElementById('navAvatar').src = perfil.fotoPerfil || perfil.photoURL || `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(perfil.nome || 'Alex')}`;
+        document.getElementById('btnNavLogout')?.addEventListener('click', () => fazerLogout());
     </script>
 </body>
 </html>

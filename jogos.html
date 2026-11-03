@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Central de Jogos & Desafios — Mindly</title>
+
+  <link rel="icon" href="assets/logo.png" type="image/png">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+
+  <script>
+    const temaSalvo = localStorage.getItem('theme');
+    const prefereDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const temaInicial = temaSalvo || (prefereDark ? 'dark' : 'light');
+    if (temaInicial === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+  </script>
+  <script src="security.js"></script>
+
+  <style>
+    .game-card-hub {
+      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-card);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .game-card-hub:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.15);
+      border-color: var(--primary-color);
+    }
+
+    .game-header-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+    }
+
+    .mascot-banner {
+      background: linear-gradient(135deg, rgba(255, 90, 54, 0.12) 0%, rgba(255, 138, 101, 0.05) 100%);
+      border: 1px solid rgba(255, 90, 54, 0.2);
+      border-left: 4px solid var(--primary-color) !important;
+      border-radius: var(--radius-md);
+    }
+
+    .octo-badge {
+      width: 64px;
+      height: 64px;
+      background: linear-gradient(135deg, #FF5A36, #FF8A65);
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 2rem;
+      box-shadow: 0 6px 16px rgba(255, 90, 54, 0.3);
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+
+    .octo-badge:hover {
+      transform: scale(1.06) rotate(4deg);
+    }
+
+    /* Estilos do Modal de Quiz e Roleta */
+    .quiz-option {
+      cursor: pointer;
+      border: 1px solid var(--border-color);
+      background: var(--bg-card);
+      border-radius: 8px;
+      padding: 0.85rem 1rem;
+      transition: all 0.2s ease;
+    }
+
+    .quiz-option:hover {
+      background: var(--bg-hover);
+      border-color: var(--primary-color);
+    }
+
+    .quiz-option.correct {
+      border-color: #10B981 !important;
+      background: rgba(16, 185, 129, 0.15) !important;
+      color: #10B981 !important;
+    }
+
+    .quiz-option.wrong {
+      border-color: #EF4444 !important;
+      background: rgba(239, 68, 68, 0.15) !important;
+      color: #EF4444 !important;
+    }
+
+    .category-filter-btn.active {
+      background-color: var(--primary-color) !important;
+      color: #ffffff !important;
+      border-color: var(--primary-color) !important;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Navbar Padronizada Mindly -->
+  <nav class="navbar navbar-expand-lg navbar-custom">
+    <div class="container-fluid" style="max-width: 1240px;">
+      <!-- Logo do Polvo Seguro: Clicar leva para dashboard.html sem deslogar -->
+      <a class="navbar-brand logo-container" href="dashboard.html" title="Mindly — Ir para Painel">
+        <img src="assets/logo.png" alt="Mindly Logo">
+      </a>
+
+      <!-- Botão Toggler Mobile -->
+      <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse"
+        data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Abrir navegação">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <!-- Links da Navegação -->
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav me-auto ms-lg-4 mt-3 mt-lg-0">
+          <li class="nav-item"><a class="nav-link" href="dashboard.html">Visão Geral</a></li>
+          <li class="nav-item"><a class="nav-link" href="materias.html">Disciplinas</a></li>
+          <li class="nav-item"><a class="nav-link" href="simulados.html">Simulados</a></li>
+          <li class="nav-item"><a class="nav-link" href="redacao-ia.html">Redação IA</a></li>
+          <li class="nav-item"><a class="nav-link" href="cronograma.html">Cronograma</a></li>
+          <li class="nav-item"><a class="nav-link" href="chat.html">Tutor Digital</a></li>
+          <li class="nav-item"><a class="nav-link" href="gamificacao.html">Gamificação</a></li>
+          <li class="nav-item"><a class="nav-link active" href="jogos.html">Jogos</a></li>
+        </ul>
+
+        <!-- Controles de Usuário & Tema -->
+        <div class="d-flex align-items-center auth-links gap-3 mt-3 mt-lg-0">
+          <button id="theme-toggle" title="Alternar Tema Claro/Escuro" aria-label="Alternar tema">
+            <i class="bi bi-moon-stars"></i>
+          </button>
+
+          <a href="perfil.html" class="user-badge d-flex align-items-center gap-2 text-decoration-none"
+            style="color: inherit;">
+            <img id="navAvatar" src="https://api.dicebear.com/7.x/avataaars/svg?seed=Alex" class="rounded-circle border"
+              width="34" height="34" alt="Avatar">
+            <div class="d-flex flex-column text-start">
+              <span class="user-name" id="navUserName">Estudante</span>
+              <span class="user-plan" id="badgePlano">Plano Gratuito</span>
+            </div>
+          </a>
+
+          <a href="perfil.html" class="btn btn-outline-custom btn-sm" title="Configurações da Conta">
+            <i class="bi bi-gear"></i>
+          </a>
+
+          <button id="btnNavLogout" class="btn btn-link text-muted p-0 text-decoration-none" title="Sair da Conta">
+            <i class="bi bi-box-arrow-right fs-5"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Conteúdo Principal -->
+  <main id="app-content" class="container py-4 animate-in" style="max-width: 1240px;">
+
+    <!-- Banner do Mascote Mindly -->
+    <div class="card border-0 shadow-sm p-4 mb-4 mascot-banner">
+      <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-4">
+        <div class="d-flex align-items-center gap-3">
+          <!-- Logo polvo seguro -->
+          <a href="dashboard.html" class="octo-badge text-decoration-none" title="Mascote Mindly — Ir para Painel">
+            <i class="bi bi-water"></i>
+          </a>
+          <div>
+            <div class="d-flex align-items-center gap-2 mb-1 flex-wrap">
+              <h2 class="h4 fw-bold mb-0 text-dark-emphasis">Central de Jogos Educativos</h2>
+              <span class="badge rounded-pill" style="background-color: var(--primary-color);">8 Modos Gamificados</span>
+            </div>
+            <p class="text-muted small mb-0">
+              Cada vitória acumula XP real no seu perfil, eleva seu nível na Gamificação e avança no ranking semanal.
+            </p>
+          </div>
+        </div>
+
+        <div class="d-flex gap-2 flex-wrap">
+          <a href="gamificacao.html" class="btn btn-outline-custom btn-sm">
+            <i class="bi bi-trophy me-1"></i> Ver Gamificação & Ranking
+          </a>
+          <button class="btn btn-solid btn-sm" onclick="iniciarJogoDireto('blitz')">
+            <i class="bi bi-play-circle-fill me-1"></i> Partida Rápida
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Barra de Estatísticas em Tempo Real Vinculadas à Gamificação -->
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-md-3">
+        <div class="card border-0 shadow-sm p-3 h-100" style="background-color: var(--bg-card); border-radius: var(--radius-md);">
+          <div class="text-muted small fw-semibold text-uppercase mb-1">XP Conquistado</div>
+          <div class="h3 fw-bold mb-0 text-warning" id="live-user-xp">-- XP</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="card border-0 shadow-sm p-3 h-100" style="background-color: var(--bg-card); border-radius: var(--radius-md);">
+          <div class="text-muted small fw-semibold text-uppercase mb-1">Nível de Mestria</div>
+          <div class="h3 fw-bold mb-0 text-primary" id="live-user-level">Nível --</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="card border-0 shadow-sm p-3 h-100" style="background-color: var(--bg-card); border-radius: var(--radius-md);">
+          <div class="text-muted small fw-semibold text-uppercase mb-1">Partidas Jogadas</div>
+          <div class="h3 fw-bold mb-0 text-success" id="live-user-matches">0</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="card border-0 shadow-sm p-3 h-100" style="background-color: var(--bg-card); border-radius: var(--radius-md);">
+          <div class="text-muted small fw-semibold text-uppercase mb-1">Ofensiva de Estudos</div>
+          <div class="h3 fw-bold mb-0" style="color: var(--primary-color);" id="live-user-streak">-- Dias</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Barra de Filtros por Categoria -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3 gap-2">
+      <h3 class="h5 fw-bold mb-0 text-dark-emphasis">
+        <i class="bi bi-controller me-2" style="color: var(--primary-color);"></i>Catálogo Completo de Jogos
+      </h3>
+      <div class="d-flex gap-2 pb-2 pb-md-0" id="filtroCategorias" style="overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; white-space: nowrap;">
+        <button class="btn btn-sm btn-outline-custom category-filter-btn active flex-shrink-0" data-categoria="todos">Todos</button>
+        <button class="btn btn-sm btn-outline-custom category-filter-btn flex-shrink-0" data-categoria="Geral">Geral</button>
+        <button class="btn btn-sm btn-outline-custom category-filter-btn flex-shrink-0" data-categoria="Redação">Redação</button>
+        <button class="btn btn-sm btn-outline-custom category-filter-btn flex-shrink-0" data-categoria="Exatas">Exatas</button>
+        <button class="btn btn-sm btn-outline-custom category-filter-btn flex-shrink-0" data-categoria="Humanas">Humanas</button>
+        <button class="btn btn-sm btn-outline-custom category-filter-btn flex-shrink-0" data-categoria="Linguagens">Linguagens</button>
+        <button class="btn btn-sm btn-outline-custom category-filter-btn flex-shrink-0" data-categoria="Natureza">Natureza</button>
+      </div>
+    </div>
+
+    <!-- Grid com Todos os Jogos Gerados Dinamicamente -->
+    <div class="row g-4 mb-5" id="gridJogosContainer">
+      <!-- Injetado via mindly-games-engine.js -->
+    </div>
+
+  </main>
+
+  <!-- Modal Interativo do Jogo -->
+  <div class="modal fade" id="modalJogoInterativo" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content" style="background-color: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md);">
+        <div class="modal-header border-bottom" style="border-color: var(--border-color) !important;">
+          <h5 class="modal-title fw-bold text-dark-emphasis" id="modalJogoTitulo">Mindly Game</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar" id="btnFecharModalTopo"></button>
+        </div>
+        <div class="modal-body p-4" id="modalJogoBody">
+          <!-- Conteúdo dinâmico das perguntas ou roleta -->
+        </div>
+        <div class="modal-footer border-top" style="border-color: var(--border-color) !important;">
+          <button type="button" class="btn btn-outline-custom btn-sm" data-bs-dismiss="modal" id="btnSairModal">Encerrar Partida</button>
+          <button type="button" class="btn btn-solid btn-sm" id="btnModalAvancar" style="display: none;">Próxima Questão</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts Padronizados Mindly -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="theme.js"></script>
+  <script src="antigravity-engine.js"></script>
+  <script type="module">
+    import { protegerRota, obterPerfilLocal, fazerLogout } from './auth.js';
+    import { CATALOGO_JOGOS, BANCO_PERGUNTAS, calcularNivelPorXP, adicionarPontuacaoJogo } from './mindly-games-engine.js';
+
+    let estadoPartida = {
+      jogoAtivo: null,
+      indicePergunta: 0,
+      perguntas: [],
+      pontosGanhos: 0,
+      respostasCertas: 0
+    };
+
+    let modalInstance = null;
+
+    // Renderiza o grid de jogos
+    function renderizarGrid(categoria = 'todos') {
+      const container = document.getElementById('gridJogosContainer');
+      if (!container) return;
+
+      const filtrados = categoria === 'todos'
+        ? CATALOGO_JOGOS
+        : CATALOGO_JOGOS.filter(j => j.categoria === categoria);
+
+      container.innerHTML = filtrados.map(jogo => `
+        <div class="col-md-6 col-lg-3">
+          <div class="card h-100 game-card-hub shadow-sm">
+            <div class="p-4 d-flex flex-column h-100">
+              <div class="d-flex justify-content-between align-items-start mb-3">
+                <div class="game-header-icon ${jogo.corIcone}">
+                  <i class="bi ${jogo.icone}"></i>
+                </div>
+                <span class="badge ${jogo.badgeClass}">${jogo.badge}</span>
+              </div>
+              <h4 class="h6 fw-bold mb-1 text-dark-emphasis">${jogo.nome}</h4>
+              <p class="text-muted small flex-grow-1">${jogo.descricao}</p>
+              <div class="d-flex align-items-center justify-content-between pt-3 border-top mt-auto" style="border-color: var(--border-color) !important;">
+                <span class="text-warning small fw-semibold"><i class="bi bi-star-fill me-1"></i>+${jogo.xpPorQuestao} XP</span>
+                <button class="btn ${jogo.id === 'roleta' ? 'btn-outline-custom' : 'btn-solid'} btn-sm" onclick="iniciarJogoDireto('${jogo.id}')">
+                  ${jogo.id === 'roleta' ? 'Girar' : 'Jogar Agora'}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Função global acessível via inline onclick
+    window.iniciarJogoDireto = function(jogoId) {
+      const jogo = CATALOGO_JOGOS.find(j => j.id === jogoId) || CATALOGO_JOGOS[0];
+      const modalEl = document.getElementById('modalJogoInterativo');
+      modalInstance = new bootstrap.Modal(modalEl);
+
+      if (jogo.id === 'roleta') {
+        executarRoleta(jogo);
+      } else {
+        executarQuiz(jogo);
+      }
+
+      modalInstance.show();
+    };
+
+    function executarRoleta(jogo) {
+      document.getElementById('modalJogoTitulo').textContent = jogo.nome;
+      const body = document.getElementById('modalJogoBody');
+      const btnAvancar = document.getElementById('btnModalAvancar');
+      btnAvancar.style.display = 'none';
+
+      body.innerHTML = `
+        <div class="text-center py-4">
+          <div class="mb-3 display-4 text-warning">
+            <i class="bi bi-arrow-repeat d-inline-block" id="roletaIcone" style="transition: transform 1.5s cubic-bezier(0.2, 0.8, 0.2, 1);"></i>
+          </div>
+          <h5 class="fw-bold text-dark-emphasis mb-2">Roleta Diária da Sorte</h5>
+          <p class="text-muted small mb-4">Gire a roleta e ganhe bônus de XP instantâneo para alavancar na Gamificação!</p>
+          <button class="btn btn-solid px-4 py-2" id="btnGirarAgora">
+            <i class="bi bi-play-circle-fill me-1"></i> Girar Agora!
+          </button>
+        </div>
+      `;
+
+      document.getElementById('btnGirarAgora').onclick = async () => {
+        const icone = document.getElementById('roletaIcone');
+        const btn = document.getElementById('btnGirarAgora');
+        btn.disabled = true;
+        icone.style.transform = 'rotate(1080deg)';
+
+        setTimeout(async () => {
+          const premios = [100, 150, 200, 250];
+          const sorteio = premios[Math.floor(Math.random() * premios.length)];
+
+          await adicionarPontuacaoJogo('roleta', sorteio);
+          atualizarUIComPerfil();
+
+          body.innerHTML = `
+            <div class="text-center py-4 animate-in">
+              <i class="bi bi-gift-fill text-warning display-4 mb-3 d-inline-block"></i>
+              <h4 class="fw-bold text-dark-emphasis">Sensacional!</h4>
+              <p class="text-muted small mb-3">Você faturou um bônus especial:</p>
+              <div class="badge bg-success-subtle text-success border border-success-subtle p-2 fs-6 mb-3">
+                +${sorteio} XP Adicionados na Gamificação!
+              </div>
+              <p class="text-muted" style="font-size: 0.8rem;">Volte amanhã para rodar novamente!</p>
+            </div>
+          `;
+        }, 1600);
+      };
+    }
+
+    function executarQuiz(jogo) {
+      estadoPartida.jogoAtivo = jogo;
+      estadoPartida.perguntas = BANCO_PERGUNTAS[jogo.id] || BANCO_PERGUNTAS.blitz;
+      estadoPartida.indicePergunta = 0;
+      estadoPartida.pontosGanhos = 0;
+      estadoPartida.respostasCertas = 0;
+
+      document.getElementById('modalJogoTitulo').textContent = jogo.nome;
+      renderizarQuestaoQuiz();
+    }
+
+    function renderizarQuestaoQuiz() {
+      const q = estadoPartida.perguntas[estadoPartida.indicePergunta];
+      if (!q) {
+        finalizarQuiz();
+        return;
+      }
+
+      const body = document.getElementById('modalJogoBody');
+      const btnAvancar = document.getElementById('btnModalAvancar');
+      btnAvancar.style.display = 'none';
+
+      body.innerHTML = `
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <span class="badge bg-primary-subtle text-primary border border-primary-subtle">
+            Questão ${estadoPartida.indicePergunta + 1} de ${estadoPartida.perguntas.length}
+          </span>
+          <span class="text-warning small fw-bold"><i class="bi bi-star-fill me-1"></i>+${estadoPartida.jogoAtivo.xpPorQuestao} XP</span>
+        </div>
+        <h6 class="fw-bold mb-3 text-dark-emphasis">${q.pergunta}</h6>
+        <div class="d-flex flex-column gap-2" id="opcoesQuizContainer">
+          ${q.opcoes.map((op, idx) => `
+            <div class="quiz-option text-dark-emphasis" data-idx="${idx}">
+              <strong>${String.fromCharCode(65 + idx)})</strong> ${op}
+            </div>
+          `).join('')}
+        </div>
+        <div id="feedbackQuiz" class="mt-3 small" style="display: none;"></div>
+      `;
+
+      document.querySelectorAll('.quiz-option').forEach(el => {
+        el.onclick = () => {
+          const idx = parseInt(el.getAttribute('data-idx'), 10);
+          responderQuestao(idx);
+        };
+      });
+    }
+
+    async function responderQuestao(indiceEscolhido) {
+      const q = estadoPartida.perguntas[estadoPartida.indicePergunta];
+      const opcoes = document.querySelectorAll('.quiz-option');
+      opcoes.forEach(op => op.onclick = null);
+
+      const feedback = document.getElementById('feedbackQuiz');
+      feedback.style.display = 'block';
+
+      if (indiceEscolhido === q.correta) {
+        opcoes[indiceEscolhido].classList.add('correct');
+        feedback.innerHTML = `<span class="text-success fw-bold"><i class="bi bi-check-circle me-1"></i>Correto!</span> ${q.explicacao}`;
+        estadoPartida.pontosGanhos += estadoPartida.jogoAtivo.xpPorQuestao;
+        estadoPartida.respostasCertas++;
+      } else {
+        opcoes[indiceEscolhido].classList.add('wrong');
+        opcoes[q.correta].classList.add('correct');
+        feedback.innerHTML = `<span class="text-danger fw-bold"><i class="bi bi-x-circle me-1"></i>Incorreto!</span> ${q.explicacao}`;
+      }
+
+      const btnAvancar = document.getElementById('btnModalAvancar');
+      btnAvancar.style.display = 'inline-block';
+      btnAvancar.onclick = () => {
+        estadoPartida.indicePergunta++;
+        renderizarQuestaoQuiz();
+      };
+    }
+
+    async function finalizarQuiz() {
+      const body = document.getElementById('modalJogoBody');
+      const btnAvancar = document.getElementById('btnModalAvancar');
+      btnAvancar.style.display = 'none';
+
+      // Persiste pontuação vinculada diretamente à Gamificação
+      if (estadoPartida.pontosGanhos > 0) {
+        await adicionarPontuacaoJogo(estadoPartida.jogoAtivo.id, estadoPartida.pontosGanhos);
+      }
+      atualizarUIComPerfil();
+
+      body.innerHTML = `
+        <div class="text-center py-4">
+          <i class="bi bi-trophy-fill text-warning display-4 mb-3 d-inline-block"></i>
+          <h4 class="fw-bold text-dark-emphasis">Partida Concluída!</h4>
+          <p class="text-muted small mb-2">
+            Você acertou ${estadoPartida.respostasCertas} de ${estadoPartida.perguntas.length} questões.
+          </p>
+          <div class="badge bg-success-subtle text-success border border-success-subtle p-2 fs-6 mb-3">
+            +${estadoPartida.pontosGanhos} XP Conquistados na Gamificação!
+          </div>
+          <p class="text-muted" style="font-size: 0.8rem;">
+            Pontuação atualizada automaticamente no seu Ranking e Painel de Gamificação.
+          </p>
+        </div>
+      `;
+    }
+
+    function atualizarUIComPerfil() {
+      const perfil = obterPerfilLocal();
+      if (!perfil) return;
+
+      const xp = perfil.xpTotal || (perfil.simuladosRealizados || 0) * 150;
+      const statusNivel = calcularNivelPorXP(xp);
+
+      const elXp = document.getElementById('live-user-xp');
+      const elNivel = document.getElementById('live-user-level');
+      const elMatches = document.getElementById('live-user-matches');
+      const elStreak = document.getElementById('live-user-streak');
+      const elNavNome = document.getElementById('navUserName');
+      const elPlano = document.getElementById('badgePlano');
+
+      if (elXp) elXp.textContent = `${xp.toLocaleString('pt-BR')} XP`;
+      if (elNivel) elNivel.textContent = `Nível ${statusNivel.nivel}`;
+      if (elMatches) elMatches.textContent = String(perfil.jogosPartidasRealizadas || 0);
+      if (elStreak) elStreak.textContent = `${perfil.ofensivaDias || 1} Dia${(perfil.ofensivaDias || 1) > 1 ? 's' : ''}`;
+      if (elNavNome) elNavNome.textContent = perfil.nome || 'Estudante';
+      if (elPlano && perfil.plano) elPlano.textContent = `Plano ${perfil.plano}`;
+
+      const avatarSeed = encodeURIComponent(perfil.nome || 'Estudante');
+      const avatarUrl = perfil.fotoPerfil || `https://api.dicebear.com/7.x/avataaars/svg?seed=${avatarSeed}`;
+      const navAv = document.getElementById('navAvatar');
+      if (navAv) navAv.src = avatarUrl;
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      await protegerRota();
+      renderizarGrid('todos');
+      atualizarUIComPerfil();
+
+      // Configura os botões de filtro de categoria
+      document.querySelectorAll('.category-filter-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          document.querySelectorAll('.category-filter-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          const cat = btn.getAttribute('data-categoria');
+          renderizarGrid(cat);
+        });
+      });
+
+      const btnLogout = document.getElementById('btnNavLogout');
+      if (btnLogout) {
+        btnLogout.addEventListener('click', async (e) => {
+          e.preventDefault();
+          await fazerLogout();
+        });
+      }
+    });
+  </script>
+</body>
+
+</html>

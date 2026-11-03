@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Redefinir Senha — Mindly</title>
+    <meta name="description" content="Crie uma nova senha para sua conta Mindly.">
+    <meta http-equiv="X-Content-Type-Options" content="nosniff">
+
+    <link rel="icon" href="assets/logo.png" type="image/png">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+
+    <script>
+        const temaSalvo = localStorage.getItem('theme');
+        const prefereDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if ((temaSalvo || (prefereDark ? 'dark' : 'light')) === 'dark')
+            document.documentElement.setAttribute('data-theme', 'dark');
+    </script>
+    <script src="security.js"></script>
+
+    <style>
+        /* Etapas visuais */
+        .step { display: none; }
+        .step.active { display: block; }
+
+        /* Medidor de força de senha */
+        .strength-bar {
+            height: 4px;
+            border-radius: 99px;
+            background: var(--border-color);
+            overflow: hidden;
+            transition: background 0.3s ease;
+        }
+        .strength-fill {
+            height: 100%;
+            width: 0%;
+            border-radius: 99px;
+            transition: width 0.4s ease, background 0.3s ease;
+        }
+
+        /* Ícone de status do campo */
+        .input-wrapper { position: relative; }
+        .input-icon {
+            position: absolute;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1rem;
+            pointer-events: none;
+            transition: opacity 0.2s;
+        }
+
+        /* Animação de sucesso */
+        @keyframes popIn {
+            0%   { transform: scale(0.5); opacity: 0; }
+            70%  { transform: scale(1.1); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .success-icon { animation: popIn 0.5s cubic-bezier(0.16,1,0.3,1) forwards; }
+
+        /* Requisitos de senha */
+        .req-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            transition: color 0.2s;
+        }
+        .req-item.ok { color: #059669; }
+        .req-item i { font-size: 0.75rem; }
+    </style>
+</head>
+
+<body>
+<div class="auth-wrapper">
+        <!-- Sidebar -->
+        <div class="auth-sidebar">
+            <div>
+                <a href="index.html">
+                    <img src="assets/logo.png" alt="Mindly Logo" style="height: 38px;">
+                </a>
+            </div>
+
+            <div class="my-auto py-5" style="max-width: 480px;">
+                <h1 class="display-6 fw-bold text-white mb-3">Crie uma nova senha segura.</h1>
+                <p class="text-light opacity-75 fs-6 mb-4">
+                    Sua nova senha deve ter pelo menos 8 caracteres, com letras maiúsculas, minúsculas, números e um símbolo.
+                </p>
+                <div class="p-3 rounded-3" style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);">
+                    <div class="d-flex align-items-center gap-2 mb-1">
+                        <i class="bi bi-shield-lock" style="color: #10B981;"></i>
+                        <span class="text-white small fw-semibold">Dicas de segurança</span>
+                    </div>
+                    <ul class="text-light opacity-60 small mb-0 ps-3">
+                        <li>Não reutilize senhas de outros serviços</li>
+                        <li>Nunca compartilhe sua senha com ninguém</li>
+                        <li>Use um gerenciador de senhas</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="text-light opacity-50 small">
+                &copy; 2026 Mindly. Todos os direitos reservados.
+            </div>
+        </div>
+
+        <!-- Formulário -->
+        <div class="auth-form-container">
+            <div class="auth-form">
+
+                <!-- ETAPA 1: Link inválido/expirado -->
+                <div class="step" id="stepErro">
+                    <div class="text-center py-4">
+                        <div class="mb-4" style="font-size: 3.5rem; color: #EF4444;">
+                            <i class="bi bi-exclamation-circle"></i>
+                        </div>
+                        <h2 class="h4 fw-bold mb-2">Link inválido ou expirado</h2>
+                        <p class="text-muted small mb-4">
+                            Este link de redefinição de senha não é mais válido.<br>
+                            Links expiram após 1 hora por segurança.
+                        </p>
+                        <a href="login.html" class="btn btn-solid w-100 py-2 mb-3">
+                            <i class="bi bi-arrow-left me-2"></i>Voltar ao login
+                        </a>
+                        <button type="button" class="btn btn-outline-secondary w-100 py-2 small" id="btnReenviar">
+                            Reenviar e-mail de recuperação
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ETAPA 2: Formulário de nova senha -->
+                <div class="step" id="stepForm">
+                    <div class="mb-4">
+                        <a href="login.html" class="text-muted small d-inline-flex align-items-center gap-1 mb-3">
+                            <i class="bi bi-arrow-left"></i> Voltar ao login
+                        </a>
+                        <h2 class="h3 fw-bold mb-1">Nova senha</h2>
+                        <p class="text-muted small">Crie uma senha forte para proteger sua conta.</p>
+                    </div>
+
+                    <!-- Alerta de erro -->
+                    <div id="alertaErro" class="d-none p-3 mb-3 rounded-3 small"
+                         style="background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.3); color: #EF4444;">
+                        <i class="bi bi-exclamation-circle me-1"></i>
+                        <span id="erroMsg">Erro ao redefinir senha.</span>
+                    </div>
+
+                    <form id="formRedefinir" novalidate>
+                        <!-- Nova senha -->
+                        <div class="mb-2">
+                            <label class="form-label small fw-semibold text-muted" for="inputNovaSenha">Nova senha</label>
+                            <div class="input-wrapper">
+                                <input type="password" class="form-control-custom pe-5"
+                                       id="inputNovaSenha" placeholder="Mínimo 8 caracteres" required autocomplete="new-password">
+                                <button type="button" class="position-absolute end-0 top-50 translate-middle-y border-0 bg-transparent me-3 text-muted"
+                                        id="toggleNova" tabindex="-1" style="pointer-events: all;">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Medidor de força -->
+                        <div class="mb-3">
+                            <div class="d-flex gap-1 mb-1">
+                                <div class="strength-bar flex-fill"><div class="strength-fill" id="bar1"></div></div>
+                                <div class="strength-bar flex-fill"><div class="strength-fill" id="bar2"></div></div>
+                                <div class="strength-bar flex-fill"><div class="strength-fill" id="bar3"></div></div>
+                                <div class="strength-bar flex-fill"><div class="strength-fill" id="bar4"></div></div>
+                            </div>
+                            <span id="labelForca" class="small" style="font-weight: 500;"></span>
+
+                            <!-- Requisitos -->
+                            <div class="d-flex flex-wrap gap-2 mt-2">
+                                <div class="req-item" id="req-len"><i class="bi bi-circle-fill"></i> 8+ caracteres</div>
+                                <div class="req-item" id="req-upper"><i class="bi bi-circle-fill"></i> Maiúscula</div>
+                                <div class="req-item" id="req-num"><i class="bi bi-circle-fill"></i> Número</div>
+                                <div class="req-item" id="req-sym"><i class="bi bi-circle-fill"></i> Símbolo</div>
+                            </div>
+                        </div>
+
+                        <!-- Confirmar senha -->
+                        <div class="mb-4">
+                            <label class="form-label small fw-semibold text-muted" for="inputConfirmar">Confirmar senha</label>
+                            <div class="input-wrapper">
+                                <input type="password" class="form-control-custom pe-5"
+                                       id="inputConfirmar" placeholder="Repita a senha" required autocomplete="new-password">
+                                <button type="button" class="position-absolute end-0 top-50 translate-middle-y border-0 bg-transparent me-3 text-muted"
+                                        id="toggleConfirmar" tabindex="-1" style="pointer-events: all;">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                            </div>
+                            <div class="small text-danger mt-1 d-none" id="erroConfirmar">
+                                <i class="bi bi-x-circle me-1"></i>As senhas não coincidem.
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-solid w-100 py-2" id="btnRedefinir">
+                            <span id="btnTexto"><i class="bi bi-lock me-2"></i>Salvar nova senha</span>
+                            <span id="btnSpinner" class="d-none">
+                                <span class="spinner-border spinner-border-sm me-2"></span>Salvando...
+                            </span>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- ETAPA 3: Sucesso -->
+                <div class="step" id="stepSucesso">
+                    <div class="text-center py-4">
+                        <div class="success-icon mb-4 mx-auto d-flex align-items-center justify-content-center rounded-circle"
+                             style="width: 80px; height: 80px; background: rgba(5,150,105,0.1); color: #059669; font-size: 2.5rem;">
+                            <i class="bi bi-check-lg"></i>
+                        </div>
+                        <h2 class="h4 fw-bold mb-2">Senha redefinida!</h2>
+                        <p class="text-muted small mb-4">
+                            Sua senha foi atualizada com sucesso.<br>
+                            Você já pode entrar na sua conta.
+                        </p>
+                        <a href="login.html" class="btn btn-solid w-100 py-2">
+                            <i class="bi bi-box-arrow-in-right me-2"></i>Ir para o login
+                        </a>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script type="module">
+        import { auth } from './firebase-config.js';
+        import { MindlyDialog } from './js/components/modal-overlay.js';
+        import {
+            verifyPasswordResetCode,
+            confirmPasswordReset,
+            sendPasswordResetEmail
+        } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+
+        // ── Helpers de UI ──────────────────────────────────────────────
+        function mostrarStep(id) {
+            document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+        }
+
+        function mostrarErro(msg) {
+            document.getElementById('erroMsg').textContent = msg;
+            document.getElementById('alertaErro').classList.remove('d-none');
+        }
+        function ocultarErro() {
+            document.getElementById('alertaErro').classList.add('d-none');
+        }
+
+        function setBtnLoading(loading) {
+            document.getElementById('btnRedefinir').disabled = loading;
+            document.getElementById('btnTexto').classList.toggle('d-none', loading);
+            document.getElementById('btnSpinner').classList.toggle('d-none', !loading);
+        }
+
+        function traduzirErro(code) {
+            const map = {
+                'auth/expired-action-code':  'Link expirado. Solicite um novo e-mail de recuperação.',
+                'auth/invalid-action-code':  'Link inválido. Use o link mais recente enviado ao seu e-mail.',
+                'auth/user-disabled':        'Conta desativada. Entre em contato com o suporte.',
+                'auth/user-not-found':       'Usuário não encontrado.',
+                'auth/weak-password':        'Senha muito fraca. Use ao menos 8 caracteres com letras, número e símbolo.',
+                'auth/network-request-failed': 'Erro de conexão. Verifique sua internet.',
+                'auth/too-many-requests':    'Muitas tentativas. Aguarde alguns minutos.',
+            };
+            return map[code] || 'Erro inesperado. Tente novamente.';
+        }
+
+        // ── Extrair parâmetros da URL do Firebase ──────────────────────
+        const params = new URLSearchParams(window.location.search);
+        const mode   = params.get('mode');
+        const oobCode = params.get('oobCode');
+        // email salvo para uso no reenvio
+        let emailParaReenvio = params.get('email') || '';
+
+        // Só trata modo resetPassword; outros modos redirecionam para login
+        if (mode !== 'resetPassword' || !oobCode) {
+            mostrarStep('stepErro');
+        } else {
+            // Valida o código antes de mostrar o formulário
+            try {
+                emailParaReenvio = await verifyPasswordResetCode(auth, oobCode);
+                mostrarStep('stepForm');
+            } catch (err) {
+                mostrarStep('stepErro');
+            }
+        }
+
+        // ── Toggle visibilidade de senha ───────────────────────────────
+        function setupToggle(btnId, inputId) {
+            document.getElementById(btnId).addEventListener('click', () => {
+                const input = document.getElementById(inputId);
+                const icon  = document.querySelector(`#${btnId} i`);
+                input.type  = input.type === 'password' ? 'text' : 'password';
+                icon.className = input.type === 'password' ? 'bi bi-eye' : 'bi bi-eye-slash';
+            });
+        }
+        setupToggle('toggleNova', 'inputNovaSenha');
+        setupToggle('toggleConfirmar', 'inputConfirmar');
+
+        // ── Medidor de força de senha ──────────────────────────────────
+        const cores  = ['#EF4444', '#F59E0B', '#3B82F6', '#059669'];
+        const labels = ['Muito fraca', 'Razoável', 'Boa', 'Forte'];
+        const reqs = {
+            'req-len':   s => s.length >= 8,
+            'req-upper': s => /[A-Z]/.test(s),
+            'req-num':   s => /\d/.test(s),
+            'req-sym':   s => /[^A-Za-z0-9]/.test(s),
+        };
+
+        document.getElementById('inputNovaSenha').addEventListener('input', function () {
+            const s = this.value;
+            let score = 0;
+
+            for (const [id, test] of Object.entries(reqs)) {
+                const ok = test(s);
+                if (ok) score++;
+                const el = document.getElementById(id);
+                el.classList.toggle('ok', ok);
+                el.querySelector('i').className = ok ? 'bi bi-check-circle-fill' : 'bi bi-circle-fill';
+            }
+
+            const bars = ['bar1','bar2','bar3','bar4'];
+            bars.forEach((id, i) => {
+                const fill = document.getElementById(id);
+                fill.style.width  = i < score ? '100%' : '0%';
+                fill.style.background = cores[score - 1] || '';
+            });
+
+            const lbl = document.getElementById('labelForca');
+            lbl.textContent = s.length > 0 ? `Força: ${labels[score - 1] || 'Muito fraca'}` : '';
+            lbl.style.color = cores[score - 1] || '';
+        });
+
+        // ── Validação de confirmação em tempo real ─────────────────────
+        document.getElementById('inputConfirmar').addEventListener('input', function () {
+            const nova = document.getElementById('inputNovaSenha').value;
+            const erroEl = document.getElementById('erroConfirmar');
+            if (this.value && this.value !== nova) {
+                erroEl.classList.remove('d-none');
+            } else {
+                erroEl.classList.add('d-none');
+            }
+        });
+
+        // ── Submit: redefinir senha ────────────────────────────────────
+        document.getElementById('formRedefinir').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            ocultarErro();
+
+            const nova      = document.getElementById('inputNovaSenha').value;
+            const confirmar = document.getElementById('inputConfirmar').value;
+
+            // Validação client-side
+            const allReqs = Object.values(reqs).every(test => test(nova));
+            if (!allReqs) {
+                mostrarErro('A senha não atende aos requisitos mínimos de segurança.');
+                return;
+            }
+            if (nova !== confirmar) {
+                document.getElementById('erroConfirmar').classList.remove('d-none');
+                return;
+            }
+
+            setBtnLoading(true);
+            try {
+                await confirmPasswordReset(auth, oobCode, nova);
+                mostrarStep('stepSucesso');
+            } catch (err) {
+                mostrarErro(traduzirErro(err.code));
+                setBtnLoading(false);
+            }
+        });
+
+        // ── Reenviar e-mail de recuperação ────────────────────────────
+        document.getElementById('btnReenviar').addEventListener('click', async () => {
+            const btn = document.getElementById('btnReenviar');
+            if (!emailParaReenvio) {
+                // Pede o e-mail via dialog acessível se não disponível na URL
+                const digitar = await MindlyDialog.prompt('Digite seu e-mail para reenviar o link de recuperação:', '', 'Reenviar E-mail');
+                if (!digitar) return;
+                emailParaReenvio = digitar.trim();
+            }
+            btn.disabled = true;
+            btn.textContent = 'Enviando...';
+            try {
+                await sendPasswordResetEmail(auth, emailParaReenvio);
+                btn.textContent = `E-mail reenviado para ${emailParaReenvio}`;
+            } catch (err) {
+                btn.disabled = false;
+                btn.textContent = 'Reenviar e-mail de recuperação';
+                MindlyDialog.alert(traduzirErro(err.code), 'Erro ao reenviar');
+            }
+        });
+    </script>
+</body>
+</html>

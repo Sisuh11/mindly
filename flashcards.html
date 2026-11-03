@@ -1,414 +1,223 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Flashcards de Elite - Mindly</title>
-    <!-- Favicon -->
+    <title>Flashcards Ativos — Mindly</title>
+    
     <link rel="icon" href="assets/logo.png" type="image/png">
-    
-    <!-- Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    
-    <!-- CSS Dependencies -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
-    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
 
-    <!-- Theme Control -->
     <script>
         const temaSalvo = localStorage.getItem('theme');
         const prefereDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
         const temaInicial = temaSalvo || (prefereDark ? 'dark' : 'light');
-        if (temaInicial === 'dark') {
-            document.documentElement.setAttribute('data-theme', 'dark');
-        }
-
-        // Proteção de Rota (Simulação de Login)
-        document.addEventListener('DOMContentLoaded', () => {
-            const userLogged = localStorage.getItem('mindly_user_logged');
-            if(userLogged !== 'Alex') {
-                window.location.href = 'login.html';
-            }
-        });
+        if (temaInicial === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
     </script>
 
     <style>
-        :root {
-            --card-width: 450px;
-            --card-height: 320px;
-        }
-
-        body {
-            background-color: var(--bg-light);
-            overflow-x: hidden;
-        }
-
-        /* --- Header & Stats --- */
-        .stats-bar {
-            background: var(--card-bg);
+        .flashcard-box {
+            background: var(--bg-card);
             border: 1px solid var(--border-color);
-            border-radius: 15px;
-            padding: 1rem 2rem;
-            display: flex;
-            justify-content: space-around;
-            align-items: center;
-            margin-bottom: 3rem;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
-        }
-
-        .stat-item {
-            text-align: center;
-        }
-
-        .stat-value {
-            display: block;
-            font-size: 1.5rem;
-            font-weight: 800;
-            color: var(--primary-color);
-        }
-
-        .stat-label {
-            font-size: 0.75rem;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            color: var(--text-muted);
-            font-weight: 600;
-        }
-
-        /* --- Flashcard Stack Engine --- */
-        .flashcard-container {
-            position: relative;
-            width: var(--card-width);
-            height: var(--card-height);
-            margin: 0 auto 4rem;
-            perspective: 1500px;
-        }
-
-        .flashcard-stack-bg {
-            position: absolute;
-            top: 10px;
-            left: 10px;
-            width: 100%;
-            height: 100%;
-            background: var(--card-bg);
-            border: 1px solid var(--border-color);
-            border-radius: 24px;
-            z-index: 1;
-            transform: rotate(-2deg);
-            opacity: 0.5;
-        }
-
-        .flashcard {
-            position: relative;
-            width: 100%;
-            height: 100%;
-            transform-style: preserve-3d;
-            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
-            cursor: pointer;
-            z-index: 2;
-        }
-
-        .flashcard.flipped {
-            transform: rotateY(180deg);
-        }
-
-        .card-face {
-            position: absolute;
-            width: 100%;
-            height: 100%;
-            backface-visibility: hidden;
-            border-radius: 24px;
+            border-radius: var(--radius-xl);
+            min-height: 280px;
             display: flex;
             flex-direction: column;
-            align-items: center;
             justify-content: center;
-            padding: 2.5rem;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
-            border: 1px solid var(--border-color);
+            align-items: center;
+            padding: 3rem 2rem;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            box-shadow: var(--shadow-sm);
             text-align: center;
         }
 
-        .card-front {
-            background: var(--card-bg);
-            color: var(--text-main);
-        }
-
-        .card-back {
-            background: linear-gradient(135deg, var(--primary-color), #2196F3);
-            color: white;
-            transform: rotateY(180deg);
-        }
-
-        .card-tag {
-            position: absolute;
-            top: 2rem;
-            left: 2rem;
-            background: rgba(var(--primary-rgb, 239, 68, 35), 0.1);
-            color: var(--primary-color);
-            padding: 0.4rem 1rem;
-            border-radius: 50px;
-            font-size: 0.75rem;
-            font-weight: 800;
-            text-transform: uppercase;
-        }
-
-        .card-back .card-tag {
-            background: rgba(255,255,255,0.2);
-            color: white;
-        }
-
-        .card-content {
-            font-size: 1.4rem;
-            font-weight: 600;
-            line-height: 1.4;
-        }
-
-        /* --- Controls --- */
-        .difficulty-controls {
-            display: flex;
-            justify-content: center;
-            gap: 1rem;
-            opacity: 0;
-            transform: translateY(20px);
-            transition: all 0.3s ease;
-            pointer-events: none;
-        }
-
-        .difficulty-controls.visible {
-            opacity: 1;
-            transform: translateY(0);
-            pointer-events: all;
-        }
-
-        .btn-diff {
-            border: none;
-            padding: 0.8rem 1.8rem;
-            border-radius: 12px;
-            font-weight: 700;
-            transition: all 0.2s;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .btn-diff:hover { transform: translateY(-3px); }
-
-        .btn-hard { background: #fee2e2; color: #ef4444; }
-        .btn-medium { background: #fef3c7; color: #d97706; }
-        .btn-easy { background: #dcfce7; color: #16a34a; }
-
-        /* --- Animations --- */
-        @keyframes slideNext {
-            0% { transform: translate(0, 0) rotate(0deg); opacity: 1; }
-            50% { transform: translate(200%, -50%) rotate(20deg); opacity: 0; }
-            51% { transform: translate(-200%, 50%) rotate(-20deg); opacity: 0; }
-            100% { transform: translate(0, 0) rotate(0deg); opacity: 1; }
-        }
-
-        .animate-next { animation: slideNext 0.6s cubic-bezier(0.4, 0, 0.2, 1); }
-
-        /* --- Desktop Responsive --- */
-        @media (max-width: 576px) {
-            :root {
-                --card-width: 90vw;
-                --card-height: 350px;
-            }
+        .flashcard-box:hover {
+            border-color: var(--primary-color);
+            box-shadow: var(--shadow-md);
         }
     </style>
+    <script src="security.js"></script>
 </head>
-<body>
 
-    <!-- NAVBAR -->
+<body>
+    <!-- Navbar -->
     <nav class="navbar navbar-expand-lg navbar-custom">
-        <div class="container-fluid" style="max-width: 1300px;">
+        <div class="container-fluid" style="max-width: 1240px;">
             <a class="navbar-brand logo-container" href="dashboard.html">
                 <img src="assets/logo.png" alt="Mindly Logo">
             </a>
-            <div class="ms-auto d-flex align-items-center auth-links">
-                <a href="dashboard.html" class="btn btn-outline-secondary btn-sm rounded-pill me-3">
-                    <i class="bi bi-arrow-left"></i> Sair da Revisão
-                </a>
-                <a href="perfil.html" class="d-flex align-items-center text-decoration-none me-3">
-                    <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Alex" alt="Avatar" class="rounded-circle border border-2 border-primary me-2" width="35" height="35">
-                    <span class="fw-bold small d-none d-lg-inline" style="color: var(--text-main);">Alex</span>
-                </a>
+
+            <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Abrir navegação">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto ms-lg-4 mt-3 mt-lg-0">
+                    <li class="nav-item"><a class="nav-link" href="dashboard.html">Visão Geral</a></li>
+                    <li class="nav-item"><a class="nav-link" href="materias.html">Disciplinas</a></li>
+                    <li class="nav-item"><a class="nav-link" href="simulados.html">Simulados</a></li>
+                    <li class="nav-item"><a class="nav-link" href="redacao-ia.html">Redação IA</a></li>
+                    <li class="nav-item"><a class="nav-link" href="cronograma.html">Cronograma</a></li>
+                    <li class="nav-item"><a class="nav-link" href="chat.html">Tutor Digital</a></li>
+                    <li class="nav-item"><a class="nav-link" href="gamificacao.html">Gamificação</a></li>
+                </ul>
+
+                <div class="d-flex align-items-center auth-links mt-3 mt-lg-0 gap-3">
+                    <a href="perfil.html" class="d-flex align-items-center gap-2 pe-3 border-end text-decoration-none" style="color: inherit;">
+                        <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Alex" alt="Avatar" class="rounded-circle border" width="36" height="36" id="navAvatar">
+                        <span class="fw-semibold small d-none d-lg-inline" id="navUserName">Estudante</span>
+                    </a>
+                    <button id="btnNavLogout" class="btn btn-link text-muted p-0 text-decoration-none" title="Sair">
+                        <i class="bi bi-box-arrow-right fs-5"></i>
+                    </button>
+                </div>
             </div>
         </div>
     </nav>
 
-    <main class="container py-5">
-        <div class="row justify-content-center">
-            <div class="col-lg-10">
-                
-                <!-- Stats Bar -->
-                <div class="stats-bar mb-5" data-aos="fade-down">
-                    <div class="stat-item">
-                        <span class="stat-value" id="count-total">0</span>
-                        <span class="stat-label">Total Vistos</span>
-                    </div>
-                    <div class="stat-item">
-                        <span class="stat-value" id="count-mastered" style="color: #16a34a;">0</span>
-                        <span class="stat-label">Dominados</span>
-                    </div>
-                    <div class="stat-item">
-                        <span class="stat-value" id="count-streak">0</span>
-                        <span class="stat-label">Fogo do Dia</span>
-                    </div>
-                    <div class="stat-item d-none d-md-block">
-                        <div class="progress" style="width: 100px; height: 10px; border-radius: 10px; background: #eee;">
-                            <div id="session-progress" class="progress-bar bg-primary" style="width: 5%"></div>
-                        </div>
-                        <span class="stat-label">Sessão</span>
-                    </div>
-                </div>
-
-                <!-- Interaction Area -->
-                <div class="text-center mb-4">
-                    <h1 class="fw-800 mb-2">Revisão Espaçada</h1>
-                    <p class="text-muted">Clique na carta para revelar a resposta</p>
-                </div>
-
-                <div class="flashcard-container" data-aos="zoom-in" data-aos-delay="200">
-                    <div class="flashcard-stack-bg"></div>
-                    <div class="flashcard" id="main-card" onclick="flipCard()">
-                        <!-- Frente -->
-                        <div class="card-face card-front">
-                            <span class="card-tag" id="card-tag">Carregando...</span>
-                            <div class="card-content" id="card-question">
-                                Preparando seu baralho de elite...
-                            </div>
-                        </div>
-                        <!-- Verso -->
-                        <div class="card-face card-back">
-                            <span class="card-tag">Resposta</span>
-                            <div class="card-content" id="card-answer">
-                                ...
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Controls -->
-                <div class="difficulty-controls" id="controls">
-                    <button class="btn-diff btn-hard" onclick="rateCard('hard')">
-                        <i class="bi bi-x-circle-fill"></i> Difícil
-                    </button>
-                    <button class="btn-diff btn-medium" onclick="rateCard('medium')">
-                        <i class="bi bi-dash-circle-fill"></i> Médio
-                    </button>
-                    <button class="btn-diff btn-easy" onclick="rateCard('easy')">
-                        <i class="bi bi-check-circle-fill"></i> Fácil
-                    </button>
-                </div>
-
+    <main id="app-content" class="container py-4 animate-in" style="max-width: 760px;">
+        <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom">
+            <div>
+                <div class="badge-pill mb-1">Repetição Espaçada</div>
+                <h1 class="h3 fw-bold mb-0">Flashcards Ativos</h1>
             </div>
+            <div class="d-flex align-items-center gap-3">
+                <span class="text-muted small">Card <span id="currentCardNum" class="fw-bold text-primary">1</span> de 10</span>
+                <button class="btn btn-outline-custom btn-sm" id="btnCompartilharBaralho" title="Compartilhar baralho via link">
+                    <i class="bi bi-share me-1"></i> Compartilhar
+                </button>
+            </div>
+        </div>
+
+        <!-- Card Interativo -->
+        <div class="flashcard-box mb-4" id="cardContainer" onclick="virarCard()">
+            <span class="badge bg-light text-muted border px-2 py-1 small mb-3" id="cardDisciplina">Matemática</span>
+            <div class="h4 fw-bold mb-3" id="cardTexto">Qual a fórmula da área do trapézio?</div>
+            <span class="text-muted small" id="dicaGirar"><i class="bi bi-arrow-repeat"></i> Clique para revelar a resposta</span>
+        </div>
+
+        <!-- Botões de Autoavaliação -->
+        <div class="d-flex justify-content-center gap-3">
+            <button class="btn btn-outline-danger px-4" onclick="proximoCard('erro')">
+                <i class="bi bi-x-circle me-1"></i> Não Lembrei
+            </button>
+            <button class="btn btn-outline-warning px-4" onclick="proximoCard('medio')">
+                <i class="bi bi-dash-circle me-1"></i> Difícil
+            </button>
+            <button class="btn btn-solid px-4" onclick="proximoCard('facil')">
+                <i class="bi bi-check-circle me-1"></i> Lembrei Fácil
+            </button>
         </div>
     </main>
 
-    <!-- SCRIPTS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script src="js/utils/share-deck.js"></script>
     <script src="theme.js"></script>
-    <script>
-        AOS.init({ duration: 800, once: true });
+    <script type="module">
+        import { protegerRota, obterPerfilLocal, fazerLogout } from './auth.js';
+        await protegerRota();
+        const perfil = obterPerfilLocal();
+        document.getElementById('navUserName').innerText = perfil.nome || 'Estudante';
+        document.getElementById('navAvatar').src = perfil.fotoPerfil || perfil.photoURL || `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(perfil.nome || 'Alex')}`;
+        document.getElementById('btnNavLogout')?.addEventListener('click', () => fazerLogout());
 
-        // DATABASE DE ELITE (PROVISÓRIA ATÉ BACKEND)
+        // Share Deck — wired after SM-2 state is loaded
+        document.getElementById('btnCompartilharBaralho')?.addEventListener('click', async () => {
+            const flashcards = window.StorageAdapter
+                ? ((await window.StorageAdapter.getItem('mindly_flashcards', [])) || [])
+                : deck.map(d => ({ frente: d.q, verso: d.a, topico: d.disc }));
+            if (!window.ShareDeck) return;
+            const link = window.ShareDeck.gerarLinkBaralho(flashcards, 'Meu Baralho Mindly');
+            await window.ShareDeck.compartilhar(link, 'Compartilhar Baralho de Flashcards');
+        });
+    </script>
+    <script>
         const deck = [
-            { id: 1, tag: "Matemática", q: "Qual a fórmula da área do trapézio?", a: "A = ((B+b).h)/2" },
-            { id: 2, tag: "Física", q: "Qual a fórmula da velocidade média?", a: "Vm = ΔS / Δt" },
-            { id: 3, tag: "Biologia", q: "Qual a base nitrogenada exclusiva do RNA?", a: "Uracila" },
-            { id: 4, tag: "Química", q: "O que caracteriza uma reação exotérmica?", a: "Liberação de calor (ΔH < 0)" },
-            { id: 5, tag: "História", q: "Em que ano começou a Revolução Francesa?", a: "1789" },
-            { id: 6, tag: "Geografia", q: "Qual o maior bioma brasileiro?", a: "Amazônia" },
-            { id: 7, tag: "Linguagens", q: "O que é uma metáfora?", a: "Uma comparação implícita sem o conectivo 'como'." },
-            { id: 8, tag: "Redação", q: "Quantas competências são avaliadas no ENEM?", a: "5 Competências (200 pontos cada)" },
-            { id: 9, tag: "Filosofia", q: "De quem é a frase 'Penso, logo existo'?", a: "René Descartes" },
-            { id: 10, tag: "Sociologia", q: "Quem cunhou o termo 'Fato Social'?", a: "Émile Durkheim" }
+            { id: "sm2_1", disc: "Matemática", q: "Qual a fórmula da área do trapézio?", a: "A = ((B + b) × h) / 2" },
+            { id: "sm2_2", disc: "Física", q: "Qual a 2ª Lei de Newton (Princípio Fundamental)?", a: "F_resultante = m × a" },
+            { id: "sm2_3", disc: "Biologia", q: "Qual base nitrogenada é exclusiva do RNA?", a: "Uracila (substitui a Timina)" },
+            { id: "sm2_4", disc: "Química", q: "O que caracteriza uma reação exotérmica?", a: "Liberação de calor para o ambiente (ΔH < 0)" },
+            { id: "sm2_5", disc: "História", q: "Em que ano foi promulgada a Constituição Cidadã brasileira?", a: "1988" },
+            { id: "sm2_6", disc: "Geografia", q: "Qual é o bioma brasileiro conhecido como berço das águas?", a: "Cerrado" },
+            { id: "sm2_7", disc: "Redação", q: "Quais são os 5 elementos obrigatórios da Proposta de Intervenção?", a: "Agente, Ação, Meio/Modo, Efeito e Detalhamento" },
+            { id: "sm2_8", disc: "Linguagens", q: "Qual a diferença entre Metáfora e Comparação?", a: "A metáfora é uma analogia implícita sem conectivo comparativo (como, tal qual)." },
+            { id: "sm2_9", disc: "Filosofia", q: "Quem formulou o Imperativo Categórico?", a: "Immanuel Kant" },
+            { id: "sm2_10", disc: "Sociologia", q: "Qual autor introduziu os conceitos de Capital Cultural e Habitus?", a: "Pierre Bourdieu" }
         ];
 
-        let currentIdx = 0;
-        let stats = {
-            total: 0,
-            mastered: 0,
-            streak: 0
-        };
+        let index = 0;
+        let revelado = false;
+        let sm2Stats = {};
 
-        // Carregar stats do localStorage
-        function loadStats() {
-            const saved = localStorage.getItem('mindly_flash_stats');
-            if(saved) {
-                stats = JSON.parse(saved);
-                updateStatsUI();
+        // Carrega estado SM-2 do StorageAdapter (IndexedDB)
+        async function carregarEstadoSM2() {
+            if (window.StorageAdapter) {
+                sm2Stats = (await window.StorageAdapter.getItem('mindly_sm2_state')) || {};
             }
         }
 
-        function updateStatsUI() {
-            document.getElementById('count-total').innerText = stats.total;
-            document.getElementById('count-mastered').innerText = stats.mastered;
-            document.getElementById('count-streak').innerText = stats.streak || 0;
-            
-            // Progress bar simples (loop de 10)
-            const progress = ((stats.total % 10) || 10) * 10;
-            document.getElementById('session-progress').style.width = progress + '%';
+        function renderizar() {
+            const item = deck[index];
+            document.getElementById('cardDisciplina').innerText = item.disc;
+            document.getElementById('cardTexto').innerText = revelado ? item.a : item.q;
+            document.getElementById('dicaGirar').innerHTML = revelado 
+                ? '<i class="bi bi-arrow-repeat"></i> Clique para voltar à pergunta' 
+                : '<i class="bi bi-arrow-repeat"></i> Clique para revelar a resposta';
+            document.getElementById('currentCardNum').innerText = index + 1;
         }
 
-        function renderCard() {
-            const cardData = deck[currentIdx];
-            document.getElementById('card-tag').innerText = cardData.tag;
-            document.getElementById('card-question').innerText = cardData.q;
-            document.getElementById('card-answer').innerText = cardData.a;
+        function virarCard() {
+            revelado = !revelado;
+            renderizar();
         }
 
-        function flipCard() {
-            const card = document.getElementById('main-card');
-            const controls = document.getElementById('controls');
-            
-            card.classList.toggle('flipped');
-            
-            if(card.classList.contains('flipped')) {
-                controls.classList.add('visible');
+        async function proximoCard(status) {
+            const item = deck[index];
+            // Algoritmo SM-2 adaptativo simplificado
+            const currentItemStat = sm2Stats[item.id] || { repetitions: 0, interval: 1, easeFactor: 2.5 };
+            let grade = 5;
+            if (status === 'erro') grade = 1;
+            if (status === 'medio') grade = 3;
+
+            if (grade >= 3) {
+                if (currentItemStat.repetitions === 0) {
+                    currentItemStat.interval = 1;
+                } else if (currentItemStat.repetitions === 1) {
+                    currentItemStat.interval = 6;
+                } else {
+                    currentItemStat.interval = Math.round(currentItemStat.interval * currentItemStat.easeFactor);
+                }
+                currentItemStat.repetitions++;
             } else {
-                controls.classList.remove('visible');
+                currentItemStat.repetitions = 0;
+                currentItemStat.interval = 1;
             }
+
+            currentItemStat.easeFactor = Math.max(1.3, currentItemStat.easeFactor + (0.1 - (5 - grade) * (0.08 + (5 - grade) * 0.02)));
+            currentItemStat.nextReview = Date.now() + (currentItemStat.interval * 24 * 60 * 60 * 1000);
+            sm2Stats[item.id] = currentItemStat;
+
+            // Salva via StorageAdapter e enfileira caso esteja offline
+            if (window.StorageAdapter) {
+                await window.StorageAdapter.setItem('mindly_sm2_state', sm2Stats);
+                await window.StorageAdapter.enqueueOfflineAction('FLASHCARD_SM2', {
+                    cardId: item.id,
+                    grade,
+                    stat: currentItemStat
+                });
+            }
+
+            revelado = false;
+            index = (index + 1) % deck.length;
+            renderizar();
         }
 
-        function rateCard(level) {
-            // Lógica SRS básica: se fácil, conta como dominado
-            stats.total++;
-            if(level === 'easy') stats.mastered++;
-            if(level !== 'hard') stats.streak++; else stats.streak = 0;
-
-            localStorage.setItem('mindly_flash_stats', JSON.stringify(stats));
-            updateStatsUI();
-
-            // Animação de Próximo
-            const card = document.getElementById('main-card');
-            card.classList.add('animate-next');
-            
-            setTimeout(() => {
-                card.classList.remove('flipped');
-                document.getElementById('controls').classList.remove('visible');
-                
-                // Troca o conteúdo no meio da animação (quando invisível/longe)
-                setTimeout(() => {
-                    currentIdx = (currentIdx + 1) % deck.length;
-                    renderCard();
-                }, 100);
-
-                setTimeout(() => {
-                    card.classList.remove('animate-next');
-                }, 500);
-            }, 100);
-        }
-
-        // Init
-        window.onload = () => {
-            loadStats();
-            renderCard();
-        };
-
+        carregarEstadoSM2().then(renderizar);
     </script>
 </body>
 </html>

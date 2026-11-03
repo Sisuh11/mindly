@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Mindly — Centro de Gestão Integrado</title>
+<link rel="icon" href="assets/logo.png" type="image/png">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+:root {
+  --admin-accent: #FF5A36;
+  --admin-accent-rgb: 255, 90, 54;
+  --admin-bg: #0B0E14;
+  --admin-card: #111827;
+  --admin-border: #1E293B;
+  --admin-text: #F8FAFC;
+  --admin-muted: #94A3B8;
+  --sidebar-w: 260px;
+}
+body {
+  background: var(--admin-bg);
+  color: var(--admin-text);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  overflow-x: hidden;
+}
+/* Layout Grid */
+.admin-layout {
+  display: flex;
+  min-height: 100vh;
+}
+.admin-sidebar {
+  width: var(--sidebar-w);
+  background: #0f141c;
+  border-right: 1px solid var(--admin-border);
+  padding: 1.5rem 1rem;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  transition: all 0.3s ease;
+}
+.admin-main {
+  flex-grow: 1;
+  padding: 2rem;
+  background: var(--admin-bg);
+  max-width: calc(100vw - var(--sidebar-w));
+  overflow-y: auto;
+}
+@media (max-width: 992px) {
+  .admin-layout { flex-direction: column; }
+  .admin-sidebar { width: 100%; border-right: none; border-bottom: 1px solid var(--admin-border); }
+  .admin-main { max-width: 100vw; padding: 1.25rem; }
+}
+
+/* Sidebar Nav */
+.admin-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.65rem 1rem;
+  border-radius: 0.5rem;
+  color: var(--admin-muted);
+  text-decoration: none;
+  font-weight: 500;
+  font-size: 0.9rem;
+  transition: all 0.2s ease;
+  margin-bottom: 0.25rem;
+  cursor: pointer;
+}
+.admin-nav-item:hover, .admin-nav-item.active {
+  background: rgba(255, 90, 54, 0.12);
+  color: var(--admin-accent);
+}
+.admin-nav-item i {
+  font-size: 1.15rem;
+}
+
+/* Cards & Widgets */
+.card-admin {
+  background: var(--admin-card);
+  border: 1px solid var(--admin-border);
+  border-radius: 1rem;
+  padding: 1.25rem;
+  transition: border-color 0.2s ease;
+}
+.card-admin:hover {
+  border-color: rgba(255, 90, 54, 0.4);
+}
+.stat-val {
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: #fff;
+  line-height: 1.2;
+}
+.stat-sub {
+  font-size: 0.78rem;
+  color: var(--admin-muted);
+}
+.badge-pill-admin {
+  display: inline-block;
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.badge-admin-success { background: rgba(16, 185, 129, 0.15); color: #10B981; border: 1px solid rgba(16, 185, 129, 0.3); }
+.badge-admin-warning { background: rgba(245, 158, 11, 0.15); color: #F59E0B; border: 1px solid rgba(245, 158, 11, 0.3); }
+.badge-admin-accent { background: rgba(255, 90, 54, 0.15); color: var(--admin-accent); border: 1px solid rgba(255, 90, 54, 0.3); }
+.badge-admin-muted { background: rgba(148, 163, 184, 0.15); color: #94A3B8; border: 1px solid rgba(148, 163, 184, 0.3); }
+
+/* Tables */
+.admin-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  color: #F8FAFC;
+}
+.admin-table th {
+  background: rgba(255, 255, 255, 0.02);
+  color: var(--admin-muted);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--admin-border);
+}
+.admin-table td {
+  padding: 0.85rem 1rem;
+  border-bottom: 1px solid var(--admin-border);
+  font-size: 0.85rem;
+}
+.admin-table tr:hover td {
+  background: rgba(255, 255, 255, 0.02);
+}
+
+/* Sections */
+.admin-section {
+  display: none;
+}
+.admin-section.active {
+  display: block;
+  animation: fadeInAdmin 0.25s ease;
+}
+@keyframes fadeInAdmin {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Controls */
+.admin-input {
+  background: #0B0E14 !important;
+  border: 1px solid var(--admin-border) !important;
+  color: #fff !important;
+  border-radius: 0.5rem;
+}
+.admin-input:focus {
+  border-color: var(--admin-accent) !important;
+  box-shadow: 0 0 0 3px rgba(255, 90, 54, 0.2) !important;
+}
+</style>
+
+<!-- Firebase SDKs -->
+<script src="security.js"></script>
+</head>
+
+<body>
+<div class="admin-layout">
+
+  <!-- SIDEBAR NAVEGAÇÃO -->
+  <aside class="admin-sidebar">
+    <div class="d-flex align-items-center gap-2 mb-4 px-2">
+      <img src="assets/logo.png" alt="Mindly Logo" style="height: 28px;">
+      <span class="fw-bold" style="letter-spacing: -0.02em;">Painel <span style="color:var(--admin-accent);">Admin</span></span>
+    </div>
+
+    <nav class="d-flex flex-column flex-grow-1">
+      <a class="admin-nav-item active" data-tab="tab-dashboard">
+        <i class="bi bi-speedometer2"></i> Visão Geral & KPIs
+      </a>
+      <a class="admin-nav-item" data-tab="tab-usuarios">
+        <i class="bi bi-people"></i> Gestão de Contas
+      </a>
+      <a class="admin-nav-item" data-tab="tab-conteudo">
+        <i class="bi bi-mortarboard"></i> Conteúdo & Questões
+      </a>
+      <a class="admin-nav-item" data-tab="tab-ia">
+        <i class="bi bi-robot"></i> Mindly IA & Quotas
+      </a>
+      <a class="admin-nav-item" data-tab="tab-suporte">
+        <i class="bi bi-headset"></i> Suporte & Moderação
+      </a>
+      <a class="admin-nav-item" data-tab="tab-config">
+        <i class="bi bi-sliders"></i> Configurações Globais
+      </a>
+      <a class="admin-nav-item" data-tab="tab-auditoria">
+        <i class="bi bi-journal-text"></i> Auditoria de Ações
+      </a>
+      <a class="admin-nav-item" data-tab="tab-saude">
+        <i class="bi bi-heart-pulse"></i> Saúde do Sistema
+      </a>
+    </nav>
+
+    <div class="pt-3 border-top" style="border-color: var(--admin-border) !important;">
+      <a href="index.html" class="admin-nav-item text-white">
+        <i class="bi bi-arrow-left-circle"></i> Voltar ao Mindly
+      </a>
+      <div class="small text-muted mt-2 px-2" style="font-size:0.75rem;">
+        Sessão autenticada: <span id="admin-user-badge" class="text-white fw-bold">Admin</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- CONTEÚDO PRINCIPAL -->
+  <main class="admin-main">
+    
+    <!-- Topbar Header -->
+    <header class="d-flex flex-wrap justify-content-between align-items-center pb-3 mb-4 border-bottom" style="border-color: var(--admin-border) !important;">
+      <div>
+        <h1 class="h3 fw-bold mb-1" id="section-title">Visão Geral & Indicadores</h1>
+        <p class="text-muted small mb-0">Gestão operacional em tempo real conectada aos serviços do ecossistema Mindly.</p>
+      </div>
+      <div class="d-flex align-items-center gap-2 mt-2 mt-md-0">
+        <span class="badge-pill-admin badge-admin-success"><i class="bi bi-circle-fill me-1" style="font-size:0.5rem;"></i> Modo Operacional</span>
+        <button class="btn btn-outline-light btn-sm" id="btn-atualizar-dados">
+          <i class="bi bi-arrow-clockwise me-1"></i> Atualizar
+        </button>
+      </div>
+    </header>
+
+    <!-- SECTION 1: DASHBOARD / KPIS -->
+    <section id="tab-dashboard" class="admin-section active">
+      <!-- KPI Cards -->
+      <div class="row g-3 mb-4">
+        <div class="col-6 col-xl-3">
+          <div class="card-admin">
+            <div class="stat-sub"><i class="bi bi-people text-primary me-1"></i> Usuários Registrados</div>
+            <div class="stat-val" id="kpi-total-usuarios">—</div>
+            <div class="small text-muted">Contas ativas na base</div>
+          </div>
+        </div>
+        <div class="col-6 col-xl-3">
+          <div class="card-admin">
+            <div class="stat-sub"><i class="bi bi-check2-circle text-success me-1"></i> Simulados Feitos</div>
+            <div class="stat-val" id="kpi-simulados">—</div>
+            <div class="small text-muted">Tentativas registradas (TRI)</div>
+          </div>
+        </div>
+        <div class="col-6 col-xl-3">
+          <div class="card-admin">
+            <div class="stat-sub"><i class="bi bi-diagram-3 text-warning me-1"></i> Mapas Mentais</div>
+            <div class="stat-val" id="kpi-mapas">—</div>
+            <div class="small text-muted">Coleção pessoal & nós</div>
+          </div>
+        </div>
+        <div class="col-6 col-xl-3">
+          <div class="card-admin">
+            <div class="stat-sub"><i class="bi bi-chat-square-dots text-danger me-1"></i> Feedbacks / Suporte</div>
+            <div class="stat-val" id="kpi-feedbacks">—</div>
+            <div class="small text-muted">Relatos da comunidade</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Resumo Pedagógico e Atividade -->
+      <div class="row g-4 mb-4">
+        <div class="col-lg-8">
+          <div class="card-admin">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <h3 class="h6 fw-bold mb-0"><i class="bi bi-activity text-danger me-2"></i>Atividade Recente de Estudos</h3>
+              <span class="badge-pill-admin badge-admin-accent">Sincronizado</span>
+            </div>
+            <div class="p-3 rounded-3" style="background: rgba(255,255,255,0.02); border: 1px solid var(--admin-border);">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="small text-muted">Sessões de Estudo Concluídas no Cronograma</span>
+                <span class="fw-bold text-white" id="stat-sessoes-feitas">—</span>
+              </div>
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="small text-muted">Flashcards de Revisão Criados</span>
+                <span class="fw-bold text-white" id="stat-flashcards-total">—</span>
+              </div>
+              <div class="d-flex justify-content-between align-items-center">
+                <span class="small text-muted">Questões em Análise no Caderno de Erros</span>
+                <span class="fw-bold text-white" id="stat-erros-total">—</span>
+              </div>
+            </div>
+            <div class="mt-3">
+              <p class="small text-muted mb-0"><i class="bi bi-info-circle me-1"></i> Todos os dados acima são agregados a partir dos dados persistidos da plataforma.</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-4">
+          <div class="card-admin">
+            <h3 class="h6 fw-bold mb-3"><i class="bi bi-lightning-charge text-warning me-2"></i>Ações Rápidas</h3>
+            <div class="d-flex flex-column gap-2">
+              <button class="btn btn-outline-light btn-sm text-start" id="btn-export-audit">
+                <i class="bi bi-file-earmark-arrow-down me-2"></i> Exportar Auditoria (JSON)
+              </button>
+              <button class="btn btn-outline-light btn-sm text-start" id="btn-trigger-backup">
+                <i class="bi bi-shield-check me-2"></i> Verificar Integridade de Dados
+              </button>
+              <button class="btn btn-outline-danger btn-sm text-start" id="btn-limpar-cache-teste">
+                <i class="bi bi-arrow-repeat me-2"></i> Recalcular Índices de Diagnóstico
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: GESTÃO DE USUÁRIOS -->
+    <section id="tab-usuarios" class="admin-section">
+      <div class="card-admin mb-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+          <div>
+            <h3 class="h5 fw-bold mb-1">Contas de Usuário</h3>
+            <p class="text-muted small mb-0">Administração de papéis, privilégios e estado de acesso.</p>
+          </div>
+          <div class="d-flex gap-2">
+            <input type="text" id="filtro-usuarios" class="form-control form-control-sm admin-input" placeholder="Buscar por nome ou e-mail...">
+          </div>
+        </div>
+        <div class="table-responsive">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Usuário / E-mail</th>
+                <th>UID</th>
+                <th>Papel</th>
+                <th>Status</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="tabela-usuarios-corpo">
+              <tr><td colspan="5" class="text-center py-4 text-muted">Carregando usuários...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: CONTEÚDO EDUCACIONAL -->
+    <section id="tab-conteudo" class="admin-section">
+      <div class="card-admin mb-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+          <div>
+            <h3 class="h5 fw-bold mb-1">Banco de Questões e Parâmetros TRI</h3>
+            <p class="text-muted small mb-0">Itens oficiais calibrados do ENEM para simulados e diagnóstico adaptativo.</p>
+          </div>
+          <span class="badge-pill-admin badge-admin-accent" id="badge-total-itens-banco">Carregando...</span>
+        </div>
+        <div class="table-responsive">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Matéria & Assunto</th>
+                <th>Dificuldade (b)</th>
+                <th>Discriminação (a)</th>
+                <th>Gabarito</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="tabela-conteudo-corpo">
+              <tr><td colspan="6" class="text-center py-4 text-muted">Carregando banco pedagógico...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: MINDLY IA & QUOTAS -->
+    <section id="tab-ia" class="admin-section">
+      <div class="row g-4">
+        <div class="col-lg-6">
+          <div class="card-admin">
+            <h3 class="h5 fw-bold mb-3"><i class="bi bi-cpu text-primary me-2"></i>Status do Serviço Mindly IA</h3>
+            <div class="p-3 rounded-3 mb-3" style="background: rgba(255,255,255,0.02); border: 1px solid var(--admin-border);">
+              <div class="d-flex justify-content-between py-2 border-bottom" style="border-color: var(--admin-border) !important;">
+                <span class="text-muted small">Provedor LLM Primário</span>
+                <span class="fw-bold small text-white">Google Gemini 1.5 Flash</span>
+              </div>
+              <div class="d-flex justify-content-between py-2 border-bottom" style="border-color: var(--admin-border) !important;">
+                <span class="text-muted small">Modo de Resposta</span>
+                <span class="badge-pill-admin badge-admin-success">SSE Streaming Ativo</span>
+              </div>
+              <div class="d-flex justify-content-between py-2 border-bottom" style="border-color: var(--admin-border) !important;">
+                <span class="text-muted small">Memória Dialógica Conversacional</span>
+                <span class="fw-bold small text-white">10 Turnos (Contextual)</span>
+              </div>
+              <div class="d-flex justify-content-between py-2">
+                <span class="text-muted small">Redação ENEM (Matriz de 5 Competências)</span>
+                <span class="badge-pill-admin badge-admin-success">Operacional</span>
+              </div>
+            </div>
+            <p class="small text-muted mb-0"><i class="bi bi-shield-lock me-1"></i> As chaves de API permanecem protegidas no backend e não são expostas ao cliente.</p>
+          </div>
+        </div>
+        <div class="col-lg-6">
+          <div class="card-admin">
+            <h3 class="h5 fw-bold mb-3"><i class="bi bi-speedometer text-warning me-2"></i>Limites Operacionais</h3>
+            <div class="mb-3">
+              <label class="form-label small text-muted">Limite de Requisições por Minuto / IP</label>
+              <input type="number" id="ia-rate-limit" class="form-control form-control-sm admin-input" value="30">
+            </div>
+            <div class="mb-3">
+              <label class="form-label small text-muted">Modelo Padrão Ativo</label>
+              <select id="ia-model-select" class="form-select form-select-sm admin-input">
+                <option value="gemini-1.5-flash">Gemini 1.5 Flash (Recomendado - Rápido)</option>
+                <option value="gemini-1.5-pro">Gemini 1.5 Pro (Raciocínio Avançado)</option>
+              </select>
+            </div>
+            <button class="btn btn-solid btn-sm" id="btn-salvar-ia-config">
+              <i class="bi bi-check2 me-1"></i> Salvar Políticas de IA
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: SUPORTE & MODERAÇÃO -->
+    <section id="tab-suporte" class="admin-section">
+      <div class="card-admin mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <div>
+            <h3 class="h5 fw-bold mb-1">Central de Tickets e Reportes da Comunidade</h3>
+            <p class="text-muted small mb-0">Feedbacks de alunos, dúvidas pedagógicas e relatos de inconsistências.</p>
+          </div>
+        </div>
+        <div class="table-responsive">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Data</th>
+                <th>Remetente</th>
+                <th>Tipo</th>
+                <th>Mensagem</th>
+                <th>Status</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="tabela-suporte-corpo">
+              <tr><td colspan="6" class="text-center py-4 text-muted">Nenhum chamado registrado.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 6: CONFIGURAÇÕES GLOBAIS -->
+    <section id="tab-config" class="admin-section">
+      <div class="card-admin mb-4" style="max-width: 800px;">
+        <h3 class="h5 fw-bold mb-3"><i class="bi bi-sliders text-primary me-2"></i>Parâmetros da Plataforma</h3>
+        <form id="form-config-globais">
+          <div class="mb-3">
+            <label class="form-label small text-muted" for="cfg-aviso-geral">Aviso Geral aos Estudantes (Banner Global)</label>
+            <input type="text" id="cfg-aviso-geral" class="form-control form-control-sm admin-input" placeholder="Ex: Simulado Nacional ENEM aberto até domingo 23:59">
+          </div>
+          <div class="form-check form-switch mb-3">
+            <input class="form-check-input" type="checkbox" id="cfg-modo-manutencao">
+            <label class="form-check-label small" for="cfg-modo-manutencao">Ativar Modo Manutenção (Bloqueia novos simulados)</label>
+          </div>
+          <div class="form-check form-switch mb-3">
+            <input class="form-check-input" type="checkbox" id="cfg-simulados-habilitados" checked>
+            <label class="form-check-label small" for="cfg-simulados-habilitados">Módulo de Simulados TRI Habilitado</label>
+          </div>
+          <div class="form-check form-switch mb-4">
+            <input class="form-check-input" type="checkbox" id="cfg-redacao-habilitada" checked>
+            <label class="form-check-label small" for="cfg-redacao-habilitada">Módulo de Correção de Redação com IA Habilitado</label>
+          </div>
+          <button type="submit" class="btn btn-solid btn-sm">
+            <i class="bi bi-save me-1"></i> Gravar Configurações
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- SECTION 7: AUDITORIA -->
+    <section id="tab-auditoria" class="admin-section">
+      <div class="card-admin mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <div>
+            <h3 class="h5 fw-bold mb-1">Trilha de Auditoria (Audit Trail)</h3>
+            <p class="text-muted small mb-0">Rastreabilidade completa de todas as ações administrativas sensíveis executadas.</p>
+          </div>
+        </div>
+        <div class="table-responsive">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Horário</th>
+                <th>Administrador</th>
+                <th>Ação Executada</th>
+                <th>Detalhes / Payload</th>
+              </tr>
+            </thead>
+            <tbody id="tabela-auditoria-corpo">
+              <tr><td colspan="4" class="text-center py-4 text-muted">Carregando auditoria...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 8: SAÚDE DO SISTEMA -->
+    <section id="tab-saude" class="admin-section">
+      <div class="row g-4">
+        <div class="col-lg-6">
+          <div class="card-admin">
+            <h3 class="h5 fw-bold mb-3"><i class="bi bi-heart-pulse text-danger me-2"></i>Monitor de Serviços</h3>
+            <div class="d-flex flex-column gap-3">
+              <div class="d-flex justify-content-between align-items-center p-3 rounded-3" style="background: rgba(255,255,255,0.02); border: 1px solid var(--admin-border);">
+                <div>
+                  <div class="fw-bold small text-white">Servidor Frontend & PWA</div>
+                  <div class="text-muted" style="font-size:0.75rem;">Porta 4173 · Service Worker Ativo</div>
+                </div>
+                <span class="badge-pill-admin badge-admin-success">Operacional</span>
+              </div>
+              <div class="d-flex justify-content-between align-items-center p-3 rounded-3" style="background: rgba(255,255,255,0.02); border: 1px solid var(--admin-border);">
+                <div>
+                  <div class="fw-bold small text-white">Backend Django API</div>
+                  <div class="text-muted" style="font-size:0.75rem;">Serviço de IA & Persistência Relacional</div>
+                </div>
+                <span class="badge-pill-admin badge-admin-success" id="badge-backend-status">Conectado</span>
+              </div>
+              <div class="d-flex justify-content-between align-items-center p-3 rounded-3" style="background: rgba(255,255,255,0.02); border: 1px solid var(--admin-border);">
+                <div>
+                  <div class="fw-bold small text-white">Cloud Firestore & Storage</div>
+                  <div class="text-muted" style="font-size:0.75rem;">Banco Não-Relacional de Mapas e Workspaces</div>
+                </div>
+                <span class="badge-pill-admin badge-admin-accent" id="badge-firestore-status">Sincronizado</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-6">
+          <div class="card-admin">
+            <h3 class="h5 fw-bold mb-3"><i class="bi bi-shield-check text-success me-2"></i>Políticas de Segurança em Vigor</h3>
+            <ul class="list-unstyled small mb-0 d-flex flex-column gap-2 text-muted">
+              <li><i class="bi bi-check-circle-fill text-success me-2"></i> Proteção contra CSRF com cabeçalhos sanitizados</li>
+              <li><i class="bi bi-check-circle-fill text-success me-2"></i> Anti-XSS ativo via sanitização de entradas em todos os nós</li>
+              <li><i class="bi bi-check-circle-fill text-success me-2"></i> Permissões de mapas com barreira assíncrona aguardarAuth()</li>
+              <li><i class="bi bi-check-circle-fill text-success me-2"></i> Zero diálogos nativos bloqueantes (Eradicação de prompt/alert)</li>
+              <li><i class="bi bi-check-circle-fill text-success me-2"></i> Armazenamento criptografado no cliente com StorageAdapter</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- SCRIPTS E MÓDULOS ES6 -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script type="module" src="admin-app.js"></script>
+</body>
+</html>

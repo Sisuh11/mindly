@@ -4,389 +4,223 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cronômetro Pomodoro - Mindly</title>
-    <!-- Favicon — Ícone da aba do navegador -->
+    <title>Sessão de Foco Pomodoro — Mindly</title>
+    
     <link rel="icon" href="assets/logo.png" type="image/png">
-
-    <!-- Fonte Inter via Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <!-- Bootstrap 5.3 — Framework CSS -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <!-- Bootstrap Icons -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
-    <!-- Estilos globais do Mindly -->
     <link rel="stylesheet" href="style.css">
 
-    <!-- Script inline: aplica o tema antes da renderização para evitar "flash" de tema errado -->
     <script>
         const temaSalvo = localStorage.getItem('theme');
         const prefereDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
         const temaInicial = temaSalvo || (prefereDark ? 'dark' : 'light');
-        if (temaInicial === 'dark') {
-            document.documentElement.setAttribute('data-theme', 'dark');
-        }
-
-        // Proteção de Rota (Simulação de Login)
-        document.addEventListener('DOMContentLoaded', () => {
-            const userLogged = localStorage.getItem('mindly_user_logged');
-            if(userLogged !== 'Alex') {
-                window.location.href = 'login.html';
-            }
-        });
+        if (temaInicial === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
     </script>
-
-    <style>
-        /* =====================================================
-           Estilos específicos da página do Cronômetro Pomodoro
-           ===================================================== */
-
-        /* Contêiner centralizado do cronômetro */
-        .pomodoro-container {
-            max-width: 600px;
-            margin: 4rem auto;
-            text-align: center;
-            background: var(--card-bg);
-            padding: 3rem 2rem;
-            border-radius: 20px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
-        }
-
-        /* Exibição do tempo em grandes dígitos */
-        .exibicao-tempo {
-            font-size: 6rem;
-            font-weight: 800;
-            color: var(--primary-color);
-            line-height: 1;
-            margin: 2rem 0;
-            /* Garante que os dígitos não mudem de largura ao atualizar */
-            font-variant-numeric: tabular-nums;
-        }
-
-        /* Seletor de modo (Foco / Pausa Curta / Pausa Longa) */
-        .seletor-modo {
-            display: flex;
-            justify-content: center;
-            gap: 1rem;
-            margin-bottom: 2rem;
-        }
-
-        /* Botão de modo do cronômetro */
-        .btn-modo {
-            background: var(--bg-gray);
-            border: none;
-            padding: 0.5rem 1.5rem;
-            border-radius: 50px;
-            color: var(--text-muted);
-            font-weight: 500;
-            transition: all 0.3s;
-        }
-
-        /* Estado ativo: cor primária preenchida */
-        .btn-modo.ativo {
-            background: var(--primary-color);
-            color: white;
-        }
-
-        /* Contêiner dos botões de controle do cronômetro */
-        .controles {
-            display: flex;
-            justify-content: center;
-            gap: 1rem;
-        }
-
-        /* Botão circular de controle (play, pause, reset) */
-        .btn-controle {
-            width: 60px;
-            height: 60px;
-            border-radius: 50%;
-            border: none;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.5rem;
-            color: white;
-            transition: transform 0.2s;
-        }
-
-        .btn-controle:hover {
-            transform: scale(1.1);
-        }
-
-        /* Variações de cor por tipo de ação */
-        .btn-iniciar { background-color: var(--primary-color); }
-        .btn-pausar  { background-color: #f39c12; }
-        .btn-resetar { background-color: var(--text-muted); }
-    </style>
+    <script src="security.js"></script>
 </head>
 
 <body>
-    <!-- ============================================================
-         NAVBAR — Barra de navegação principal
-         ============================================================ -->
+    <!-- Navbar -->
     <nav class="navbar navbar-expand-lg navbar-custom">
-        <div class="container-fluid" style="max-width: 1300px;">
-
-            <!-- Logo com link para a página inicial -->
+        <div class="container-fluid" style="max-width: 1240px;">
             <a class="navbar-brand logo-container" href="dashboard.html">
                 <img src="assets/logo.png" alt="Mindly Logo">
             </a>
 
-            <!-- Botão hambúrguer para menu mobile -->
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Abrir navegação">
                 <span class="navbar-toggler-icon"></span>
             </button>
 
-            <!-- Links de navegação colapsáveis -->
             <div class="collapse navbar-collapse" id="navbarNav">
-                <ul class="navbar-nav me-auto ms-4">
-                    <!-- Link ativo: seção de ferramentas -->
-                    <li class="nav-item">
-                        <a class="nav-link" href="ferramentas.html">Ferramentas</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="materias.html">Matérias</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="simulados.html">Simulados</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="sobre.html">Sobre</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="suporte.html">Suporte</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link fw-bold" href="chat.html" style="color: var(--primary-color);">
-                            <i class="bi bi-robot me-1"></i> Mindly IA
-                        </a>
-                    </li>
+                <ul class="navbar-nav me-auto ms-lg-4 mt-3 mt-lg-0">
+                    <li class="nav-item"><a class="nav-link" href="dashboard.html">Visão Geral</a></li>
+                    <li class="nav-item"><a class="nav-link" href="materias.html">Disciplinas</a></li>
+                    <li class="nav-item"><a class="nav-link" href="simulados.html">Simulados</a></li>
+                    <li class="nav-item"><a class="nav-link" href="redacao-ia.html">Redação IA</a></li>
+                    <li class="nav-item"><a class="nav-link" href="cronograma.html">Cronograma</a></li>
+                    <li class="nav-item"><a class="nav-link" href="chat.html">Tutor Digital</a></li>
+                    <li class="nav-item"><a class="nav-link" href="gamificacao.html">Gamificação</a></li>
                 </ul>
 
-                <!-- Links de autenticação e botão de tema (injetado pelo theme.js) -->
-                <div class="d-flex align-items-center auth-links">
-                    <a href="perfil.html" class="d-flex align-items-center text-decoration-none me-3">
-                        <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Alex" alt="Avatar" class="rounded-circle border border-2 border-primary me-2" width="35" height="35">
-                        <span class="fw-bold small d-none d-lg-inline" style="color: var(--text-main);">Alex</span>
+                <div class="d-flex align-items-center auth-links mt-3 mt-lg-0 gap-3">
+                    <a href="perfil.html" class="d-flex align-items-center gap-2 pe-3 border-end text-decoration-none" style="color: inherit;">
+                        <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Alex" alt="Avatar" class="rounded-circle border" width="36" height="36" id="navAvatar">
+                        <span class="fw-semibold small d-none d-lg-inline" id="navUserName">Estudante</span>
                     </a>
+                    <button id="btnNavLogout" class="btn btn-link text-muted p-0 text-decoration-none" title="Sair">
+                        <i class="bi bi-box-arrow-right fs-5"></i>
+                    </button>
                 </div>
             </div>
         </div>
     </nav>
 
-    <!-- ============================================================
-         CONTEÚDO PRINCIPAL — Cronômetro Pomodoro
-         ============================================================ -->
-    <main class="container">
-
-        <!-- Link de volta para Dashboard -->
-        <a href="dashboard.html"
-           class="d-inline-block mt-4 text-decoration-none"
-           style="color: var(--text-muted);">
-            <i class="bi bi-arrow-left"></i> Voltar para o Dashboard
-        </a>
-
-        <!-- Componente do cronômetro -->
-        <div class="pomodoro-container" data-aos="zoom-in">
-            <h1 class="h3 fw-bold mb-2">Cronômetro Pomodoro</h1>
-            <p class="text-muted">Mantenha o foco em blocos de tempo.</p>
-
-            <!-- Seletor de modo: Foco, Pausa Curta, Pausa Longa -->
-            <div class="seletor-modo">
-                <button class="btn-modo ativo" onclick="definirModo('foco', 25)">Foco (25m)</button>
-                <button class="btn-modo" onclick="definirModo('pausaCurta', 5)">Pausa Curta (5m)</button>
-                <button class="btn-modo" onclick="definirModo('pausaLonga', 15)">Pausa Longa (15m)</button>
+    <main id="app-content" class="container py-5 animate-in" style="max-width: 680px;">
+        <div class="card border-0 shadow-sm p-4 p-md-5 text-center" style="background: var(--bg-card); border-radius: var(--radius-xl); border: 1px solid var(--border-color) !important;">
+            <div class="badge-pill mb-3 mx-auto">
+                <i class="bi bi-bullseye"></i> Técnica Pomodoro 25/5
             </div>
 
-            <!-- Exibição principal do tempo restante -->
-            <div class="exibicao-tempo" id="relogio">25:00</div>
+            <div class="d-flex justify-content-center gap-2 mb-4">
+                <button class="btn btn-subtle btn-sm active" id="btnModoFoco" onclick="setModo(25, this)">Foco (25m)</button>
+                <button class="btn btn-subtle btn-sm" id="btnModoPausaCurta" onclick="setModo(5, this)">Pausa Curta (5m)</button>
+                <button class="btn btn-subtle btn-sm" id="btnModoPausaLonga" onclick="setModo(15, this)">Pausa Longa (15m)</button>
+            </div>
 
-            <!-- Botões de controle do cronômetro -->
-            <div class="controles">
-                <button class="btn-controle btn-iniciar" onclick="iniciarCronometro()">
-                    <i class="bi bi-play-fill"></i>
+            <!-- Display do Temporizador -->
+            <div class="display-1 fw-extrabold text-primary my-3" id="displayTimer" style="font-variant-numeric: tabular-nums; letter-spacing: -0.04em;">
+                25:00
+            </div>
+
+            <p class="text-muted small mb-4" id="textoStatus">Mantenha o foco total na tarefa atual. Evite notificações.</p>
+
+            <!-- Controles -->
+            <div class="d-flex justify-content-center gap-3">
+                <button class="btn btn-solid px-4 py-2" id="btnStart" onclick="toggleTimer()">
+                    <i class="bi bi-play-fill me-1"></i> Iniciar
                 </button>
-                <button class="btn-controle btn-pausar" onclick="pausarCronometro()">
-                    <i class="bi bi-pause-fill"></i>
-                </button>
-                <button class="btn-controle btn-resetar" onclick="resetarCronometro()">
-                    <i class="bi bi-arrow-counterclockwise"></i>
+                <button class="btn btn-outline-custom px-4 py-2" onclick="resetTimer()">
+                    <i class="bi bi-arrow-counterclockwise me-1"></i> Reiniciar
                 </button>
             </div>
         </div>
 
-        <!-- Player de Áudio/Lofi para Foco -->
-        <div class="row justify-content-center mt-5" data-aos="fade-up">
-            <div class="col-md-8">
-                <div class="card border-0 shadow-sm p-4" style="border-radius: 20px; background: var(--bg-card);">
-                    <div class="d-flex align-items-center mb-4">
-                        <div class="p-3 rounded-circle bg-soft-primary me-3" style="background: rgba(var(--primary-rgb), 0.1);">
-                            <i class="bi bi-music-note-beamed fs-4 color-primary"></i>
-                        </div>
-                        <div>
-                            <h5 class="fw-bold mb-0" style="color: var(--text-main);">Ambiente de Foco</h5>
-                            <p class="text-muted small mb-0">Som ambiente para potencializar sua concentração</p>
-                        </div>
-                    </div>
-                    
-                    <div class="row g-3">
-                        <div class="col-6 col-md-3">
-                            <button class="btn btn-outline-secondary w-100 p-3 text-center border-0 bg-light-hover" 
-                                    style="border-radius: 15px;" onclick="tocarSom('lofi')">
-                                <i class="bi bi-headphones fs-3 mb-2 d-block"></i>
-                                <span class="small fw-bold">Lofi Beats</span>
-                            </button>
-                        </div>
-                        <div class="col-6 col-md-3">
-                            <button class="btn btn-outline-secondary w-100 p-3 text-center border-0 bg-light-hover"
-                                    style="border-radius: 15px;" onclick="tocarSom('chuva')">
-                                <i class="bi bi-cloud-rain fs-3 mb-2 d-block"></i>
-                                <span class="small fw-bold">Chuva</span>
-                            </button>
-                        </div>
-                        <div class="col-6 col-md-3">
-                            <button class="btn btn-outline-secondary w-100 p-3 text-center border-0 bg-light-hover"
-                                    style="border-radius: 15px;" onclick="tocarSom('cafe')">
-                                <i class="bi bi-cup-hot fs-3 mb-2 d-block"></i>
-                                <span class="small fw-bold">Cafeteria</span>
-                            </button>
-                        </div>
-                        <div class="col-6 col-md-3">
-                            <button class="btn btn-outline-secondary w-100 p-3 text-center border-0 bg-light-hover"
-                                    style="border-radius: 15px;" onclick="tocarSom('natureza')">
-                                <i class="bi bi-tree fs-3 mb-2 d-block"></i>
-                                <span class="small fw-bold">Floresta</span>
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- Iframe oculto para o áudio do YouTube (apenas simulação de fonte) -->
-                    <div id="audioPlayerContainer" class="mt-4 d-none">
-                        <iframe id="audioPlayer" width="100%" height="80" frameborder="0" allow="autoplay"></iframe>
-                    </div>
-                </div>
+        <!-- Painel de Sons Ambiente (Web Audio API) -->
+        <div class="card border-0 shadow-sm p-4 mt-4 text-center" style="background: var(--bg-card); border-radius: var(--radius-xl); border: 1px solid var(--border-color) !important;">
+            <div class="badge-pill mb-3 mx-auto">
+                <i class="bi bi-music-note-beamed"></i> Sons de Foco
             </div>
+            <p class="text-muted small mb-3">Sintetizados sem arquivos externos via Web Audio API.</p>
+            <div class="d-flex justify-content-center gap-2 flex-wrap mb-3">
+                <button class="btn btn-subtle btn-sm" id="btnRuido" onclick="toggleRuido('pink')">
+                    <i class="bi bi-soundwave me-1"></i> Ruído Rosa
+                </button>
+                <button class="btn btn-subtle btn-sm" id="btnBranco" onclick="toggleRuido('white')">
+                    <i class="bi bi-broadcast me-1"></i> Ruído Branco
+                </button>
+                <button class="btn btn-subtle btn-sm" id="btnBinaural" onclick="toggleRuido('binaural')">
+                    <i class="bi bi-headphones me-1"></i> Binaural Alpha
+                </button>
+                <button class="btn btn-subtle btn-sm text-danger" id="btnPararSom" onclick="pararSom()" style="display:none">
+                    <i class="bi bi-stop-fill me-1"></i> Parar
+                </button>
+            </div>
+            <div class="d-flex align-items-center justify-content-center gap-2">
+                <i class="bi bi-volume-down text-muted small"></i>
+                <input type="range" id="volumeSlider" min="0" max="100" value="25" class="form-range" style="max-width:200px;" oninput="ajustarVolume(this.value)">
+                <i class="bi bi-volume-up text-muted small"></i>
+            </div>
+            <p class="text-muted" style="font-size:0.72rem;margin-top:8px;">Use fones de ouvido para binaural beats. Efeito alfa (10Hz) favorece estado de foco.</p>
         </div>
     </main>
 
-    <!-- ============================================================
-         RODAPÉ SIMPLIFICADO — Apenas copyright
-         ============================================================ -->
-    <footer class="site-footer mt-auto">
-        <div class="container" style="max-width: 1200px;">
-            <div class="footer-bottom border-top flex-column flex-md-row pt-4">
-                <p>&copy; 2026 Mindly. Todos os direitos reservados.</p>
-            </div>
-        </div>
-    </footer>
-
-    <!-- Bootstrap JS — Necessário para comportamentos interativos -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <!-- AOS — Biblioteca de animações ao rolar -->
-    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
-    <!-- Gerenciador de tema claro/escuro -->
+    <script src="js/utils/noise-generator.js"></script>
     <script src="theme.js"></script>
-
+    <script type="module">
+        import { protegerRota, obterPerfilLocal, fazerLogout } from './auth.js';
+        await protegerRota();
+        const perfil = obterPerfilLocal();
+        document.getElementById('navUserName').innerText = perfil.nome || 'Estudante';
+        document.getElementById('navAvatar').src = perfil.fotoPerfil || perfil.photoURL || `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(perfil.nome || 'Alex')}`;
+        document.getElementById('btnNavLogout')?.addEventListener('click', () => fazerLogout());
+    </script>
     <script>
-        // Inicializa animações AOS
-        AOS.init({ duration: 800, once: true });
+        let durationMinutes = 25;
+        let timeRemaining = durationMinutes * 60;
+        let timerInterval = null;
+        let isRunning = false;
 
-        // -------------------------------------------------------
-        // Estado do cronômetro
-        // -------------------------------------------------------
-        let tempoRestante   = 25 * 60; // Tempo em segundos (padrão: 25 minutos)
-        let idIntervalo     = null;     // Referência ao setInterval ativo
-        let emExecucao      = false;    // Indica se o cronômetro está rodando
-        let duracaoAtual    = 25 * 60; // Duração do modo atual em segundos
+        function setModo(minutos, btn) {
+            pauseTimer();
+            durationMinutes = minutos;
+            timeRemaining = durationMinutes * 60;
+            updateDisplay();
 
-        // Referência ao elemento HTML que exibe o tempo
-        const elementoRelogio = document.getElementById('relogio');
+            document.querySelectorAll('.btn-subtle').forEach(b => b.classList.remove('active', 'btn-solid'));
+            btn.classList.add('active');
 
-        /**
-         * Atualiza o tempo exibido na tela e o título da aba do navegador.
-         */
-        function atualizarExibicao() {
-            const minutos  = Math.floor(tempoRestante / 60);
-            const segundos = tempoRestante % 60;
-            const textoTempo = `${String(minutos).padStart(2, '0')}:${String(segundos).padStart(2, '0')}`;
-
-            elementoRelogio.textContent = textoTempo;
-            document.title = `${textoTempo} - Pomodoro Mindly`;
+            if (minutos === 25) {
+                document.getElementById('textoStatus').innerText = 'Mantenha o foco total na tarefa atual. Evite notificações.';
+            } else {
+                document.getElementById('textoStatus').innerText = 'Hora de relaxar, beber água e descansar a mente.';
+            }
         }
 
-        /**
-         * Define o modo do cronômetro (foco, pausaCurta ou pausaLonga).
-         * @param {string} modo - Nome do modo selecionado
-         * @param {number} minutos - Duração do modo em minutos
-         */
-        function definirModo(modo, minutos) {
-            // Remove a classe 'ativo' de todos os botões de modo
-            document.querySelectorAll('.btn-modo').forEach(btn => btn.classList.remove('ativo'));
-            // Adiciona 'ativo' ao botão clicado
-            event.target.classList.add('ativo');
-
-            pausarCronometro();
-            duracaoAtual  = minutos * 60;
-            tempoRestante = duracaoAtual;
-            atualizarExibicao();
+        function updateDisplay() {
+            const m = Math.floor(timeRemaining / 60).toString().padStart(2, '0');
+            const s = (timeRemaining % 60).toString().padStart(2, '0');
+            document.getElementById('displayTimer').innerText = `${m}:${s}`;
         }
 
-        /**
-         * Inicia a contagem regressiva do cronômetro.
-         * Não faz nada se o cronômetro já estiver em execução.
-         */
-        function iniciarCronometro() {
-            if (emExecucao) return;
+        function toggleTimer() {
+            if (isRunning) {
+                pauseTimer();
+            } else {
+                startTimer();
+            }
+        }
 
-            emExecucao = true;
-            idIntervalo = setInterval(() => {
-                tempoRestante--;
-                atualizarExibicao();
-
-                // Verifica se o tempo acabou
-                if (tempoRestante <= 0) {
-                    clearInterval(idIntervalo);
-                    emExecucao = false;
-                    alert('Tempo esgotado! Hora de fazer uma pausa.');
+        function startTimer() {
+            isRunning = true;
+            document.getElementById('btnStart').innerHTML = '<i class="bi bi-pause-fill me-1"></i> Pausar';
+            timerInterval = setInterval(() => {
+                if (timeRemaining > 0) {
+                    timeRemaining--;
+                    updateDisplay();
+                } else {
+                    pauseTimer();
+                    if (window.MindlyNoise) window.MindlyNoise.parar();
+                    mostrarToastPomodoro('🎉 Sessão finalizada! Bom trabalho. Faça uma pausa.', '#10b981');
+                    resetTimer();
                 }
             }, 1000);
         }
 
-        /**
-         * Pausa o cronômetro sem resetar o tempo.
-         */
-        function pausarCronometro() {
-            clearInterval(idIntervalo);
-            emExecucao = false;
+        function pauseTimer() {
+            isRunning = false;
+            clearInterval(timerInterval);
+            document.getElementById('btnStart').innerHTML = '<i class="bi bi-play-fill me-1"></i> Iniciar';
         }
 
-        /**
-         * Reseta o cronômetro para a duração inicial do modo atual.
-         */
-        function resetarCronometro() {
-            pausarCronometro();
-            tempoRestante = duracaoAtual;
-            atualizarExibicao();
+        function resetTimer() {
+            pauseTimer();
+            timeRemaining = durationMinutes * 60;
+            updateDisplay();
         }
-
-        /**
-         * Simula a reprodução de sons ambientes via YouTube Embed
-         */
-        function tocarSom(tipo) {
-            const playerContainer = document.getElementById('audioPlayerContainer');
-            const player = document.getElementById('audioPlayer');
-            if (playerContainer) playerContainer.classList.remove('d-none');
-
-            let videoId = '';
-            switch(tipo) {
-                case 'lofi': videoId = 'jfKfPfyJRdk'; break;
-                case 'chuva': videoId = 'mPZkdNFkNps'; break;
-                case 'cafe': videoId = 'h2zkV-_86w8'; break;
-                case 'natureza': videoId = '668n3Fv59mE'; break;
+        let somAtual = null;
+        function toggleRuido(tipo) {
+            if (window.MindlyNoise) {
+                if (somAtual === tipo) { pararSom(); return; }
+                if (tipo === 'pink') window.MindlyNoise.tocarRosado();
+                else if (tipo === 'white') window.MindlyNoise.tocarBranco();
+                else if (tipo === 'binaural') window.MindlyNoise.tocarBinaural();
+                somAtual = tipo;
+                document.querySelectorAll('#btnRuido,#btnBranco,#btnBinaural').forEach(b => b.classList.remove('active'));
+                const btns = {pink:'#btnRuido', white:'#btnBranco', binaural:'#btnBinaural'};
+                document.querySelector(btns[tipo])?.classList.add('active');
+                document.getElementById('btnPararSom').style.display = '';
             }
-
-            if (player) player.src = `https://www.youtube.com/embed/${videoId}?autoplay=1&controls=0`;
+        }
+        function pararSom() {
+            if (window.MindlyNoise) window.MindlyNoise.parar();
+            somAtual = null;
+            document.querySelectorAll('#btnRuido,#btnBranco,#btnBinaural').forEach(b => b.classList.remove('active'));
+            document.getElementById('btnPararSom').style.display = 'none';
+        }
+        function ajustarVolume(v) {
+            if (window.MindlyNoise) window.MindlyNoise.setVolume(v / 100);
+        }
+        function mostrarToastPomodoro(msg, cor) {
+            const t = document.createElement('div');
+            t.style.cssText = 'position:fixed;top:24px;right:24px;z-index:99999;padding:14px 20px;border-radius:12px;background:var(--bg-card,#1a2030);border-left:4px solid '+cor+';box-shadow:0 8px 24px rgba(0,0,0,.35);font-size:.9rem;font-family:"Plus Jakarta Sans",system-ui;color:var(--text-main,#f1f5f9);opacity:0;transform:translateY(-8px);transition:opacity .25s,transform .25s;';
+            t.textContent = msg;
+            document.body.appendChild(t);
+            requestAnimationFrame(() => { t.style.opacity = '1'; t.style.transform = 'translateY(0)'; });
+            setTimeout(() => { t.style.opacity = '0'; setTimeout(() => t.remove(), 300); }, 4500);
         }
     </script>
 </body>
-
 </html>

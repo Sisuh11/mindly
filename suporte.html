@@ -4,399 +4,210 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Suporte - Mindly</title>
-    <!-- Favicon — Ícone da aba do navegador -->
+    <title>Central de Ajuda — Mindly</title>
+    <meta name="description" content="Tire dúvidas sobre sua conta, simulados, planos e ferramentas do Mindly.">
+    
     <link rel="icon" href="assets/logo.png" type="image/png">
-
-    <!-- Fonte Inter via Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <!-- Bootstrap 5.3 — Framework CSS -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <!-- Bootstrap Icons -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
-    <!-- AOS — Biblioteca de animações ao rolar -->
     <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
-    <!-- Estilos globais do Mindly -->
     <link rel="stylesheet" href="style.css">
 
-    <!-- Script inline: aplica o tema antes da renderização para evitar "flash" de tema errado -->
     <script>
         const temaSalvo = localStorage.getItem('theme');
         const prefereDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
         const temaInicial = temaSalvo || (prefereDark ? 'dark' : 'light');
-        if (temaInicial === 'dark') {
-            document.documentElement.setAttribute('data-theme', 'dark');
-        }
+        if (temaInicial === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
     </script>
-
-    <style>
-        /* =====================================================
-           Estilos específicos da página de Suporte
-           ===================================================== */
-
-        body {
-            background-color: var(--bg-gray);
-            font-family: 'Inter', sans-serif;
-            color: var(--text-main);
-            min-height: 100vh;
-        }
-
-        /* --- Seção Hero do Suporte --- */
-        .suporte-hero {
-            text-align: center;
-            padding-top: 4rem;
-            padding-bottom: 3rem;
-        }
-
-        .suporte-hero h1 {
-            font-size: 3rem;
-            font-weight: 600;
-            margin-bottom: 0.5rem;
-            color: var(--text-main);
-        }
-
-        .suporte-hero p {
-            font-size: 1.5rem;
-            color: #6c757d;
-            font-weight: 400;
-            margin-bottom: 3.5rem;
-        }
-
-        /* --- Barra de Busca --- */
-        .contêiner-busca {
-            max-width: 650px;
-            margin: 0 auto;
-            position: relative;
-        }
-
-        /* Campo de texto da busca com ícone à esquerda */
-        .campo-busca {
-            width: 100%;
-            padding: 1.1rem 1.5rem 1.1rem 3.5rem;
-            border-radius: 50px;
-            border: none;
-            font-size: 1rem;
-            background-color: var(--bg-light);
-            color: var(--text-main);
-            outline: none;
-            transition: all 0.3s ease;
-            /* Sutil efeito afundado */
-            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.05);
-        }
-
-        .campo-busca:focus {
-            background-color: #ffffff;
-            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
-        }
-
-        .campo-busca::placeholder {
-            color: #a0a0a0;
-            font-weight: 400;
-        }
-
-        /* Ícone de lupa posicionado sobre o campo */
-        .icone-busca {
-            position: absolute;
-            left: 1.4rem;
-            top: 50%;
-            transform: translateY(-50%);
-            font-size: 1.2rem;
-            color: #6c757d;
-        }
-
-        /* --- Seção de Ajuda Rápida --- */
-        .secao-ajuda-rapida {
-            padding: 2rem 0 6rem;
-            text-align: center;
-        }
-
-        .secao-ajuda-rapida h2 {
-            font-weight: 600;
-            font-size: 1.8rem;
-            margin-bottom: 3.5rem;
-            color: var(--text-main);
-        }
-
-        /* Card de categoria de suporte (clicável) */
-        .card-ajuda {
-            background: var(--card-bg);
-            border-radius: 16px;
-            padding: 2.5rem 1.5rem;
-            height: 100%;
-            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.04);
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
-            text-align: center;
-            border: none;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            text-decoration: none;
-            color: inherit;
-        }
-
-        .card-ajuda:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.08);
-            color: inherit;
-        }
-
-        /* Área do ícone da categoria */
-        .contêiner-icone {
-            font-size: 4rem;
-            margin-bottom: 1.5rem;
-            line-height: 1;
-        }
-
-        /* Ícone na cor azul (ex: Conta e Login) */
-        .icone-azul {
-            color: #2196F3;
-        }
-
-        /* Ícone na cor laranja/primária (ex: Aulas, Planos, Técnico) */
-        .icone-laranja {
-            color: #EF4423;
-        }
-
-        .card-ajuda h3 {
-            font-size: 1.1rem;
-            font-weight: 700;
-            margin-bottom: 0.5rem;
-            color: var(--text-main);
-        }
-
-        .card-ajuda p {
-            font-size: 0.85rem;
-            color: #666;
-            margin-bottom: 0;
-            line-height: 1.4;
-        }
-    </style>
+    <script src="security.js"></script>
 </head>
 
 <body>
-    <!-- ============================================================
-         NAVBAR — Barra de navegação principal
-         ============================================================ -->
+    <!-- Navbar -->
     <nav class="navbar navbar-expand-lg navbar-custom">
-        <div class="container-fluid" style="max-width: 1300px;">
-
-            <!-- Logo com link para a página inicial -->
+        <div class="container-fluid" style="max-width: 1240px;">
             <a class="navbar-brand logo-container" href="index.html">
                 <img src="assets/logo.png" alt="Mindly Logo">
             </a>
 
-            <!-- Botão hambúrguer para menu mobile -->
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Abrir navegação">
                 <span class="navbar-toggler-icon"></span>
             </button>
 
-            <!-- Links de navegação colapsáveis -->
             <div class="collapse navbar-collapse" id="navbarNav">
-                <ul class="navbar-nav me-auto ms-4">
-                    <li class="nav-item">
-                        <a class="nav-link" href="ferramentas.html">Ferramentas</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link active" aria-current="page" href="suporte.html">Suporte</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link fw-bold" href="chat.html" style="color: var(--primary-color);">
-                            <i class="bi bi-robot me-1"></i> Mindly IA
-                        </a>
-                    </li>
+                <ul class="navbar-nav me-auto ms-lg-4 mt-3 mt-lg-0">
+                    <li class="nav-item"><a class="nav-link" href="ferramentas.html">Recursos</a></li>
+                    <li class="nav-item"><a class="nav-link" href="simulados.html">Simulados TRI</a></li>
+                    <li class="nav-item"><a class="nav-link" href="sobre.html">Metodologia</a></li>
+                    <li class="nav-item"><a class="nav-link active" href="suporte.html">Suporte</a></li>
+                    <li class="nav-item"><a class="nav-link" href="gamificacao.html">Gamificação</a></li>
                 </ul>
 
-                <!-- Links de autenticação e botão de tema (injetado pelo theme.js) -->
-                <div class="d-flex flex-column flex-lg-row align-items-lg-center auth-links mt-3 mt-lg-0 mb-3 mb-lg-0">
-                    <a href="login.html" class="mb-2 mb-lg-0 me-lg-3 text-decoration-none" style="color: var(--text-main);">Entrar</a>
-                    <a href="cadastro.html" class="btn btn-primary rounded-pill px-4">Começar agora</a>
+                <div class="d-flex align-items-center auth-links mt-3 mt-lg-0 gap-2">
+                    <a href="login.html" class="btn btn-outline-custom">Entrar</a>
+                    <a href="cadastro.html" class="btn btn-solid">Criar Conta Grátis</a>
                 </div>
             </div>
         </div>
     </nav>
 
-    <main>
-        <!-- ============================================================
-             SEÇÃO HERO — Título e barra de busca do suporte
-             ============================================================ -->
-        <section class="suporte-hero">
-            <div class="container">
-                <h1 data-aos="fade-down">Central de Suporte Mindly</h1>
-                <p class="fs-5" data-aos="fade-up" data-aos-delay="100">Como podemos ajudar você hoje?</p>
+    <main id="app-content" class="container py-5" style="max-width: 900px;">
+        <div class="text-center mb-5" data-aos="fade-up">
+            <div class="badge-pill mb-2">Central de Ajuda</div>
+            <h1 class="display-5 fw-bold mb-3">Como podemos te ajudar?</h1>
+            <p class="text-muted fs-5 mx-auto" style="max-width: 600px;">
+                Encontre respostas rápidas para dúvidas frequentes ou fale com a nossa equipe.
+            </p>
 
-                <!-- Barra de busca para pesquisar dúvidas -->
-                <div class="contêiner-busca" data-aos="zoom-in" data-aos-delay="200">
-                    <i class="bi bi-search icone-busca"></i>
-                    <input type="text" class="campo-busca" placeholder="Pesquise sua dúvida aqui...">
+            <div class="card border-0 shadow-sm p-2 mt-4 mx-auto" style="max-width: 600px; border-radius: var(--radius-lg); background: var(--bg-card); border: 1px solid var(--border-color) !important;">
+                <div class="input-group">
+                    <span class="input-group-text bg-transparent border-0 text-muted"><i class="bi bi-search"></i></span>
+                    <input type="text" class="form-control border-0 shadow-none" placeholder="Buscar por artigos (ex: nota TRI, cancelamento, redação)...">
                 </div>
             </div>
-        </section>
+        </div>
 
-        <!-- ============================================================
-             SEÇÃO DE AJUDA RÁPIDA — Cards de categorias de suporte
-             ============================================================ -->
-        <section class="secao-ajuda-rapida">
-            <div class="container" style="max-width: 1150px;">
-                <h2 data-aos="fade-up">Precisa de ajuda rápida?</h2>
-
-                <div class="row g-4 justify-content-center">
-
-                    <!-- Card 1: Conta e Login -->
-                    <div class="col-12 col-md-6 col-lg-3" data-aos="fade-up" data-aos-delay="100">
-                        <a href="#" class="card-ajuda">
-                            <div class="contêiner-icone icone-azul">
-                                <i class="bi bi-person-fill-lock"></i>
-                            </div>
-                            <h3>Conta e Login</h3>
-                            <p>Problemas para entrar, cadastro ou senha.</p>
-                        </a>
-                    </div>
-
-                    <!-- Card 2: Aulas e Conteúdos -->
-                    <div class="col-12 col-md-6 col-lg-3" data-aos="fade-up" data-aos-delay="200">
-                        <a href="#" class="card-ajuda">
-                            <div class="contêiner-icone icone-laranja">
-                                <i class="bi bi-book-half"></i>
-                            </div>
-                            <h3>Aulas e Conteúdos</h3>
-                            <p>Dúvidas sobre materiais e simulados</p>
-                        </a>
-                    </div>
-
-                    <!-- Card 3: Planos e Pagamentos -->
-                    <div class="col-12 col-md-6 col-lg-3" data-aos="fade-up" data-aos-delay="300">
-                        <a href="#" class="card-ajuda">
-                            <div class="contêiner-icone icone-laranja">
-                                <i class="bi bi-credit-card-2-front-fill"></i>
-                            </div>
-                            <h3>Planos e pagamentos</h3>
-                            <p>Informações sobre assinatura</p>
-                        </a>
-                    </div>
-
-                    <!-- Card 4: Problemas Técnicos -->
-                    <div class="col-12 col-md-6 col-lg-3" data-aos="fade-up" data-aos-delay="400">
-                        <a href="#" class="card-ajuda">
-                            <div class="contêiner-icone icone-laranja">
-                                <i class="bi bi-gear-wide-connected"></i>
-                            </div>
-                            <h3>Problemas técnicos</h3>
-                            <p>Erros, bugs ou falhas no sistema</p>
-                        </a>
+        <!-- FAQ em Acordeão Moderno -->
+        <h2 class="h5 fw-bold mb-3" data-aos="fade-up">Perguntas Frequentes</h2>
+        <div class="accordion mb-5" id="faqAccordion" data-aos="fade-up" data-aos-delay="100">
+            <div class="accordion-item border mb-2 rounded-3 overflow-hidden" style="background: var(--bg-card); border-color: var(--border-color) !important;">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed shadow-none fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#faq1" style="background: var(--bg-card); color: var(--text-main);">
+                        Como funciona o cálculo da nota TRI nos simulados?
+                    </button>
+                </h2>
+                <div id="faq1" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                    <div class="accordion-body text-muted small">
+                        O cálculo utiliza os parâmetros de calibração oficial dos itens (discriminação, dificuldade e acerto ao acaso) idêntico ao algoritmo do Inep, garantindo notas realistas.
                     </div>
                 </div>
             </div>
-        </section>
+
+            <div class="accordion-item border mb-2 rounded-3 overflow-hidden" style="background: var(--bg-card); border-color: var(--border-color) !important;">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed shadow-none fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#faq2" style="background: var(--bg-card); color: var(--text-main);">
+                        Posso usar o Mindly gratuitamente?
+                    </button>
+                </h2>
+                <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                    <div class="accordion-body text-muted small">
+                        Sim! Todos os novos usuários têm acesso gratuito aos resumos das disciplinas, cronograma e simulados básicos. Recursos avançados de correção ilimitada fazem parte do plano Pro.
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item border mb-2 rounded-3 overflow-hidden" style="background: var(--bg-card); border-color: var(--border-color) !important;">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed shadow-none fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#faq3" style="background: var(--bg-card); color: var(--text-main);">
+                        Em quanto tempo recebo a correção da minha redação?
+                    </button>
+                </h2>
+                <div id="faq3" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                    <div class="accordion-body text-muted small">
+                        A correção analítica detalhada com notas por competência é gerada em menos de 1 minuto diretamente na plataforma.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Formulário de Reporte Pedagógico / Feedback -->
+        <div class="card border-0 p-4 p-md-5 rounded-4 mb-4" style="background: var(--bg-card); border: 1px solid var(--border-color) !important;" data-aos="fade-up" data-aos-delay="150">
+            <h3 class="h5 fw-bold mb-2"><i class="bi bi-chat-square-dots text-primary me-2"></i>Reporte Pedagógico & Feedback</h3>
+            <p class="text-muted small mb-4">Encontrou alguma divergência em questão, gabarito ou gostaria de sugerir melhorias no Mindly?</p>
+            
+            <form id="formFeedbackEstudante">
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold text-muted" for="tipoReporte">Tipo de Comunicação</label>
+                        <select class="form-select form-control-custom" id="tipoReporte" required>
+                            <option value="conteudo">Dúvida ou divergência em questão/gabarito</option>
+                            <option value="plataforma">Sugestão de funcionalidade</option>
+                            <option value="bug">Dificuldade técnica ou bug</option>
+                            <option value="acessibilidade">Acessibilidade / Navegação</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold text-muted" for="emailContato">Seu E-mail</label>
+                        <input type="email" class="form-control form-control-custom" id="emailContato" placeholder="seuemail@exemplo.com" required>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold text-muted" for="mensagemFeedback">Descrição Detalhada</label>
+                    <textarea class="form-control form-control-custom" id="mensagemFeedback" rows="4" placeholder="Descreva com detalhes o que aconteceu ou a sua sugestão..." required></textarea>
+                </div>
+                <button type="submit" class="btn btn-solid px-4" id="btnEnviarFeedback">
+                    <i class="bi bi-send me-1"></i> Enviar Feedback
+                </button>
+            </form>
+        </div>
+
+        <!-- Card de Contato Direto -->
+        <div class="card border-0 p-4 rounded-4 hover-lift" style="background: var(--bg-card); border: 1px solid var(--border-color) !important;" data-aos="fade-up" data-aos-delay="200">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+                <div>
+                    <h3 class="h6 fw-bold mb-1">Ainda precisa de ajuda?</h3>
+                    <p class="text-muted small mb-0">Nossa equipe de suporte pedagógico responde em menos de 2 horas em dias úteis.</p>
+                </div>
+                <div>
+                    <a href="mailto:suporte@mindly.com.br" class="btn btn-outline-custom btn-sm">Falar por E-mail</a>
+                </div>
+            </div>
+        </div>
     </main>
 
-    <!-- ============================================================
-         RODAPÉ — Links institucionais e redes sociais
-         ============================================================ -->
-    <footer class="site-footer">
-        <div class="container" style="max-width: 1200px;">
-            <div class="row g-4">
-                <!-- Coluna 1: Logo e descrição -->
-                <div class="col-12 col-md-4">
-                    <img src="assets/logo.png" alt="Mindly Logo" class="footer-logo">
-                    <p style="color: var(--text-muted); font-size: 0.95rem; margin-bottom: 1.5rem; max-width: 300px;">
-                        O Mindly utiliza inteligência artificial e metodologias ativas para revolucionar como você
-                        estuda e conquista sua aprovação.
-                    </p>
-                    <!-- Ícones de redes sociais -->
-                    <div class="social-icons">
-                        <a href="#"><i class="bi bi-instagram"></i></a>
-                        <a href="#"><i class="bi bi-twitter-x"></i></a>
-                        <a href="#"><i class="bi bi-youtube"></i></a>
-                        <a href="#"><i class="bi bi-tiktok"></i></a>
-                    </div>
+    <!-- Footer -->
+    <footer class="border-top py-5 mt-5" style="background: var(--bg-card);">
+        <div class="container" style="max-width: 1240px;">
+            <div class="row g-4 align-items-center justify-content-between">
+                <div class="col-md-4">
+                    <img src="assets/logo.png" alt="Mindly Logo" style="height: 34px;" class="mb-2">
+                    <p class="text-muted small mb-0">&copy; 2026 Mindly Tecnologia Educacional.</p>
                 </div>
-
-                <!-- Coluna 2: Links do produto -->
-                <div class="col-6 col-md-2 offset-md-1">
-                    <h4 class="footer-heading">Produto</h4>
-                    <ul class="footer-links">
-                        <li><a href="ferramentas.html">Ferramentas</a></li>
-                        <li><a href="pomodoro.html">Cronômetro</a></li>
-                        <li><a href="planos.html">Planos e Preços</a></li>
-                    </ul>
-                </div>
-
-                <!-- Coluna 3: Links institucionais -->
-                <div class="col-6 col-md-2">
-                    <h4 class="footer-heading">Empresa</h4>
-                    <ul class="footer-links">
-                        <li><a href="sobre.html">Sobre nós</a></li>
-                        <li><a href="#">Carreiras</a></li>
-                        <li><a href="suporte.html">Contato</a></li>
-                    </ul>
-                </div>
-
-                <!-- Coluna 4: Links de suporte e legal -->
-                <div class="col-12 col-md-3">
-                    <h4 class="footer-heading">Suporte</h4>
-                    <ul class="footer-links">
-                        <li><a href="suporte.html">Central de Ajuda</a></li>
-                        <li><a href="#">Termos de Uso</a></li>
-                        <li><a href="#">Política de Privacidade</a></li>
-                    </ul>
-                </div>
-            </div>
-
-            <!-- Rodapé inferior: copyright -->
-            <div class="footer-bottom">
-                <p>&copy; 2026 Mindly. Todos os direitos reservados.</p>
-                <div style="color: var(--text-muted); font-size: 0.9em;">
-                    Feito com <i class="bi bi-heart-fill text-danger"></i> para estudantes.
+                <div class="col-md-6 text-md-end">
+                    <a href="ferramentas.html" class="text-muted small me-3">Recursos</a>
+                    <a href="sobre.html" class="text-muted small me-3">Sobre nós</a>
+                    <a href="suporte.html" class="text-muted small me-3">Central de Ajuda</a>
+                    <a href="Termos de Serviço.html" class="text-muted small">Termos & Privacidade</a>
                 </div>
             </div>
         </div>
     </footer>
 
-    <!-- Bootstrap JS — Necessário para comportamentos interativos -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <!-- AOS — Biblioteca de animações ao rolar -->
     <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
-    <script>
-        // Inicializa as animações AOS com duração de 800ms, disparando apenas uma vez
-        AOS.init({
-            duration: 800,
-            once: true,
-            offset: 100
+    <script src="theme.js"></script>
+    <script src="js/storage-adapter.js"></script>
+    <script type="module">
+        import { MindlyDialog } from './js/components/modal-overlay.js';
+
+        const form = document.getElementById('formFeedbackEstudante');
+        form?.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const tipo = document.getElementById('tipoReporte').value;
+            const email = document.getElementById('emailContato').value;
+            const msg = document.getElementById('mensagemFeedback').value;
+
+            if (window.StorageAdapter) {
+                try {
+                    const reportes = (await window.StorageAdapter.getItem('mindly_feedbacks_suporte', [])) || [];
+                    reportes.push({
+                        tipo,
+                        email,
+                        mensagem: msg,
+                        criadoEm: Date.now()
+                    });
+                    await window.StorageAdapter.setItem('mindly_feedbacks_suporte', reportes);
+                    await window.StorageAdapter.enqueueOfflineAction('FEEDBACK_SUBMIT', { tipo, email, data: Date.now() });
+                } catch (_) {}
+            }
+
+            form.reset();
+            await MindlyDialog.alert('Obrigado pelo seu retorno! Seu reporte foi registrado com sucesso e nossa equipe pedagógica irá analisar.', 'Feedback Enviado');
         });
     </script>
-    <!-- Gerenciador de tema claro/escuro -->
-    <script src="theme.js"></script>
-    <!-- Widget de chat ao vivo com IA via Tawk.to -->
-    <!-- Botão Flutuante Mindly IA -->
-    <a href="chat.html" class="floating-ai-btn hover-pulse" title="Pergunte ao Mindly Brain">
-        <i class="bi bi-robot"></i>
-    </a>
-
-    <style>
-        .floating-ai-btn {
-            position: fixed;
-            bottom: 30px;
-            right: 30px;
-            width: 60px;
-            height: 60px;
-            background: var(--primary-color);
-            color: white;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 24px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
-            z-index: 1000;
-            text-decoration: none;
-            transition: all 0.3s ease;
-        }
-        .floating-ai-btn:hover {
-            transform: scale(1.1);
-            color: white;
-            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
-        }
-    </style>
+    <script>
+        AOS.init({ duration: 600, once: true, disable: 'mobile' });
+    </script>
 </body>
-
 </html>

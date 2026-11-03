@@ -4,376 +4,526 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Assistente de IA - Mindly</title>
-    <!-- Favicon — Ícone da aba do navegador -->
-    <link rel="icon" href="assets/logo.png" type="image/png">
+    <title>Mindly AI — Tutor Inteligente de Estudos</title>
 
-    <!-- Fonte Inter via Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <!-- Bootstrap 5.3 — Framework CSS -->
+    <link rel="icon" href="assets/logo.png" type="image/png">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <!-- Bootstrap Icons -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
-    <!-- Estilos globais do Mindly -->
     <link rel="stylesheet" href="style.css">
 
-    <!-- Script inline: aplica o tema antes da renderização para evitar "flash" de tema errado -->
     <script>
         const temaSalvo = localStorage.getItem('theme');
         const prefereDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
         const temaInicial = temaSalvo || (prefereDark ? 'dark' : 'light');
-        if (temaInicial === 'dark') {
-            document.documentElement.setAttribute('data-theme', 'dark');
-        }
+        if (temaInicial === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
     </script>
-
-    <!--
-        INTEGRAÇÃO IA — O Mindly Brain processa as dúvidas localmente
-        para oferecer respostas instantâneas e focadas no ENEM.
-    -->
-
-    <style>
-        /* =====================================================
-           Estilos específicos da página do Chat com IA
-           ===================================================== */
-
-        /* Contêiner principal do chat */
-        .chat-container {
-            max-width: 800px;
-            margin: 2rem auto;
-            background: var(--card-bg);
-            border-radius: 16px;
-            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
-            display: flex;
-            flex-direction: column;
-            height: 70vh;
-            border: 1px solid var(--border-color);
-        }
-
-        /* Cabeçalho do chat — clicável para abrir o Tawk.to */
-        .cabecalho-chat {
-            padding: 1.5rem;
-            border-bottom: 1px solid var(--border-color);
-            display: flex;
-            align-items: center;
-            gap: 1rem;
-            cursor: pointer;
-            transition: background-color 0.2s;
-        }
-
-        .cabecalho-chat:hover {
-            background-color: var(--bg-gray);
-            border-radius: 16px 16px 0 0;
-        }
-
-        /* Avatar circular com gradiente representando a IA */
-        .avatar-ia {
-            width: 48px;
-            height: 48px;
-            background: linear-gradient(135deg, #2196F3, #8E24AA);
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: white;
-            font-size: 1.5rem;
-            flex-shrink: 0;
-        }
-
-        /* Indicador de status "online" com animação pulsante */
-        .status-online {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-        .ponto-online {
-            width: 8px;
-            height: 8px;
-            background-color: #22c55e;
-            border-radius: 50%;
-            animation: pulsar 1.5s infinite;
-        }
-
-        @keyframes pulsar {
-            0%, 100% { opacity: 1; transform: scale(1); }
-            50%       { opacity: 0.6; transform: scale(0.8); }
-        }
-
-        /* Área de rolagem das mensagens */
-        .mensagens-chat {
-            flex: 1;
-            padding: 2rem;
-            overflow-y: auto;
-            display: flex;
-            flex-direction: column;
-            gap: 1.5rem;
-        }
-
-        /* Bolha de mensagem genérica */
-        .mensagem {
-            max-width: 80%;
-            display: flex;
-            gap: 1rem;
-        }
-
-        /* Mensagem do usuário: alinhada à direita */
-        .mensagem.usuario {
-            align-self: flex-end;
-            flex-direction: row-reverse;
-        }
-
-        /* Conteúdo textual da bolha */
-        .conteudo-mensagem {
-            padding: 1rem 1.25rem;
-            border-radius: 16px;
-            line-height: 1.5;
-        }
-
-        /* Estilo da bolha da IA */
-        .mensagem.ia .conteudo-mensagem {
-            background-color: var(--bg-gray);
-            border-top-left-radius: 4px;
-        }
-
-        /* Estilo da bolha do usuário */
-        .mensagem.usuario .conteudo-mensagem {
-            background-color: var(--primary-color);
-            color: white;
-            border-top-right-radius: 4px;
-        }
-
-        /* Área de digitação na parte inferior do chat — clicável para abrir o Tawk.to */
-        .area-input-chat {
-            padding: 1.5rem;
-            border-top: 1px solid var(--border-color);
-            display: flex;
-            gap: 1rem;
-        }
-
-        /* Campo de texto da mensagem */
-        .area-input-chat input {
-            flex: 1;
-            padding: 1rem 1.5rem;
-            border-radius: 50px;
-            border: 1px solid var(--border-color);
-            background-color: var(--bg-gray);
-            color: var(--text-main);
-            outline: none;
-            cursor: pointer;
-        }
-
-        .area-input-chat input:focus {
-            border-color: var(--primary-color);
-            background-color: var(--bg-light);
-        }
-
-        /* Botão de envio circular */
-        .btn-enviar {
-            width: 50px;
-            height: 50px;
-            border-radius: 50%;
-            background-color: var(--primary-color);
-            color: white;
-            border: none;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: transform 0.2s;
-            cursor: pointer;
-            flex-shrink: 0;
-        }
-
-        .btn-enviar:hover {
-            transform: scale(1.05);
-        }
-
-        /* Banner de instrução abaixo do chat */
-        .banner-tawk {
-            max-width: 800px;
-            margin: 0 auto 2rem;
-            padding: 1rem 1.5rem;
-            background: linear-gradient(135deg, #2196F3, #8E24AA);
-            border-radius: 12px;
-            color: white;
-            text-align: center;
-            cursor: pointer;
-            transition: transform 0.2s, box-shadow 0.2s;
-        }
-
-        .banner-tawk:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 25px rgba(33, 150, 243, 0.3);
-        }
-    </style>
+    <script src="security.js"></script>
 </head>
 
 <body>
-    <!-- ============================================================
-         NAVBAR — Barra de navegação principal
-         ============================================================ -->
+    <!-- Navbar -->
     <nav class="navbar navbar-expand-lg navbar-custom">
-        <div class="container-fluid" style="max-width: 1300px;">
-
-            <!-- Logo com link para a página inicial -->
-            <a class="navbar-brand logo-container" href="index.html">
+        <div class="container-fluid" style="max-width: 1240px;">
+            <a class="navbar-brand logo-container" href="dashboard.html">
                 <img src="assets/logo.png" alt="Mindly Logo">
             </a>
 
-            <!-- Botão hambúrguer para menu mobile -->
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse"
+                data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Abrir navegação">
                 <span class="navbar-toggler-icon"></span>
             </button>
 
-            <!-- Links de navegação colapsáveis -->
             <div class="collapse navbar-collapse" id="navbarNav">
-                <ul class="navbar-nav me-auto ms-4">
-                    <li class="nav-item">
-                        <a class="nav-link" href="ferramentas.html">Ferramentas</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="sobre.html">Sobre</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="suporte.html">Suporte</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link active FW-BOLD" href="chat.html" style="color: var(--primary-color);">
-                            <i class="bi bi-robot me-1"></i> Mindly IA
-                        </a>
-                    </li>
+                <ul class="navbar-nav me-auto ms-lg-4 mt-3 mt-lg-0">
+                    <li class="nav-item"><a class="nav-link" href="dashboard.html">Visão Geral</a></li>
+                    <li class="nav-item"><a class="nav-link" href="materias.html">Disciplinas</a></li>
+                    <li class="nav-item"><a class="nav-link" href="simulados.html">Simulados</a></li>
+                    <li class="nav-item"><a class="nav-link" href="redacao-ia.html">Redação IA</a></li>
+                    <li class="nav-item"><a class="nav-link" href="cronograma.html">Cronograma</a></li>
+                    <li class="nav-item"><a class="nav-link active" href="chat.html">Mindly AI</a></li>
+                    <li class="nav-item"><a class="nav-link" href="gamificacao.html">Gamificação</a></li>
                 </ul>
 
-                <!-- Links de autenticação e botão de tema (injetado pelo theme.js) -->
-                <div class="d-flex flex-column flex-lg-row align-items-lg-center auth-links mt-3 mt-lg-0 mb-3 mb-lg-0">
-                    <a href="login.html" class="mb-2 mb-lg-0 me-lg-3 text-decoration-none" style="color: var(--text-main);">Entrar</a>
-                    <a href="cadastro.html" class="btn btn-primary rounded-pill px-4">Começar agora</a>
+                <div class="d-flex align-items-center auth-links mt-3 mt-lg-0 gap-3">
+                    <a href="perfil.html" class="d-flex align-items-center gap-2 pe-3 border-end text-decoration-none" style="color: inherit;">
+                        <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Alex" alt="Avatar"
+                            class="rounded-circle border" width="36" height="36" id="navAvatar">
+                        <span class="fw-semibold small d-none d-lg-inline" id="navUserName">Estudante</span>
+                    </a>
+                    <button id="btnNavLogout" class="btn btn-link text-muted p-0 text-decoration-none" title="Sair">
+                        <i class="bi bi-box-arrow-right fs-5"></i>
+                    </button>
                 </div>
             </div>
         </div>
     </nav>
 
-    <!-- ============================================================
-         CONTEÚDO PRINCIPAL — Janela de chat integrada com Tawk.to
-         ============================================================ -->
-    <main class="container">
-
-        <!-- Link de volta para ferramentas -->
-        <a href="ferramentas.html"
-           class="d-inline-block mt-4 text-decoration-none"
-           style="color: var(--text-muted);">
-            <i class="bi bi-arrow-left"></i> Voltar para Ferramentas
-        </a>
-
-        <!-- Chat visual — clicar no cabeçalho ou digitar abre o Tawk.to -->
-        <div class="chat-container" data-aos="fade-up">
-
-            <!-- Cabeçalho: agora meramente informativo -->
-            <div class="cabecalho-chat">
-                <div class="avatar-ia"><i class="bi bi-robot"></i></div>
-                <div>
-                    <h2 class="h5 mb-0 fw-bold">Mindly AI</h2>
-                    <div class="status-online">
-                        <div class="ponto-online"></div>
-                        <small class="text-muted">Online — Clique para conversar</small>
+    <main id="app-content" class="container py-3 animate-in" style="max-width: 1200px;">
+        <div class="row g-3">
+            <!-- Sidebar de Sessões / Conversas Anteriores -->
+            <div class="col-12 col-md-4 col-lg-3" id="sidebarChat">
+                <div class="card border-0 shadow-sm p-3 h-100 d-flex flex-column" style="background: var(--bg-card); border-radius: var(--radius-lg); border: 1px solid var(--border-color) !important; min-height: 75vh;">
+                    <button class="btn btn-solid w-100 mb-3 d-flex align-items-center justify-content-center gap-2" id="btnNovaConversa">
+                        <i class="bi bi-plus-lg"></i>
+                        <span>Nova Conversa</span>
+                    </button>
+                    
+                    <div class="small fw-bold text-muted text-uppercase mb-2" style="font-size: 0.72rem; letter-spacing: 0.5px;">
+                        <i class="bi bi-clock-history me-1"></i> Suas Conversas
                     </div>
-                </div>
-                <div class="ms-auto">
-                    <i class="bi bi-box-arrow-up-right text-muted" style="font-size: 1.1rem;"></i>
-                </div>
-            </div>
-
-            <!-- Área de mensagens -->
-            <div class="mensagens-chat" id="mensagensChat">
-                <!-- Mensagem de boas-vindas da IA -->
-                <div class="mensagem ia">
-                    <div class="conteudo-mensagem">
-                        👋 Olá! Sou o assistente do <strong>Mindly</strong>. Estou aqui para tirar suas dúvidas
-                        sobre qualquer matéria do ENEM. Digite sua pergunta abaixo para iniciarmos!
+                    
+                    <div class="d-flex flex-column gap-2 overflow-y-auto flex-grow-1" id="listaSessoesChat" style="max-height: 58vh; scrollbar-width: thin;">
+                        <!-- Sessões injetadas via JS -->
+                        <div class="text-center py-4 text-muted small" id="emptySessoesAviso">
+                            Nenhuma conversa salva ainda.
+                        </div>
                     </div>
                 </div>
             </div>
 
-            <!-- Campo de texto — clicar ou digitar abre o Tawk.to -->
-            <div class="area-input-chat">
-                <input type="text"
-                       id="inputUsuario"
-                       placeholder="Digite sua pergunta aqui e pressione Enter..."
-                       onkeypress="aoDigitar(event)">
-                <button class="btn-enviar" onclick="enviarMensagem()" title="Enviar pergunta">
-                    <i class="bi bi-send-fill"></i>
-                </button>
-            </div>
-        </div>
+            <!-- Coluna Principal do Chat -->
+            <div class="col-12 col-md-8 col-lg-9">
+                <div class="chat-container m-0 w-100" style="max-width: 100%; height: 75vh;">
+                    <!-- Cabeçalho do Tutor -->
+                    <div class="cabecalho-chat">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center fw-bold"
+                                style="width: 40px; height: 40px;">
+                                M
+                            </div>
+                            <div>
+                                <div class="fw-bold small mb-0" id="tituloConversaAtual">Mindly AI — Tutor ENEM</div>
+                                <div class="text-muted" style="font-size: 0.75rem;">
+                                    <span class="badge bg-success rounded-pill me-1" style="width: 8px; height: 8px; padding: 0; display: inline-block;"></span>
+                                    Memória Contínua Ativa • Tutor Inteligente
+                                </div>
+                            </div>
+                        </div>
+                        <div class="d-flex align-items-center gap-2 flex-wrap">
+                            <!-- Seletor de Modo Pedagógico do Tutor -->
+                            <div class="d-flex align-items-center gap-1">
+                                <select class="form-select form-select-sm py-1 border-0 bg-light fw-semibold text-dark-emphasis" id="selectModoTutor" style="font-size: 0.78rem; cursor: pointer; max-width: 175px;">
+                                    <option value="padrao">Tutor Direto</option>
+                                    <option value="socratico">Tutor Socrático</option>
+                                    <option value="professor_particular" selected>Professor Particular</option>
+                                </select>
+                            </div>
+                            <div class="form-check form-switch m-0 d-none">
+                                <input class="form-check-input" type="checkbox" id="checkModoSocratico">
+                            </div>
+                            <button class="btn btn-sm btn-outline-custom" id="btnOuvirUltimaResposta" title="Ouvir Resposta">
+                                <i class="bi bi-volume-up"></i>
+                            </button>
+                            <button class="btn btn-sm btn-outline-custom text-danger" id="btnExcluirConversaAtual" title="Excluir esta conversa">
+                                <i class="bi bi-trash3"></i>
+                            </button>
+                        </div>
+                    </div>
 
-        <!-- Banner de ação rápida (Removido Tawk) -->
-        <div class="banner-tawk">
-            <i class="bi bi-stars me-2"></i>
-            <strong>A IA Mindly está pronta para te ajudar 24/7</strong>
+                    <!-- Área de Mensagens -->
+                    <div class="corpo-chat" id="chatArea">
+                        <div class="mensagem ia">
+                            <div class="conteudo-mensagem">
+                                <p class="mb-2 fw-semibold">Olá! Sou o Mindly AI, seu tutor inteligente para o ENEM.</p>
+                                <p class="small mb-2">Tire dúvidas de matérias, peça fórmulas esquematizadas, argumentos para redação ou estratégias para elevar sua nota TRI.</p>
+                                <div class="d-flex flex-wrap gap-2 mt-3">
+                                    <button class="btn btn-sm btn-outline-custom sugerir-btn" data-query="Me explica as leis de Newton.">
+                                        <i class="bi bi-lightning-charge text-warning me-1"></i> Leis de Newton
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-custom sugerir-btn" data-query="Me dê conectivos para a conclusão da redação">
+                                        <i class="bi bi-pencil-square text-primary me-1"></i> Conectivos Redação
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-custom sugerir-btn" data-query="Resumo de Ecologia para o ENEM">
+                                        <i class="bi bi-tree text-success me-1"></i> Resumo Ecologia
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Formulário de Envio -->
+                    <form id="chatForm" class="rodape-chat">
+                        <div class="input-group">
+                            <input type="text" class="form-control" id="userInput"
+                                placeholder="Digite sua dúvida ou responda ao tutor..." autocomplete="off">
+                            <button class="btn btn-solid px-4" type="submit" id="btnEnviar">
+                                <i class="bi bi-send-fill"></i>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
         </div>
     </main>
 
-    <!-- Bootstrap JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <!-- AOS — Animações ao rolar -->
-    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
-    <!-- Gerenciador de tema claro/escuro -->
     <script src="theme.js"></script>
-    <!-- Base de Conhecimento para Treinamento de IA -->
-    <script src="knowledge_base.js"></script>
 
-    <script>
-        // Inicializa animações AOS
-        AOS.init({ duration: 800, once: true });
+    <script src="js/storage-adapter.js"></script>
+    <script src="js/utils/audio-synthesizer.js"></script>
+    <script src="js/utils/noise-generator.js"></script>
+    <script src="js/utils/focus-miniplayer.js"></script>
+    <script type="module">
+        import { protegerRota, obterPerfilLocal, fazerLogout } from './auth.js';
+        import { chamarGeminiStream } from './mapas-ai.js';
+        import { MindlyDialog } from './js/components/modal-overlay.js';
 
+        const user = await protegerRota();
+        const perfil = obterPerfilLocal();
+        document.getElementById('navUserName').innerText = perfil.nome || 'Estudante';
+        document.getElementById('navAvatar').src = perfil.fotoPerfil || perfil.photoURL || `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(perfil.nome || 'Alex')}`;
+        document.getElementById('btnNavLogout')?.addEventListener('click', () => fazerLogout());
 
-        /**
-         * Adiciona uma mensagem na tela.
-         */
-        function adicionarMensagem(texto, tipo) {
-            const areaMensagens = document.getElementById('mensagensChat');
-            const divMensagem = document.createElement('div');
-            divMensagem.className = `mensagem ${tipo}`;
-            divMensagem.innerHTML = `<div class="conteudo-mensagem">${texto}</div>`;
-            areaMensagens.appendChild(divMensagem);
-            areaMensagens.scrollTop = areaMensagens.scrollHeight;
-            return divMensagem;
+        const chatArea = document.getElementById('chatArea');
+        const userInput = document.getElementById('userInput');
+        const listaSessoesEl = document.getElementById('listaSessoesChat');
+        const tituloConversaEl = document.getElementById('tituloConversaAtual');
+        const { Sanitizer } = window.MindlySecurity || {};
+
+        const STORAGE_SESSIONS_INDEX = 'mindly_ai_sessions_index';
+        const STORAGE_PREFIX_CHAT = 'mindly_chat_session_';
+
+        let sessoes = [];
+        let sessaoAtualId = null;
+        let historicoMensagens = [];
+
+        function renderMarkdown(texto) {
+            const escape = Sanitizer?.escapeHTML || ((valor) => String(valor)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#x27;'));
+            return escape(String(texto || ''))
+                .replace(/^###\s+(.+)$/gm, '<strong class="chat-titulo-menor">$1</strong>')
+                .replace(/^##\s+(.+)$/gm, '<strong class="chat-titulo">$1</strong>')
+                .replace(/^#\s+(.+)$/gm, '<strong class="chat-titulo">$1</strong>')
+                .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+                .replace(/`([^`]+)`/g, '<code>$1</code>')
+                .replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g, '$1<em>$2</em>')
+                .replace(/^\s*[-*]\s+/gm, '• ')
+                .replace(/^(\d+)\.\s+(.+)$/gm, '<span class="chat-lista-item"><strong>$1.</strong> $2</span>')
+                .replace(/\n/g, '<br>');
         }
 
-        /**
-         * Processa a mensagem do usuário com a IA (Mindly Brain)
-         */
-        async function enviarMensagem() {
-            const inputUsuario  = document.getElementById('inputUsuario');
-            const query = inputUsuario.value.trim();
-
-            if (!query) return;
-
-            // 1. Mensagem do Usuário
-            adicionarMensagem(query, 'usuario');
-            inputUsuario.value = '';
-
-            // 2. Indicador de "Pensando" (IA)
-            const bolhaIA = adicionarMensagem('<span class="spinner-border spinner-border-sm me-2"></span> Mindly Brain pensando...', 'ia');
-            const textoIA = bolhaIA.querySelector('.conteudo-mensagem');
-
-            // 3. Simula tempo de resposta da IA
-            setTimeout(() => {
-                const resposta = buscarNaKnowledgeBase(query);
-                
-                if (resposta) {
-                    textoIA.innerHTML = `<strong>Resposta IA:</strong><br>${resposta}`;
-                } else {
-                    textoIA.innerHTML = `Interessante! Não tenho essa informação específica no meu treinamento local no momento. 
-                                         <br><br><strong>Dica:</strong> Tente perguntar sobre outra matéria ou ferramenta do Mindly.`;
-                }
-            }, 1500);
-        }
-
-        function aoDigitar(evento) {
-            if (evento.key === 'Enter') {
-                enviarMensagem();
+        async function carregarIndiceSessoes() {
+            if (!window.StorageAdapter) return [];
+            try {
+                const salvo = await window.StorageAdapter.getItem(STORAGE_SESSIONS_INDEX);
+                sessoes = Array.isArray(salvo) ? salvo : [];
+            } catch (_) {
+                sessoes = [];
             }
+            return sessoes;
+        }
+
+        async function salvarIndiceSessoes() {
+            if (!window.StorageAdapter) return;
+            try {
+                await window.StorageAdapter.setItem(STORAGE_SESSIONS_INDEX, sessoes);
+            } catch (e) {
+                console.warn('[Mindly AI] Falha ao salvar índice de sessões:', e);
+            }
+        }
+
+        function renderizarListaSessoes() {
+            if (!listaSessoesEl) return;
+            if (sessoes.length === 0) {
+                listaSessoesEl.innerHTML = `<div class="text-center py-4 text-muted small">Nenhuma conversa salva ainda.</div>`;
+                return;
+            }
+
+            listaSessoesEl.innerHTML = '';
+            sessoes.forEach(s => {
+                const item = document.createElement('div');
+                const isAtiva = s.id === sessaoAtualId;
+                item.className = `p-2 rounded-3 d-flex align-items-center justify-content-between gap-1 cursor-pointer transition ${isAtiva ? 'bg-primary text-white' : 'hover-bg'}`;
+                item.style.cursor = 'pointer';
+                item.style.fontSize = '0.84rem';
+
+                item.innerHTML = `
+                    <div class="d-flex align-items-center gap-2 text-truncate flex-grow-1" style="min-width: 0;">
+                        <i class="bi bi-chat-text ${isAtiva ? 'text-white' : 'text-primary'}"></i>
+                        <span class="text-truncate fw-medium">${Sanitizer ? Sanitizer.escapeHTML(s.titulo) : s.titulo}</span>
+                    </div>
+                    <button class="btn btn-link btn-sm p-0 text-decoration-none ${isAtiva ? 'text-white-50' : 'text-muted'} delete-sessao-btn" title="Excluir conversa">
+                        <i class="bi bi-x"></i>
+                    </button>
+                `;
+
+                item.addEventListener('click', (e) => {
+                    if (e.target.closest('.delete-sessao-btn')) return;
+                    alternarSessao(s.id);
+                });
+
+                item.querySelector('.delete-sessao-btn').addEventListener('click', async (e) => {
+                    e.stopPropagation();
+                    const confirmou = await MindlyDialog.confirm(`Deseja excluir a conversa "${s.titulo}"?`, 'Excluir Conversa');
+                    if (confirmou) await excluirSessao(s.id);
+                });
+
+                listaSessoesEl.appendChild(item);
+            });
+        }
+
+        async function criarNovaSessao(tituloInicial = 'Nova Conversa') {
+            const nova = {
+                id: 'chat_' + Date.now() + '_' + Math.random().toString(36).substr(2, 6),
+                titulo: tituloInicial,
+                criadoEm: Date.now(),
+                atualizadoEm: Date.now()
+            };
+            sessoes.unshift(nova);
+            await salvarIndiceSessoes();
+            await alternarSessao(nova.id);
+        }
+
+        async function alternarSessao(sessaoId) {
+            sessaoAtualId = sessaoId;
+            const sessao = sessoes.find(s => s.id === sessaoId);
+            if (tituloConversaEl) {
+                tituloConversaEl.innerText = sessao ? sessao.titulo : 'Mindly AI — Tutor ENEM';
+            }
+
+            // Carrega mensagens da sessão
+            historicoMensagens = [];
+            if (window.StorageAdapter) {
+                try {
+                    const salvas = await window.StorageAdapter.getItem(STORAGE_PREFIX_CHAT + sessaoId);
+                    if (Array.isArray(salvas)) historicoMensagens = salvas;
+                } catch (_) {}
+            }
+
+            chatArea.innerHTML = '';
+            if (historicoMensagens.length === 0) {
+                chatArea.innerHTML = `
+                    <div class="mensagem ia">
+                        <div class="conteudo-mensagem">
+                            <p class="mb-2 fw-semibold">Olá! Sou o Mindly AI, seu tutor inteligente para o ENEM.</p>
+                            <p class="small mb-2">Tire dúvidas de matérias, peça fórmulas esquematizadas, argumentos para redação ou estratégias para elevar sua nota TRI.</p>
+                            <div class="d-flex flex-wrap gap-2 mt-3">
+                                <button class="btn btn-sm btn-outline-custom sugerir-btn" data-query="Me explica as leis de Newton.">
+                                    <i class="bi bi-lightning-charge text-warning me-1"></i> Leis de Newton
+                                </button>
+                                <button class="btn btn-sm btn-outline-custom sugerir-btn" data-query="Me dê conectivos para a conclusão da redação">
+                                    <i class="bi bi-pencil-square text-primary me-1"></i> Conectivos Redação
+                                </button>
+                                <button class="btn btn-sm btn-outline-custom sugerir-btn" data-query="Resumo de Ecologia para o ENEM">
+                                    <i class="bi bi-tree text-success me-1"></i> Resumo Ecologia
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                chatArea.querySelectorAll('.sugerir-btn').forEach(btn => {
+                    btn.addEventListener('click', () => enviarMensagemTexto(btn.getAttribute('data-query')));
+                });
+            } else {
+                historicoMensagens.forEach(msg => {
+                    const div = document.createElement('div');
+                    div.className = `mensagem ${msg.role === 'user' ? 'usuario' : 'ia'}`;
+                    const texto = msg.parts ? msg.parts[0]?.text : msg.texto;
+                    div.innerHTML = `<div class="conteudo-mensagem">${renderMarkdown(texto)}</div>`;
+                    chatArea.appendChild(div);
+                });
+            }
+
+            renderizarListaSessoes();
+            chatArea.scrollTop = chatArea.scrollHeight;
+        }
+
+        async function excluirSessao(sessaoId) {
+            sessoes = sessoes.filter(s => s.id !== sessaoId);
+            await salvarIndiceSessoes();
+            if (window.StorageAdapter) {
+                await window.StorageAdapter.removeItem(STORAGE_PREFIX_CHAT + sessaoId);
+            }
+            if (sessaoAtualId === sessaoId) {
+                if (sessoes.length > 0) {
+                    await alternarSessao(sessoes[0].id);
+                } else {
+                    await criarNovaSessao();
+                }
+            } else {
+                renderizarListaSessoes();
+            }
+        }
+
+        async function salvarMensagensSessaoAtual() {
+            if (!window.StorageAdapter || !sessaoAtualId) return;
+            try {
+                await window.StorageAdapter.setItem(STORAGE_PREFIX_CHAT + sessaoAtualId, historicoMensagens);
+                // Atualiza timestamp da sessão
+                const s = sessoes.find(item => item.id === sessaoAtualId);
+                if (s) {
+                    s.atualizadoEm = Date.now();
+                    await salvarIndiceSessoes();
+                }
+            } catch (e) {
+                console.warn('[Mindly AI] Falha ao persistir mensagens:', e);
+            }
+        }
+
+        async function enviarMensagemTexto(texto) {
+            const cleanText = texto.trim();
+            if (!cleanText) return;
+
+            // Garante que exista sessão ativa
+            if (!sessaoAtualId) {
+                await criarNovaSessao(cleanText.slice(0, 30));
+            }
+
+            // Atualiza título da sessão com a primeira dúvida do estudante
+            const s = sessoes.find(item => item.id === sessaoAtualId);
+            if (s && s.titulo === 'Nova Conversa') {
+                s.titulo = cleanText.length > 28 ? cleanText.slice(0, 25) + '...' : cleanText;
+                if (tituloConversaEl) tituloConversaEl.innerText = s.titulo;
+                await salvarIndiceSessoes();
+                renderizarListaSessoes();
+            }
+
+            // Renderiza mensagem do usuário
+            const userMsg = document.createElement('div');
+            userMsg.className = 'mensagem usuario';
+            userMsg.innerHTML = `<div class="conteudo-mensagem">${Sanitizer ? Sanitizer.escapeHTML(cleanText) : cleanText}</div>`;
+            chatArea.appendChild(userMsg);
+            userInput.value = '';
+            chatArea.scrollTop = chatArea.scrollHeight;
+
+            // Histórico local pré-envio
+            const payloadHistory = [...historicoMensagens];
+            historicoMensagens.push({ role: 'user', parts: [{ text: cleanText }] });
+            await salvarMensagensSessaoAtual();
+
+            // Indicador de digitação
+            const digitando = document.createElement('div');
+            digitando.className = 'mensagem ia';
+            digitando.innerHTML = `
+                <div class="conteudo-mensagem mensagem-digitando">
+                    <div class="digitando-icone-ia">
+                        <i class="bi bi-stars"></i>
+                    </div>
+                    <span class="digitando-texto">Mindly AI pensando</span>
+                    <div class="digitando-pontos">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </div>
+                </div>
+            `;
+            chatArea.appendChild(digitando);
+            chatArea.scrollTop = chatArea.scrollHeight;
+
+            const btnEnviar = document.getElementById('btnEnviar');
+            btnEnviar.disabled = true;
+
+            let iaMsg = null;
+            let conteudoBox = null;
+            let textoAcumulado = '';
+
+            try {
+                const modoSelecionado = document.getElementById('selectModoTutor')?.value || 'professor_particular';
+                const isModoSocratico = modoSelecionado === 'socratico';
+                
+                let systemInstruction = '';
+                if (modoSelecionado === 'socratico') {
+                    systemInstruction = 'Você é o Tutor Socrático do Mindly para o ENEM. Não dê a resposta pronta nem resolva diretamente. Faça perguntas instigantes e reflexivas que conduzam o aluno a deduzir o conceito, encontrar a fórmula ou estruturar seu próprio raciocínio passo a passo.';
+                } else if (modoSelecionado === 'professor_particular') {
+                    systemInstruction = 'Você é o Professor Particular de Elite do Mindly para o ENEM. Siga uma metodologia pedagógica estruturada de alta eficácia:\n1. Explique o conceito de forma clara e visual, associando a um exemplo prático do cotidiano ou contextualizado ao ENEM.\n2. Faça 1 pergunta rápida de checagem de compreensão ou proponha 1 exercício prático progressivo com alternativas no estilo ENEM.\n3. Corrija a resposta do estudante de maneira construtiva, analisando os distratores comuns.\n4. Mantenha continuidade exata com base no histórico da conversa, sem repetir introduções genéricas.\n5. Seja objetivo, estimulante e acolhedor.';
+                } else {
+                    systemInstruction = 'Você é o Mindly Tutor, professor particular para o ENEM. Mantenha a continuidade do diálogo com base nas mensagens anteriores, interprete respostas curtas como continuação do tópico e formule explicações claras e objetivas.';
+                }
+
+                await chamarGeminiStream('chat', {
+                    mensagem: cleanText,
+                    systemInstruction,
+                    modoSocratico: isModoSocratico,
+                    history: payloadHistory.slice(-10) // Mantém memória contextual exata
+                }, (chunk, acumulado) => {
+                    if (digitando.parentNode) digitando.remove();
+
+                    if (!iaMsg) {
+                        iaMsg = document.createElement('div');
+                        iaMsg.className = 'mensagem ia';
+                        conteudoBox = document.createElement('div');
+                        conteudoBox.className = 'conteudo-mensagem';
+                        iaMsg.appendChild(conteudoBox);
+                        chatArea.appendChild(iaMsg);
+                    }
+
+                    textoAcumulado = acumulado;
+                    requestAnimationFrame(() => {
+                        if (conteudoBox) {
+                            conteudoBox.innerHTML = renderMarkdown(textoAcumulado);
+                            chatArea.scrollTop = chatArea.scrollHeight;
+                        }
+                    });
+                });
+
+                if (!textoAcumulado && digitando.parentNode) {
+                    digitando.remove();
+                    textoAcumulado = 'Resposta gerada com sucesso pela Mindly AI.';
+                    const div = document.createElement('div');
+                    div.className = 'mensagem ia';
+                    div.innerHTML = `<div class="conteudo-mensagem">${renderMarkdown(textoAcumulado)}</div>`;
+                    chatArea.appendChild(div);
+                }
+
+                // Salva resposta no histórico da sessão
+                historicoMensagens.push({ role: 'model', parts: [{ text: textoAcumulado }] });
+                await salvarMensagensSessaoAtual();
+
+            } catch (err) {
+                console.error('Falha na Mindly AI:', err);
+                if (digitando.parentNode) digitando.remove();
+                const erroDiv = document.createElement('div');
+                erroDiv.className = 'mensagem ia';
+                erroDiv.innerHTML = `<div class="conteudo-mensagem">Não foi possível consultar a Mindly AI no momento. ${err.message || 'Tente novamente.'}</div>`;
+                chatArea.appendChild(erroDiv);
+            } finally {
+                btnEnviar.disabled = false;
+                chatArea.scrollTop = chatArea.scrollHeight;
+            }
+        }
+
+        document.getElementById('chatForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            enviarMensagemTexto(userInput.value);
+        });
+
+        document.getElementById('btnNovaConversa').addEventListener('click', () => {
+            criarNovaSessao();
+        });
+
+        document.getElementById('btnExcluirConversaAtual').addEventListener('click', async () => {
+            if (!sessaoAtualId) return;
+            const confirmou = await MindlyDialog.confirm('Deseja excluir a conversa ativa?', 'Excluir Conversa');
+            if (confirmou) await excluirSessao(sessaoAtualId);
+        });
+
+        // Leitura Acessível da última resposta via Síntese de Voz (AudioSynthesizer)
+        document.getElementById('btnOuvirUltimaResposta')?.addEventListener('click', () => {
+            if (!window.MindlyAudio) return;
+            if (window.MindlyAudio.isPlaying) {
+                window.MindlyAudio.parar();
+                return;
+            }
+            const ultimasMensagens = chatArea.querySelectorAll('.mensagem.ia .conteudo-mensagem');
+            if (ultimasMensagens.length > 0) {
+                const ultima = ultimasMensagens[ultimasMensagens.length - 1];
+                window.MindlyAudio.falar(ultima.innerText, { rate: 1.1 });
+            }
+        });
+
+        // Inicialização de sessões
+        await carregarIndiceSessoes();
+        if (sessoes.length > 0) {
+            await alternarSessao(sessoes[0].id);
+        } else {
+            await criarNovaSessao();
         }
     </script>
 </body>

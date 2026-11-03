@@ -3,154 +3,338 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gerador de Cronograma - Mindly IA</title>
+    <title>Cronograma de Estudos — Mindly</title>
+
     <link rel="icon" href="assets/logo.png" type="image/png">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
+
     <script>
         const temaSalvo = localStorage.getItem('theme');
         const prefereDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
         const temaInicial = temaSalvo || (prefereDark ? 'dark' : 'light');
-        if (temaInicial === 'dark') {
-            document.documentElement.setAttribute('data-theme', 'dark');
-        }
-
-        // Proteção de Rota (Simulação de Login)
-        document.addEventListener('DOMContentLoaded', () => {
-            const userLogged = localStorage.getItem('mindly_user_logged');
-            if(userLogged !== 'Alex') {
-                window.location.href = 'login.html';
-            }
-        });
-</script>
+        if (temaInicial === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+    </script>
+    <script src="security.js"></script>
 </head>
-<body style="background: var(--bg-body);">
-
+<body>
+    <!-- Navbar -->
     <nav class="navbar navbar-expand-lg navbar-custom">
-        <div class="container-fluid" style="max-width: 1300px;">
+        <div class="container-fluid" style="max-width: 1240px;">
             <a class="navbar-brand logo-container" href="dashboard.html">
                 <img src="assets/logo.png" alt="Mindly Logo">
             </a>
-            <div class="collapse navbar-collapse d-flex justify-content-end">
-                <div class="d-flex align-items-center auth-links">
-                    <a href="perfil.html" class="d-flex align-items-center text-decoration-none me-3">
-                        <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Alex" alt="Avatar" class="rounded-circle border border-2 border-primary me-2" width="35" height="35">
-                        <span class="fw-bold small d-none d-lg-inline" style="color: var(--text-main);">Alex</span>
+
+            <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Abrir navegação">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto ms-lg-4 mt-3 mt-lg-0">
+                    <li class="nav-item"><a class="nav-link" href="dashboard.html">Visão Geral</a></li>
+                    <li class="nav-item"><a class="nav-link" href="materias.html">Disciplinas</a></li>
+                    <li class="nav-item"><a class="nav-link" href="simulados.html">Simulados</a></li>
+                    <li class="nav-item"><a class="nav-link" href="redacao-ia.html">Redação IA</a></li>
+                    <li class="nav-item"><a class="nav-link active" href="cronograma.html">Cronograma</a></li>
+                    <li class="nav-item"><a class="nav-link" href="chat.html">Tutor Digital</a></li>
+                    <li class="nav-item"><a class="nav-link" href="gamificacao.html">Gamificação</a></li>
+                </ul>
+
+                <div class="d-flex align-items-center auth-links mt-3 mt-lg-0 gap-3">
+                    <a href="perfil.html" class="d-flex align-items-center gap-2 pe-3 border-end text-decoration-none" style="color: inherit;">
+                        <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Alex" alt="Avatar" class="rounded-circle border" width="36" height="36" id="navAvatar">
+                        <span class="fw-semibold small d-none d-lg-inline" id="navUserName">Estudante</span>
                     </a>
+                    <button id="btnNavLogout" class="btn btn-link text-muted p-0 text-decoration-none" title="Sair">
+                        <i class="bi bi-box-arrow-right fs-5"></i>
+                    </button>
                 </div>
             </div>
         </div>
     </nav>
 
-    <main class="container py-5" data-aos="zoom-in">
-        <div class="row justify-content-center">
-            <div class="col-lg-8">
-                <div class="card p-5 border-0 shadow-lg hover-lift" style="border-radius: 25px; background: var(--bg-card);">
-                    <div class="text-center mb-5">
-                        <div class="p-3 rounded-circle bg-primary-soft d-inline-block mb-3" style="background: rgba(var(--primary-rgb), 0.1);">
-                            <i class="bi bi-calendar-check fs-1 color-primary"></i>
-                        </div>
-                        <h1 class="fw-bold" style="color: var(--text-main);">Gerador de Cronograma IA</h1>
-                        <p class="text-muted">Descreva sua rotina e deixe que o Mindly crie o melhor roteiro de estudos para você.</p>
+    <main id="app-content" class="container py-4 animate-in" style="max-width: 900px;">
+        <div class="mb-4 pb-3 border-bottom" data-aos="fade-up">
+            <div class="badge-pill mb-2">Planejamento Estratégico</div>
+            <h1 class="h3 fw-bold mb-1">Cronograma de Estudos Adaptativo</h1>
+            <p class="text-muted small mb-0">Monte sua grade semanal balanceada de acordo com seu tempo livre e prioridades.</p>
+        </div>
+
+        <div class="card border-0 shadow-sm p-4 p-md-5 mb-4 hover-lift" style="background: var(--bg-card); border-radius: var(--radius-lg); border: 1px solid var(--border-color) !important;" data-aos="fade-up" data-aos-delay="100">
+            <form id="cronogramaForm">
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold text-muted" for="tempoDisponivel">Horas disponíveis por dia</label>
+                        <select class="form-select form-control-custom" id="tempoDisponivel">
+                            <option value="2h">2 Horas diárias (Revisão rápida)</option>
+                            <option value="4h" selected>4 Horas diárias (Padrão balanceado)</option>
+                            <option value="6h">6 Horas diárias (Intensivo ENEM)</option>
+                        </select>
                     </div>
-
-                    <form id="cronogramaForm">
-                        <div class="mb-4">
-                            <label class="form-label fw-bold">Quanto tempo você tem por dia?</label>
-                            <select class="form-select form-control-custom" id="tempoDisponivel">
-                                <option value="2h">2 Horas (Foco Rápido)</option>
-                                <option value="4h">4 Horas (Equilibrado)</option>
-                                <option value="6h">6 Horas (Intensivo)</option>
-                                <option value="8h">8 Horas (Modo Elite)</option>
-                            </select>
-                        </div>
-
-                        <div class="mb-4">
-                            <label class="form-label fw-bold">Qual seu maior objetivo?</label>
-                            <input type="text" class="form-control-custom" id="objetivo" placeholder="Ex: Medicina na USP, Direito na UFMG...">
-                        </div>
-
-                        <div class="mb-5">
-                            <label class="form-label fw-bold">Matérias com maior dificuldade:</label>
-                            <div class="row">
-                                <div class="col-md-4">
-                                    <div class="form-check"><input class="form-check-input" type="checkbox" value="Matemática"> Matemática</div>
-                                    <div class="form-check"><input class="form-check-input" type="checkbox" value="Física"> Física</div>
-                                </div>
-                                <div class="col-md-4">
-                                    <div class="form-check"><input class="form-check-input" type="checkbox" value="Química"> Química</div>
-                                    <div class="form-check"><input class="form-check-input" type="checkbox" value="Biologia"> Biologia</div>
-                                </div>
-                                <div class="col-md-4">
-                                    <div class="form-check"><input class="form-check-input" type="checkbox" value="Redação"> Redação</div>
-                                    <div class="form-check"><input class="form-check-input" type="checkbox" value="História"> História</div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <button type="button" class="btn-solid w-100 p-3 hover-pulse" onclick="gerarCronograma()">
-                            <i class="bi bi-magic me-2"></i> Gerar Meu Plano de Estudos
-                        </button>
-                    </form>
-
-                    <!-- Resultado da IA -->
-                    <div id="resultadoIA" class="d-none mt-5">
-                        <div class="border-top pt-5">
-                            <h4 class="fw-bold mb-4"><i class="bi bi-stars text-warning"></i> Seu Cronograma Personalizado</h4>
-                            <div id="outputCronograma" class="p-4 rounded-4" style="background: var(--bg-body); border: 1px solid var(--border-color);">
-                                <!-- Conteúdo gerado -->
-                            </div>
-                            <div class="mt-4 d-flex gap-2">
-                                <button class="btn btn-primary rounded-pill px-4"><i class="bi bi-download me-2"></i> Baixar PDF</button>
-                                <button class="btn btn-outline-secondary rounded-pill px-4" onclick="location.reload()"><i class="bi bi-arrow-repeat me-2"></i> Refazer</button>
-                            </div>
-                        </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold text-muted" for="cursoAlvo">Curso e Universidade Alvo</label>
+                        <input type="text" class="form-control-custom" id="cursoAlvo" placeholder="Configure no seu Perfil ou digite aqui">
                     </div>
                 </div>
+
+                <div class="mb-4">
+                    <label class="form-label small fw-semibold text-muted">Disciplinas com maior necessidade de reforço</label>
+                    <div class="d-flex flex-wrap gap-3">
+                        <label class="form-check-label small"><input class="form-check-input me-1" type="checkbox" checked> Matemática</label>
+                        <label class="form-check-label small"><input class="form-check-input me-1" type="checkbox" checked> Física</label>
+                        <label class="form-check-label small"><input class="form-check-input me-1" type="checkbox" checked> Redação</label>
+                        <label class="form-check-label small"><input class="form-check-input me-1" type="checkbox"> Biologia</label>
+                        <label class="form-check-label small"><input class="form-check-input me-1" type="checkbox"> Química</label>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-solid px-4 py-2">
+                    Atualizar Meu Cronograma
+                </button>
+            </form>
+        </div>
+
+        <!-- Grade Semanal com Suporte Total ao Modo Escuro -->
+        <div class="card border-0 shadow-sm p-4 hover-lift" style="background: var(--bg-card); border-radius: var(--radius-lg); border: 1px solid var(--border-color) !important;" data-aos="fade-up" data-aos-delay="200">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <div>
+                    <h2 class="h5 fw-bold mb-0">Grade Semanal Vigente</h2>
+                    <span class="badge bg-light text-muted border small mt-1" id="badgeMetaSemanal">Meta: 20h / semana</span>
+                </div>
+                <button type="button" class="btn btn-outline-custom btn-sm d-flex align-items-center gap-2" id="btnExportarICS">
+                    <i class="bi bi-calendar2-event text-primary"></i>
+                    <span>Exportar (.ics / Google Agenda)</span>
+                </button>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table align-middle mb-0" style="color: var(--text-main);">
+                    <thead>
+                        <tr class="border-bottom text-muted small">
+                            <th class="pb-2 bg-transparent">Dia</th>
+                            <th class="pb-2 bg-transparent">Bloco 1 (Teoria)</th>
+                            <th class="pb-2 bg-transparent">Bloco 2 (Exercícios & Revisão)</th>
+                            <th class="pb-2 bg-transparent text-end" style="width: 140px;">Status / Concluir</th>
+                        </tr>
+                    </thead>
+                    <tbody class="small" id="corpoGradeCronograma">
+                        <!-- Renderizado via JavaScript dinâmico -->
+                    </tbody>
+                </table>
             </div>
         </div>
     </main>
 
-    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
     <script src="theme.js"></script>
-    <script>
-        AOS.init({ duration: 800, once: true });
-        async function gerarCronograma() {
-            const output = document.getElementById('outputCronograma');
-            const resultado = document.getElementById('resultadoIA');
-            const form = document.getElementById('cronogramaForm');
-            
-            form.classList.add('opacity-50');
-            resultado.classList.remove('d-none');
-            output.innerHTML = '<div class="spinner-border text-primary" role="status"></div> Analisando sua rotina...';
+    <script src="js/storage-adapter.js"></script>
+    <script type="module">
+        import { protegerRota, obterPerfilLocal, fazerLogout } from './auth.js';
+        import { MindlyDialog } from './js/components/modal-overlay.js';
+        import {
+            STORAGE_KEYS_CRONOGRAMA,
+            construirGradeAdaptativa,
+            obterSessoesConcluidas,
+            alternarStatusSessao
+        } from './js/modules/cronograma-adaptativo.js';
 
-            // Simulação de IA processando
-            setTimeout(() => {
-                const tempo = document.getElementById('tempoDisponivel').value;
-                const objetivo = document.getElementById('objetivo').value || "sua aprovação";
-                
-                let html = `<h5>Foco: ${objetivo} (${tempo}/dia)</h5><hr>`;
-                html += `<div class="table-responsive">
-                            <table class="table table-borderless mt-3" style="color: var(--text-main);">
-                                <thead><tr class="text-muted border-bottom"><th class="pb-3">Dia</th><th class="pb-3">Manhã</th><th class="pb-3">Tarde/Noite</th></tr></thead>
-                                <tbody>
-                                    <tr class="border-bottom"><td class="py-3">Segunda</td><td class="py-3">Matemática (Lógica)</td><td class="py-3">Redação (Rascunho)</td></tr>
-                                    <tr class="border-bottom"><td class="py-3">Terça</td><td class="py-3">Biologia (Genética)</td><td class="py-3">Química (Mol)</td></tr>
-                                    <tr class="border-bottom"><td class="py-3">Quarta</td><td class="py-3">Física (Mecânica)</td><td class="py-3">Simulado Curto</td></tr>
-                                    <tr class="border-bottom"><td class="py-3">Quinta</td><td class="py-3">História (Brasil)</td><td class="py-3">Sociologia</td></tr>
-                                    <tr class="border-bottom"><td class="py-3">Sexta</td><td class="py-3">Linguagens</td><td class="py-3">Revisão de Erros</td></tr>
-                                    <tr class="fw-bold" style="color: var(--primary-color);"><td>Sábado</td><td>Mega Simulado</td><td>Descanso Ativo</td></tr>
-                                </tbody>
-                            </table>
-                        </div>`;
-                output.innerHTML = html;
-                form.classList.remove('opacity-50');
-                window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
-            }, 2000);
+        await protegerRota();
+        const perfil = obterPerfilLocal();
+        document.getElementById('navUserName').innerText = perfil.nome || 'Estudante';
+        document.getElementById('navAvatar').src = perfil.fotoPerfil || perfil.photoURL || `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(perfil.nome || 'Alex')}`;
+        document.getElementById('btnNavLogout')?.addEventListener('click', () => fazerLogout());
+
+        const checkboxes = document.querySelectorAll('#cronogramaForm input[type="checkbox"]');
+        const selectHoras = document.getElementById('tempoDisponivel');
+        const cursoAlvoInput = document.getElementById('cursoAlvo');
+        const corpoGrade = document.getElementById('corpoGradeCronograma');
+
+        let sessoesEstado = {};
+
+        async function renderizarGrade() {
+            const horas = selectHoras.value || '4h';
+            const prioridades = [];
+            const labelsMaterias = ['Matemática', 'Física', 'Redação', 'Biologia', 'Química'];
+            checkboxes.forEach((cb, idx) => {
+                if (cb.checked && labelsMaterias[idx]) prioridades.push(labelsMaterias[idx]);
+            });
+
+            sessoesEstado = await obterSessoesConcluidas(window.StorageAdapter);
+            const grade = construirGradeAdaptativa(horas, prioridades);
+
+            if (!corpoGrade) return;
+            corpoGrade.innerHTML = '';
+
+            grade.forEach((item, idx) => {
+                const tr = document.createElement('tr');
+                tr.className = 'border-bottom';
+                const sessionId = `sessao_${idx}`;
+                const isConcluido = sessoesEstado[sessionId]?.concluido;
+
+                tr.innerHTML = `
+                    <td class="py-3 fw-semibold bg-transparent">${item.dia}</td>
+                    <td class="py-3 bg-transparent ${isConcluido ? 'text-decoration-line-through text-muted' : ''}">${item.bloco1}</td>
+                    <td class="py-3 text-muted bg-transparent ${isConcluido ? 'text-decoration-line-through' : ''}">${item.bloco2}</td>
+                    <td class="py-3 bg-transparent text-end">
+                        <button class="btn btn-sm ${isConcluido ? 'btn-success' : 'btn-outline-custom'} btn-toggle-sessao px-2 py-1" data-id="${sessionId}">
+                            <i class="bi ${isConcluido ? 'bi-check-circle-fill' : 'bi-circle'} me-1"></i>
+                            <span>${isConcluido ? 'Concluído' : 'Pendente'}</span>
+                        </button>
+                    </td>
+                `;
+
+                tr.querySelector('.btn-toggle-sessao').addEventListener('click', async (e) => {
+                    const novoEstado = !isConcluido;
+                    await alternarStatusSessao(window.StorageAdapter, sessionId, novoEstado);
+                    MindlyDialog.toast(novoEstado ? '🎯 Bloco de estudo concluído com sucesso!' : 'Sessão marcada como pendente.', 'info');
+                    await renderizarGrade();
+                });
+
+                corpoGrade.appendChild(tr);
+            });
         }
+
+        // Carrega preferências salvas
+        async function carregarPrefs() {
+            if (perfil.cursoAlvo) {
+                cursoAlvoInput.value = `${perfil.cursoAlvo}${perfil.faculdadeAlvo ? ` — ${perfil.faculdadeAlvo}` : ''}`;
+            }
+            if (window.StorageAdapter) {
+                try {
+                    const prefs = await window.StorageAdapter.getItem(STORAGE_KEYS_CRONOGRAMA.PREFS);
+                    if (prefs) {
+                        if (prefs.horas) selectHoras.value = prefs.horas;
+                        if (prefs.curso) cursoAlvoInput.value = prefs.curso;
+                        if (Array.isArray(prefs.disciplinas)) {
+                            checkboxes.forEach((cb, i) => {
+                                if (prefs.disciplinas[i] !== undefined) cb.checked = prefs.disciplinas[i];
+                            });
+                        }
+                        const horas = parseInt(prefs.horas) || 4;
+                        document.getElementById('badgeMetaSemanal').innerText = `Meta: ${horas * 5}h / semana`;
+                    }
+                } catch (_) {}
+            }
+            await renderizarGrade();
+        }
+
+        // Salva preferências e atualiza grade
+        document.getElementById('cronogramaForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const horas = selectHoras.value;
+            const horasNum = parseInt(horas) || 4;
+            const metaTotal = horasNum * 5;
+            document.getElementById('badgeMetaSemanal').innerText = `Meta: ${metaTotal}h / semana`;
+
+            const disciplinas = [...checkboxes].map(cb => cb.checked);
+            if (window.StorageAdapter) {
+                try {
+                    await window.StorageAdapter.setItem(STORAGE_KEYS_CRONOGRAMA.PREFS, {
+                        horas,
+                        curso: cursoAlvoInput.value,
+                        disciplinas,
+                        atualizadoEm: Date.now()
+                    });
+                } catch (_) {}
+            }
+
+            await renderizarGrade();
+            MindlyDialog.toast('✅ Cronograma atualizado com base na sua rotina!', 'success');
+        });
+
+        // Exportador de Grade para formato iCalendar (.ics) compatível com Google Calendar / Apple / Outlook
+        document.getElementById('btnExportarICS')?.addEventListener('click', () => {
+            const linhas = document.querySelectorAll('tbody tr');
+            const diasSemanaOffset = {
+                'Segunda-feira': 1,
+                'Terça-feira': 2,
+                'Quarta-feira': 3,
+                'Quinta-feira': 4,
+                'Sexta-feira': 5,
+                'Sábado': 6
+            };
+
+            const now = new Date();
+            // Próxima segunda-feira
+            const dayOfWeek = now.getDay();
+            const daysUntilNextMon = ((1 - dayOfWeek + 7) % 7) || 7;
+            const baseMonday = new Date(now.getFullYear(), now.getMonth(), now.getDate() + daysUntilNextMon);
+
+            let icsEvents = [];
+            const pad = (n) => String(n).padStart(2, '0');
+            const formatICSDate = (d) => `${d.getUTCFullYear()}${pad(d.getUTCMonth() + 1)}${pad(d.getUTCDate())}T${pad(d.getUTCHours())}${pad(d.getUTCMinutes())}00Z`;
+
+            linhas.forEach((tr) => {
+                const diaTexto = tr.cells[0]?.textContent.trim();
+                const bloco1 = tr.cells[1]?.textContent.trim();
+                const bloco2 = tr.cells[2]?.textContent.trim();
+                const offset = diasSemanaOffset[diaTexto];
+
+                if (offset !== undefined) {
+                    const diaData = new Date(baseMonday);
+                    diaData.setDate(baseMonday.getDate() + (offset - 1));
+
+                    // Bloco 1: 14:00 às 16:00
+                    const start1 = new Date(diaData.getFullYear(), diaData.getMonth(), diaData.getDate(), 14, 0, 0);
+                    const end1 = new Date(diaData.getFullYear(), diaData.getMonth(), diaData.getDate(), 16, 0, 0);
+
+                    // Bloco 2: 16:30 às 18:30
+                    const start2 = new Date(diaData.getFullYear(), diaData.getMonth(), diaData.getDate(), 16, 30, 0);
+                    const end2 = new Date(diaData.getFullYear(), diaData.getMonth(), diaData.getDate(), 18, 30, 0);
+
+                    icsEvents.push(`BEGIN:VEVENT
+SUMMARY:Mindly: ${bloco1}
+DESCRIPTION:Bloco de Teoria e Fundamentos para o ENEM (${diaTexto})
+DTSTART:${formatICSDate(start1)}
+DTEND:${formatICSDate(end1)}
+RRULE:FREQ=WEEKLY
+STATUS:CONFIRMED
+END:VEVENT`);
+
+                    icsEvents.push(`BEGIN:VEVENT
+SUMMARY:Mindly: ${bloco2}
+DESCRIPTION:Bloco de Prática, Flashcards e Revisão (${diaTexto})
+DTSTART:${formatICSDate(start2)}
+DTEND:${formatICSDate(end2)}
+RRULE:FREQ=WEEKLY
+STATUS:CONFIRMED
+END:VEVENT`);
+                }
+            });
+
+            const icsContent = `BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Mindly//Cronograma ENEM//PT-BR
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Mindly - Rotina ENEM
+X-WR-TIMEZONE:America/Sao_Paulo
+${icsEvents.join('\n')}
+END:VCALENDAR`;
+
+            const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `mindly_cronograma_enem_${new Date().toISOString().slice(0, 10)}.ics`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+
+            MindlyDialog.toast('📅 Arquivo .ics baixado! Abra no seu celular ou importe no Google Agenda.', 'success');
+        });
+
+        await carregarPrefs();
     </script>
+    <script>
+        // Inicializa animações AOS (fora do module para execução imediata)
+        AOS.init({ duration: 600, once: true, disable: 'mobile' });
+    </script>
+
 </body>
 </html>
